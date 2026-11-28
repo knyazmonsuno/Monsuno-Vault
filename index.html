@@ -1157,13 +1157,90 @@
       return base;
     }
 
-    let storedUsers = loadJSON('mv3_users', []);
-    if (!storedUsers.some(u => u.username.toLowerCase() === OWNER_USERNAME)) {
-      storedUsers.unshift({ ...DEFAULT_OWNER_USER });
+    function updateShowcaseWatermark(charList) {
+      try {
+        const count = Array.isArray(charList) ? charList.length : 0;
+        const prev = Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0);
+        if (count > prev) {
+          localStorage.setItem(STORAGE_KEY_MAX_CHAR_WATERMARK, String(count));
+        }
+      } catch (e) {}
+    }
+
+    function mergeCharactersLists(localList, remoteList, preferLocal = false) {
+      const normLocal = normalizeCharactersArray(localList);
+      const normRemote = normalizeCharactersArray(remoteList);
+      const lockedOwnerChars = normalizeCharactersArray(loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, []));
+      const idMap = new Map();
+      const nameMap = new Map();
+
+      const pickBetterImage = (aImg, bImg, fallbackName = 'MONSUNO') => {
+        const aIsReal = isValidPhotoDataOrUrl(aImg) && !String(aImg).includes('placehold.co');
+        const bIsReal = isValidPhotoDataOrUrl(bImg) && !String(bImg).includes('placehold.co');
+        if (aIsReal && !bIsReal) return String(aImg).trim();
+        if (bIsReal && !aIsReal) return String(bImg).trim();
+        if (aIsReal && bIsReal) return preferLocal ? String(aImg).trim() : String(bImg).trim();
+        return (isValidPhotoDataOrUrl(aImg) ? String(aImg).trim() : '') ||
+          (isValidPhotoDataOrUrl(bImg) ? String(bImg).trim() : '') ||
+          `https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(fallbackName)}`;
+      };
+
+      const addItem = (item) => {
+        if (!item || !item.id || !item.name) return;
+        const keyByName = String(item.name).trim().toUpperCase();
+        const existing = idMap.get(item.id) || nameMap.get(keyByName);
+        if (!existing) {
+          const fresh = { ...item };
+          idMap.set(fresh.id, fresh);
+          if (keyByName) nameMap.set(keyByName, fresh);
+          return;
+        }
+        const bestImg = pickBetterImage(existing.image, item.image, existing.name || item.name);
+        const mergedItem = preferLocal
+          ? { ...item, ...existing, id: existing.id, image: bestImg }
+          : { ...existing, ...item, id: existing.id, image: bestImg };
+        idMap.set(existing.id, mergedItem);
+        if (item.id !== existing.id) idMap.set(item.id, mergedItem);
+        if (keyByName) nameMap.set(keyByName, mergedItem);
+      };
+
+      const localHasMoreOrEqual = normLocal.length >= normRemote.length;
+      if (preferLocal || localHasMoreOrEqual) {
+        normRemote.forEach(addItem);
+        normLocal.forEach(addItem);
+      } else {
+        normLocal.forEach(addItem);
+        normRemote.forEach(addItem);
+      }
+
+      if (lockedOwnerChars.length > 0) {
+        lockedOwnerChars.forEach(addItem);
+      }
+
+      const uniqueChars = [];
+      const seenObjs = new Set();
+      idMap.forEach((val) => {
+        if (val && val.id && !seenObjs.has(val)) {
+          seenObjs.add(val);
+          uniqueChars.push(val);
+        }
+      });
+
+      return uniqueChars.length > 0 ? uniqueChars : INITIAL_CHARACTERS.map(c => ({ ...c }));
     }
 
     const initialDismissedQueueIds = loadJSON('mv3_dismissed_queue_ids', []);
     const initialDecisionsMap = loadJSON(STORAGE_KEY_DECISIONS, {});
+
+    function normalizeUsersArray(rawUsers) {
+      const list = Array.isArray(rawUsers)
+        ? rawUsers.filter(u => u && typeof u === 'object' && typeof u.username === 'string' && u.username.trim())
+        : [];
+      const hasOwner = list.some(u => u.username.trim().toLowerCase() === OWNER_USERNAME.toLowerCase());
+      return hasOwner ? list : [{ ...DEFAULT_OWNER_USER }, ...list];
+    }
+
+    const storedUsers = normalizeUsersArray(loadJSON('mv3_users', []));
 
     function makeSlotDecisionKey(username, charId, slotKey) {
       return [
