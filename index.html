@@ -2324,13 +2324,89 @@
           keepalive: true
         });
         updateLiveSyncButton(res.ok);
-        if (!res.ok) {
+        if (res.ok) {
+          await Promise.allSettled([
+            fetch(`${dbUrl}/mv3_vault/queue.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload.queue || []),
+              keepalive: true
+            }),
+            fetch(`${dbUrl}/mv3_vault/tickets.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload.tickets || []),
+              keepalive: true
+            }),
+            fetch(`${dbUrl}/mv3_vault/reports.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload.reports || []),
+              keepalive: true
+            }),
+            fetch(`${dbUrl}/mv3_vault/userCollections.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload.userCollections || {}),
+              keepalive: true
+            })
+          ]);
+        } else {
           await pushCharactersChunked(dbUrl, payload.characters || state.characters);
         }
       } catch (e) {
         updateLiveSyncButton(false);
         await pushCharactersChunked(dbUrl, state.characters);
       }
+    }
+
+    function mergeArrayByIdKeepNewest(localArr, remoteArr, maxItems = 200) {
+      const map = new Map();
+      const ingest = (item, fallbackIdx) => {
+        if (!item || typeof item !== 'object') return;
+        const idKey = String(item.id || `item-${fallbackIdx}`);
+        const prev = map.get(idKey);
+        if (!prev) {
+          map.set(idKey, item);
+          return;
+        }
+        const prevTs = Number(prev.submittedAt || prev.ts || 0);
+        const nextTs = Number(item.submittedAt || item.ts || 0);
+        map.set(idKey, nextTs >= prevTs ? { ...prev, ...item } : { ...item, ...prev });
+      };
+      (Array.isArray(remoteArr) ? remoteArr : []).forEach((it, idx) => ingest(it, idx));
+      (Array.isArray(localArr) ? localArr : []).forEach((it, idx) => ingest(it, idx));
+      return Array.from(map.values()).slice(0, maxItems);
+    }
+
+    function mergeUserCollectionsMap(localCol, remoteCol) {
+      const out = {};
+      const allUsers = new Set([
+        ...Object.keys(remoteCol && typeof remoteCol === 'object' ? remoteCol : {}),
+        ...Object.keys(localCol && typeof localCol === 'object' ? localCol : {})
+      ]);
+      allUsers.forEach(uKey => {
+        const rUser = (remoteCol && remoteCol[uKey] && typeof remoteCol[uKey] === 'object') ? remoteCol[uKey] : {};
+        const lUser = (localCol && localCol[uKey] && typeof localCol[uKey] === 'object') ? localCol[uKey] : {};
+        out[uKey] = {};
+        const allChars = new Set([...Object.keys(rUser), ...Object.keys(lUser)]);
+        allChars.forEach(cId => {
+          const rChar = (rUser[cId] && typeof rUser[cId] === 'object') ? rUser[cId] : {};
+          const lChar = (lUser[cId] && typeof lUser[cId] === 'object') ? lUser[cId] : {};
+          out[uKey][cId] = {};
+          const allSlots = new Set([...Object.keys(rChar), ...Object.keys(lChar)]);
+          allSlots.forEach(sKey => {
+            const rSlot = rChar[sKey];
+            const lSlot = lChar[sKey];
+            if (!rSlot) { out[uKey][cId][sKey] = lSlot; return; }
+            if (!lSlot) { out[uKey][cId][sKey] = rSlot; return; }
+            const rTs = Number(rSlot.rejectedAt || rSlot.revokedAt || rSlot.approvedAt || rSlot.submittedAt || 0);
+            const lTs = Number(lSlot.rejectedAt || lSlot.revokedAt || lSlot.approvedAt || lSlot.submittedAt || 0);
+            out[uKey][cId][sKey] = lTs >= rTs ? lSlot : rSlot;
+          });
+        });
+      });
+      return out;
     }
 
     async function pullRemoteSharedState(showStatus = false, isInitialBoot = false) {
@@ -2342,35 +2418,59 @@
       if (isRemotePullInFlight && !isInitialBoot) return;
       isRemotePullInFlight = true;
       try {
-        const res = await fetch(`${dbUrl}/mv3_vault.json?_t=${Date.now()}`, {
-          cache: 'no-store',
-          headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
-        });
-        if (!res.ok) {
+        const cacheBust = `_t=${Date.now()}`;
+        const [vaultRes, queueRes, ticketsRes, reportsRes] = await Promise.all([
+          fetch(`${dbUrl}/mv3_vault.json?${cacheBust}`, {
+            cache: 'no-store',
+            headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
+          }),
+          fetch(`${dbUrl}/mv3_vault/queue.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
+          fetch(`${dbUrl}/mv3_vault/tickets.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
+          fetch(`${dbUrl}/mv3_vault/reports.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null)
+        ]);
+        if (!vaultRes.ok) {
           updateLiveSyncButton(false);
           return;
         }
         updateLiveSyncButton(true);
-        const remote = await res.json();
+        const remote = await vaultRes.json();
+        const remotePayload = (remote && typeof remote === 'object') ? { ...remote } : {};
+
+        if (queueRes && queueRes.ok) {
+          const qData = await queueRes.json().catch(() => null);
+          if (Array.isArray(qData)) remotePayload.queue = qData;
+          else if (qData && typeof qData === 'object') remotePayload.queue = Object.values(qData);
+        }
+        if (ticketsRes && ticketsRes.ok) {
+          const tData = await ticketsRes.json().catch(() => null);
+          if (Array.isArray(tData)) remotePayload.tickets = tData;
+          else if (tData && typeof tData === 'object') remotePayload.tickets = Object.values(tData);
+        }
+        if (reportsRes && reportsRes.ok) {
+          const rData = await reportsRes.json().catch(() => null);
+          if (Array.isArray(rData)) remotePayload.reports = rData;
+          else if (rData && typeof rData === 'object') remotePayload.reports = Object.values(rData);
+        }
+
         if (!remote || typeof remote !== 'object') {
-          if (isInitialBoot && state.user) flushRemotePushNow();
+          if (isInitialBoot && state.user) {
+            flushRemotePushNow();
+          }
           return;
         }
-        if ((!Array.isArray(remote.characters) || remote.characters.length === 0) && remote.charactersById && typeof remote.charactersById === 'object') {
-          remote.characters = Object.values(remote.charactersById);
+        if ((!Array.isArray(remotePayload.characters) || remotePayload.characters.length === 0) && remotePayload.charactersById && typeof remotePayload.charactersById === 'object') {
+          remotePayload.characters = Object.values(remotePayload.charactersById);
         }
-        const remoteTs = Number(remote.ts || 0);
-        const remoteCharCount = Array.isArray(remote.characters) ? remote.characters.length : 0;
+        const remoteCharCount = Array.isArray(remotePayload.characters) ? remotePayload.characters.length : 0;
         const watermarkCount = Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0);
         const localHasLargerShowcase =
           remoteCharCount < state.characters.length ||
           (remoteCharCount > 0 && remoteCharCount < watermarkCount);
-        if (remoteTs >= lastLocalMutationAt || isInitialBoot || localHasLargerShowcase) {
-          applyIncomingInstantSnapshot(remote);
-          if (localHasLargerShowcase) {
-            persistCharactersNow(state.characters);
-            saveState(true, true, true);
-          }
+
+        applyIncomingInstantSnapshot(remotePayload);
+        if (localHasLargerShowcase) {
+          persistCharactersNow(state.characters);
+          saveState(true, true, true);
         }
         if (showStatus) {
           showToast('Canlı veriler güncellendi.');
@@ -2386,10 +2486,9 @@
       if (!snapshot || typeof snapshot !== 'object') return;
       const incomingTs = Number(snapshot.ts || 0);
       const incomingQueueTs = Number(snapshot.queueTs || 0);
-      if (incomingTs > 0 && incomingTs < lastLocalMutationAt && !isOwner(state.user?.username)) return;
       let changed = false;
 
-      if (Array.isArray(snapshot.users)) {
+      if (Array.isArray(snapshot.users) && (incomingTs >= lastLocalMutationAt || !state.users.length)) {
         const normalizedRemoteUsers = normalizeUsersArray(snapshot.users);
         if (JSON.stringify(normalizedRemoteUsers) !== JSON.stringify(state.users)) {
           state.users = normalizedRemoteUsers;
@@ -2419,38 +2518,58 @@
           changed = true;
         }
       }
-      if (Array.isArray(snapshot.photoChat) && JSON.stringify(snapshot.photoChat) !== JSON.stringify(state.photoChat)) { state.photoChat = snapshot.photoChat; changed = true; }
-      if (Array.isArray(snapshot.market) && JSON.stringify(snapshot.market) !== JSON.stringify(state.market)) { state.market = snapshot.market; changed = true; }
-      if (Array.isArray(snapshot.tickets) && JSON.stringify(snapshot.tickets) !== JSON.stringify(state.tickets)) { state.tickets = snapshot.tickets; changed = true; }
+      if (Array.isArray(snapshot.photoChat)) {
+        const mergedPhoto = mergeArrayByIdKeepNewest(state.photoChat, snapshot.photoChat, 100);
+        if (JSON.stringify(mergedPhoto) !== JSON.stringify(state.photoChat)) { state.photoChat = mergedPhoto; changed = true; }
+      }
+      if (Array.isArray(snapshot.market)) {
+        const mergedMarket = mergeArrayByIdKeepNewest(state.market, snapshot.market, 150);
+        if (JSON.stringify(mergedMarket) !== JSON.stringify(state.market)) { state.market = mergedMarket; changed = true; }
+      }
+      if (Array.isArray(snapshot.tickets)) {
+        const mergedTickets = mergeArrayByIdKeepNewest(state.tickets, snapshot.tickets, 200);
+        if (JSON.stringify(mergedTickets) !== JSON.stringify(state.tickets)) {
+          state.tickets = mergedTickets;
+          safeStorageSet('mv3_tickets', JSON.stringify(state.tickets));
+          changed = true;
+        }
+      }
       if (Array.isArray(snapshot.reports)) {
         const dismissedSet = new Set((state.dismissedReportIds || []).map(String));
-        const filteredReports = snapshot.reports.filter(r => r && r.id && !dismissedSet.has(String(r.id)));
-        if (JSON.stringify(filteredReports) !== JSON.stringify(state.reports)) {
-          state.reports = filteredReports;
+        const mergedReports = mergeArrayByIdKeepNewest(state.reports, snapshot.reports, 200)
+          .filter(r => r && r.id && !dismissedSet.has(String(r.id)));
+        if (JSON.stringify(mergedReports) !== JSON.stringify(state.reports)) {
+          state.reports = mergedReports;
+          safeStorageSet('mv3_reports', JSON.stringify(state.reports));
           changed = true;
         }
       }
       if (Array.isArray(snapshot.characters)) {
         const normSnapshotChars = normalizeCharactersArray(snapshot.characters);
-        if (normSnapshotChars.length >= state.characters.length) {
-          const mergedChars = mergeCharactersLists(state.characters, normSnapshotChars, incomingTs < lastLocalMutationAt);
-          if (mergedChars.length >= state.characters.length && JSON.stringify(mergedChars) !== JSON.stringify(state.characters)) {
-            state.characters = mergedChars;
-            syncCharImagesMap(state.characters);
-            updateShowcaseWatermark(state.characters);
-            safeStorageSet(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
-            safeStorageSet('mv3_characters', JSON.stringify(state.characters));
-            if (state.characters.length > 1) {
-              safeStorageSet(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
-            }
-            changed = true;
+        const remoteHasFewerChars = normSnapshotChars.length < state.characters.length;
+        const mergedChars = mergeCharactersLists(
+          state.characters,
+          normSnapshotChars,
+          incomingTs < lastLocalMutationAt || remoteHasFewerChars
+        );
+        if (mergedChars.length >= state.characters.length && JSON.stringify(mergedChars) !== JSON.stringify(state.characters)) {
+          state.characters = mergedChars;
+          syncCharImagesMap(state.characters);
+          updateShowcaseWatermark(state.characters);
+          safeStorageSet(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
+          safeStorageSet('mv3_characters', JSON.stringify(state.characters));
+          if (state.characters.length > 1) {
+            safeStorageSet(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
           }
+          changed = true;
         }
       }
       if (snapshot.userCollections && typeof snapshot.userCollections === 'object') {
-        if (JSON.stringify(snapshot.userCollections) !== JSON.stringify(state.userCollections)) {
-          state.userCollections = snapshot.userCollections;
+        const mergedCols = mergeUserCollectionsMap(state.userCollections, snapshot.userCollections);
+        if (JSON.stringify(mergedCols) !== JSON.stringify(state.userCollections)) {
+          state.userCollections = mergedCols;
           applyRecordedDecisionsToCollections();
+          safeStorageSet('mv3_user_collections', JSON.stringify(state.userCollections));
           changed = true;
         }
       }
