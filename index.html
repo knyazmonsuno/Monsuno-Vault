@@ -3105,7 +3105,12 @@
       const reader = new FileReader();
       reader.onload = async (ev) => {
         try {
-          const parsed = JSON.parse(String(ev.target?.result || '{}'));
+          const rawText = String(ev.target?.result || '').replace(/^\uFEFF/, '').trim();
+          if (!rawText) {
+            showToast('JSON dosyası boş.');
+            return;
+          }
+          const parsed = JSON.parse(rawText);
           const incomingChars = Array.isArray(parsed)
             ? parsed
             : (Array.isArray(parsed?.characters) ? parsed.characters : []);
@@ -3133,12 +3138,16 @@
           renderCollection();
           showToast(`${state.characters.length} karakter başarıyla yüklendi!`);
         } catch (err) {
-          showToast('JSON dosyası okunamadı.');
+          showToast(`JSON okuma hatası: ${err?.message || 'Geçersiz JSON'}`);
         } finally {
           event.target.value = '';
         }
       };
-      reader.readAsText(file);
+      reader.onerror = () => {
+        showToast('Dosya diskten okunamadı.');
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'utf-8');
     }
 
     async function forcePushCharactersToCloud(silent = false) {
