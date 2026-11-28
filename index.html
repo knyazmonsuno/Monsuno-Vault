@@ -1103,21 +1103,13 @@
         if (keyByName) nameMap.set(keyByName, mergedItem);
       };
 
-      const remoteHasAtLeastLocal = normRemote.length >= normLocal.length;
-      if (preferLocal || !remoteHasAtLeastLocal) {
-        normLocal.forEach(addItem);
-        if (lockedOwnerChars.length > 0) {
-          lockedOwnerChars.forEach(addItem);
-        }
-        if (normRemote.length >= normLocal.length) {
-          normRemote.forEach(addItem);
-        }
-      } else {
-        normLocal.forEach(addItem);
+      // Mevcut zengin listeyi daima temel al; uzak liste daha az elemanlıysa asla düşürme
+      normLocal.forEach(addItem);
+      if (lockedOwnerChars.length >= normLocal.length) {
+        lockedOwnerChars.forEach(addItem);
+      }
+      if (normRemote.length >= normLocal.length) {
         normRemote.forEach(addItem);
-        if (lockedOwnerChars.length > 0) {
-          lockedOwnerChars.forEach(addItem);
-        }
       }
 
       const uniqueChars = [];
@@ -1771,9 +1763,43 @@
           keepalive: true
         });
         updateLiveSyncButton(res.ok);
+        if (!res.ok) {
+          await pushCharactersChunked(dbUrl, payload.characters || state.characters);
+        }
       } catch (e) {
         updateLiveSyncButton(false);
+        await pushCharactersChunked(dbUrl, state.characters);
       }
+    }
+
+    async function pushCharactersChunked(dbUrl, chars) {
+      if (!dbUrl || !Array.isArray(chars) || !chars.length) return false;
+      let anyOk = false;
+      for (const item of chars) {
+        if (!item || !item.id) continue;
+        try {
+          const safeId = encodeURIComponent(String(item.id));
+          const r = await fetch(`${dbUrl}/mv3_vault/charactersById/${safeId}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(item),
+            keepalive: true
+          });
+          if (r.ok) anyOk = true;
+        } catch (err) {}
+      }
+      if (anyOk) {
+        try {
+          await fetch(`${dbUrl}/mv3_vault/ts.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Date.now()),
+            keepalive: true
+          });
+        } catch (err) {}
+      }
+      return anyOk;
+    }
     }
 
     async function pullRemoteSharedState(showStatus = false, isInitialBoot = false) {
@@ -1847,6 +1873,7 @@
       if (Array.isArray(snapshot.characters)) {
         const normSnapshotChars = normalizeCharactersArray(snapshot.characters);
         const remoteHasFewerChars = normSnapshotChars.length < state.characters.length;
+        // Uzak kayıt daha az karakter içeriyorsa asla mevcut vitrin sayısını düşürme
         if (!remoteHasFewerChars) {
           const mergedChars = mergeCharactersLists(
             state.characters,
@@ -3196,14 +3223,33 @@
 
     async function forcePushCharactersToCloud(silent = false) {
       const dbUrl = getNormalizedDatabaseURL();
-      const charsToPush = state.characters && state.characters.length > 0
+      const rawChars = state.characters && state.characters.length > 0
         ? normalizeCharactersArray(state.characters)
         : loadInitialCharacters();
+
+      const charsToPush = [];
+      for (const ch of rawChars) {
+        let nextImg = ch.image;
+        if (typeof nextImg === 'string' && nextImg.startsWith('data:image/') && nextImg.length > 180000) {
+          try {
+            const resp = await fetch(nextImg);
+            const blob = await resp.blob();
+            const fileObj = new File([blob], `${ch.id}.jpg`, { type: blob.type || 'image/jpeg' });
+            const smaller = await compressImageFile(fileObj, 520, 0.74);
+            if (isValidPhotoDataOrUrl(smaller) && smaller.length < nextImg.length) {
+              nextImg = smaller;
+            }
+          } catch (e) {}
+        }
+        charsToPush.push({ ...ch, image: nextImg });
+      }
+
       persistCharactersNow(charsToPush);
       if (!dbUrl) {
         if (!silent) showToast(`${charsToPush.length} karakter yerel belleğe kaydedildi.`);
         return;
       }
+
       try {
         lastLocalMutationAt = Date.now();
         safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
@@ -3215,10 +3261,18 @@
         });
         await flushRemotePushNow();
         if (!silent) {
-          showToast(res.ok ? `${charsToPush.length} karakter buluta yazıldı!` : 'Bulut yazma yanıtı alınamadı.');
+          if (res.ok) {
+            showToast(`${charsToPush.length} karakter buluta yazıldı!`);
+          } else {
+            const chunkOk = await pushCharactersChunked(dbUrl, charsToPush);
+            showToast(chunkOk ? `${charsToPush.length} karakter parça parça buluta yazıldı!` : 'Bulut yazma yanıtı alınamadı.');
+          }
         }
       } catch (e) {
-        if (!silent) showToast('Buluta yazarken bağlantı hatası oluştu.');
+        const chunkOk = await pushCharactersChunked(dbUrl, charsToPush);
+        if (!silent) {
+          showToast(chunkOk ? `${charsToPush.length} karakter parça parça buluta yazıldı!` : 'Buluta yazarken bağlantı hatası oluştu.');
+        }
       }
     }
 
