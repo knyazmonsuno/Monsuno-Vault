@@ -1096,17 +1096,22 @@
         if (keyByName) nameMap.set(keyByName, mergedItem);
       };
 
-      const localHasMoreOrEqual = normLocal.length >= normRemote.length;
-      if (preferLocal || localHasMoreOrEqual) {
-        normRemote.forEach(addItem);
+      // Uzak listede yerel listeden daha az karakter varsa eksik uzak veriyi yerel listeyi ezmek için kullanma
+      const remoteHasAtLeastLocal = normRemote.length >= normLocal.length;
+      if (preferLocal || !remoteHasAtLeastLocal) {
         normLocal.forEach(addItem);
+        if (lockedOwnerChars.length > 0) {
+          lockedOwnerChars.forEach(addItem);
+        }
+        if (normRemote.length >= normLocal.length) {
+          normRemote.forEach(addItem);
+        }
       } else {
         normLocal.forEach(addItem);
         normRemote.forEach(addItem);
-      }
-
-      if (lockedOwnerChars.length > 0) {
-        lockedOwnerChars.forEach(addItem);
+        if (lockedOwnerChars.length > 0) {
+          lockedOwnerChars.forEach(addItem);
+        }
       }
 
       const uniqueChars = [];
@@ -1809,23 +1814,26 @@
       if (Array.isArray(snapshot.characters)) {
         const normSnapshotChars = normalizeCharactersArray(snapshot.characters);
         const remoteHasFewerChars = normSnapshotChars.length < state.characters.length;
-        const mergedChars = mergeCharactersLists(
-          state.characters,
-          normSnapshotChars,
-          incomingTs < lastLocalMutationAt || remoteHasFewerChars
-        );
-        if (mergedChars.length >= state.characters.length && JSON.stringify(mergedChars) !== JSON.stringify(state.characters)) {
-          state.characters = mergedChars;
-          syncCharImagesMap(state.characters);
-          updateShowcaseWatermark(state.characters);
-          try {
-            localStorage.setItem(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
-            localStorage.setItem('mv3_characters', JSON.stringify(state.characters));
-            if (state.characters.length > 1) {
-              localStorage.setItem(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
-            }
-          } catch (e) {}
-          changed = true;
+        // Uzaktaki liste mevcut karakter sayısından azsa (örneğin 11) mevcut listeyi koru
+        if (!remoteHasFewerChars) {
+          const mergedChars = mergeCharactersLists(
+            state.characters,
+            normSnapshotChars,
+            incomingTs < lastLocalMutationAt
+          );
+          if (mergedChars.length >= state.characters.length && JSON.stringify(mergedChars) !== JSON.stringify(state.characters)) {
+            state.characters = mergedChars;
+            syncCharImagesMap(state.characters);
+            updateShowcaseWatermark(state.characters);
+            try {
+              localStorage.setItem(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
+              localStorage.setItem('mv3_characters', JSON.stringify(state.characters));
+              if (state.characters.length > 1) {
+                localStorage.setItem(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
+              }
+            } catch (e) {}
+            changed = true;
+          }
         }
       }
       if (snapshot.userCollections && typeof snapshot.userCollections === 'object') {
