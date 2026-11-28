@@ -1073,7 +1073,6 @@
       } catch (e) {}
     }
 
-    // Karakter listelerini birleştirirken mevcut ürünlerin ve özel görsellerin kaybolmasını önler
     function mergeCharactersLists(localList, remoteList, preferLocal = false) {
       const normLocal = normalizeCharactersArray(localList);
       const normRemote = normalizeCharactersArray(remoteList);
@@ -1111,7 +1110,6 @@
         if (keyByName) nameMap.set(keyByName, mergedItem);
       };
 
-      // Daha fazla karakter içeren zengin vitrin listesini daima koru; uzak liste daha azsa yerel/kilitli listeye öncelik ver
       const localHasMoreOrEqual = normLocal.length >= normRemote.length;
       if (preferLocal || localHasMoreOrEqual) {
         normRemote.forEach(addItem);
