@@ -713,6 +713,7 @@
     const STORAGE_KEY_DECISIONS = 'mv3_slot_decisions_v1';
     const STORAGE_KEY_OWNER_CHAR_SNAPSHOT = 'mv3_owner_characters_lock_v1';
     const STORAGE_KEY_CHAR_IMAGES = 'mv3_char_images_map_v1';
+    const STORAGE_KEY_MAX_CHAR_WATERMARK = 'mv3_max_showcase_count_v1';
     const CURRENCY_SYMBOLS = {
       TL: '₺',
       Dolar: '$',
@@ -973,600 +974,6 @@
         supportDesc: 'Reach us via our official Instagram account for password resets, verification, rare item advice and community updates.',
         officialIgLabel: 'Official Instagram Account',
         openIgBtn: 'Open on Instagram (@monsunoglobal)'
-      },
-      de: {
-        langName: 'Deutsch',
-        loginUsernameLabel: 'Benutzername',
-        loginUsernamePlaceholder: 'Benutzername',
-        loginPasswordLabel: 'Passwort',
-        forgotPasswordLink: 'Passwort vergessen',
-        loginButton: 'Anmelden',
-        registerTab: 'Registrieren',
-        regUsernameLabel: 'Benutzername',
-        regUsernamePlaceholder: 'Benutzername',
-        regDisplayNameLabel: 'Anzeigename',
-        regDisplayNamePlaceholder: 'Anzeigename',
-        regPasswordLabel: 'Passwort',
-        registerNoteWarning: 'Bitte notieren Sie Ihre Daten; Sie können sie später nicht ändern.',
-        registerButton: 'Registrieren & Starten',
-        languageLabel: 'Sprache',
-        headerSub: 'Sammlung • Chat • Markt',
-        navCollection: 'Meine Sammlung',
-        navTicked: 'Meine Kollektion',
-        navChat: 'Globaler Chat',
-        navPhotoChat: 'Foto-Chat',
-        navLeaderboard: 'Bestenliste',
-        navMarket: 'Markt',
-        navTickets: 'Tickets',
-        navSupport: 'Support & Kontakt',
-        navAdmin: 'Admin-Bereich',
-        editProfileBtn: 'Profil bearbeiten',
-        logoutBtn: 'Abmelden',
-        showcaseTitle: 'MONSUNO-VITRINE & SAMMLUNG',
-        showcaseSubtitle: 'Lade Fotos von Figur, Capsule und Cards zur Admin-Prüfung hoch; jeder abgeschlossene Charakter zählt als +1 Monsuno.',
-        completedMonsunoLabel: 'Abgeschlossene Monsunos:',
-        completionLabel: 'Fortschritt:',
-        addShowcaseBtn: '+ Zur Vitrine',
-        editShowcaseBtn: '✏️ Vitrine bearbeiten',
-        searchShowcasePlaceholder: 'Vitrine durchsuchen (z. B. LOCK)...',
-        filterAll: 'Alle',
-        verifyOrEdit: 'Prüfen / Bearbeiten',
-        slotFigure: 'Figur',
-        slotCapsule: 'Capsule',
-        slotCards: 'Cards',
-        slotNone: 'KEINE',
-        noCharFound: 'Keine passenden Charaktere gefunden.',
-        tickedTitle: 'MEINE KOLLEKTION (BESTÄTIGTE MONSUNOS & TEILE)',
-        tickedSubtitle: 'Zeige abgeschlossene Monsunos sowie Monsunos mit mindestens einem bestätigten Teil an.',
-        tickedFullMonsunoLabel: 'Abgeschlossene Monsunos:',
-        tickedPartialMonsunoLabel: 'Monsunos in Kollektion:',
-        searchTickedPlaceholder: 'In Kollektion suchen (z. B. LOCK)...',
-        tickedFilterAll: 'Alle',
-        tickedFilterFull: 'Abgeschlossen (3/3)',
-        tickedFilterPartial: 'Teilweise bestätigt',
-        noTickedFound: 'Du hast noch keine bestätigten Monsunos oder Teile in deiner Kollektion.',
-        tickedCompleteBadge: 'ABGESCHLOSSEN',
-        tickedSingleBadge: 'BESTÄTIGTES TEIL',
-        photoChatSubtitle: 'Teile Fotos von Figuren, Kapseln und Karten mit der Community.',
-        photoChatPlaceholder: 'Fotobeschreibung...',
-        sharePhotoBtn: 'Foto teilen',
-        noPhotoMsg: 'Noch keine Fotos geteilt.',
-        leaderboardTitle: 'SAMMLER-BESTENLISTE',
-        leaderboardSubtitle: 'Sortiert nach abgeschlossenen Monsunos und Fortschritt in Prozent.',
-        completedSuffix: 'Abgeschlossen',
-        marketTitle: 'TAUSCH- & VERKAUFSMARKT',
-        marketSubtitle: 'Teile Fotos und externe Links für doppelte oder gesuchte Teile.',
-        marketAll: 'Alle Angebote',
-        marketWanted: 'Gesucht',
-        marketMine: 'Meine Angebote',
-        marketCreateBtn: '+ Angebot erstellen',
-        noMarketMsg: 'In dieser Kategorie gibt es noch keine Angebote.',
-        typeTrade: 'Tausch',
-        typeSale: 'Verkauf',
-        typeWanted: 'Gesucht',
-        createListingTitle: 'NEUES MARKTANGEBOT',
-        listingTitleLabel: 'Titel',
-        listingTypeLabel: 'Typ',
-        listingCurrencyLabel: 'Währung',
-        listingPriceLabel: 'Preis / Notiz',
-        listingLinkLabel: 'Angebots-/Kontaktlink (Optional)',
-        listingPhotoLabel: 'Produktfoto',
-        listingDescLabel: 'Beschreibung',
-        cancelBtn: 'Abbrechen',
-        publishBtn: 'Veröffentlichen',
-        ticketsTitle: 'KONTO- & SUPPORT-TICKETS',
-        ticketsSubtitle: 'Sende Anfragen zu Benutzername oder Passwort direkt an den Administrator.',
-        ticketOptUsername: 'Benutzernamen ändern',
-        ticketOptPassword: 'Passwort ändern',
-        ticketOptOther: 'Sonstige Anfrage',
-        ticketDetailPlaceholder: 'Gewünschte Info / Beschreibung...',
-        sendTicketBtn: 'Ticket senden',
-        reportBtn: 'Melden',
-        reportSentToast: 'Meldung wurde an den Administrator gesendet.',
-        reportsAdminTitle: 'EINGEGANGENE NUTZERMELDUNGEN',
-        reportsAdminSubtitle: 'Prüfe Meldungen zu Global Chat, Foto-Chat und Marktangeboten.',
-        noReportMsg: 'Keine offenen Meldungen vorhanden.',
-        dismissReportBtn: 'Meldung schließen',
-        deleteReportedContentBtn: 'Inhalt löschen',
-        supportTitle: 'SUPPORT & KONTAKT',
-        supportDesc: 'Für Passwort-Reset, Verifizierung, seltene Teile und Neuigkeiten erreichst du uns über unser offizielles Instagram-Konto.',
-        officialIgLabel: 'Offizielles Instagram-Konto',
-        openIgBtn: 'Auf Instagram öffnen (@monsunoglobal)'
-      },
-      ru: {
-        langName: 'Русский',
-        loginUsernameLabel: 'Имя пользователя',
-        loginUsernamePlaceholder: 'Имя пользователя',
-        loginPasswordLabel: 'Пароль',
-        forgotPasswordLink: 'Забыли пароль',
-        loginButton: 'Войти',
-        registerTab: 'Регистрация',
-        regUsernameLabel: 'Имя пользователя',
-        regUsernamePlaceholder: 'Имя пользователя',
-        regDisplayNameLabel: 'Отображаемое имя',
-        regDisplayNamePlaceholder: 'Отображаемое имя',
-        regPasswordLabel: 'Пароль',
-        registerNoteWarning: 'Пожалуйста, запишите ваши данные; позже изменить их нельзя.',
-        registerButton: 'Зарегистрироваться',
-        languageLabel: 'Язык',
-        headerSub: 'Коллекция • Чат • Рынок',
-        navCollection: 'Моя коллекция',
-        navTicked: 'Моя подборка',
-        navChat: 'Общий чат',
-        navPhotoChat: 'Фото-чат',
-        navLeaderboard: 'Рейтинг',
-        navMarket: 'Рынок',
-        navTickets: 'Тикеты',
-        navSupport: 'Поддержка',
-        navAdmin: 'Админ-панель',
-        editProfileBtn: 'Ред. профиль',
-        logoutBtn: 'Выйти',
-        showcaseTitle: 'ВИТРИНА MONSUNO И КОЛЛЕКЦИЯ',
-        showcaseSubtitle: 'Загружайте фото Figure, Capsule и Cards на проверку админу; каждый собранный персонаж даёт +1 Monsuno.',
-        completedMonsunoLabel: 'Собрано Monsuno:',
-        completionLabel: 'Завершено:',
-        addShowcaseBtn: '+ В витрину',
-        editShowcaseBtn: '✏️ Ред. витрину',
-        searchShowcasePlaceholder: 'Поиск по витрине (напр. LOCK)...',
-        filterAll: 'Все',
-        verifyOrEdit: 'Проверка / Ред.',
-        slotFigure: 'Фигурка',
-        slotCapsule: 'Capsule',
-        slotCards: 'Cards',
-        slotNone: 'НЕТ',
-        noCharFound: 'Персонажи по запросу не найдены.',
-        tickedTitle: 'МОЯ ПОДБОРКА (ПОДТВЕРЖДЁННЫЕ MONSUNO И ДЕТАЛИ)',
-        tickedSubtitle: 'Просматривайте собранные Monsuno и персонажи хотя бы с одной подтверждённой деталью.',
-        tickedFullMonsunoLabel: 'Собрано Monsuno:',
-        tickedPartialMonsunoLabel: 'Monsuno в подборке:',
-        searchTickedPlaceholder: 'Поиск в подборке (напр. LOCK)...',
-        tickedFilterAll: 'Все',
-        tickedFilterFull: 'Собрано (3/3)',
-        tickedFilterPartial: 'Частично',
-        noTickedFound: 'У вас пока нет подтверждённых Monsuno или деталей.',
-        tickedCompleteBadge: 'СОБРАНО',
-        tickedSingleBadge: 'ДЕТАЛЬ ОДОБРЕНА',
-        photoChatSubtitle: 'Делитесь фотографиями фигурок, капсул и карт с сообществом.',
-        photoChatPlaceholder: 'Описание фото...',
-        sharePhotoBtn: 'Поделиться фото',
-        noPhotoMsg: 'Фотографий пока нет.',
-        leaderboardTitle: 'РЕЙТИНГ КОЛЛЕКЦИОНЕРОВ',
-        leaderboardSubtitle: 'Сортировка по числу собранных Monsuno и проценту коллекции.',
-        completedSuffix: 'Завершено',
-        marketTitle: 'РЫНОК ОБМЕНА И ПРОДАЖИ',
-        marketSubtitle: 'Публикуйте фото и ссылки для обмена или поиска деталей.',
-        marketAll: 'Все объявления',
-        marketWanted: 'Ищут',
-        marketMine: 'Мои объявления',
-        marketCreateBtn: '+ Создать объявление',
-        noMarketMsg: 'В этой категории пока нет объявлений.',
-        typeTrade: 'Обмен',
-        typeSale: 'Продажа',
-        typeWanted: 'Ищу',
-        createListingTitle: 'НОВОЕ ОБЪЯВЛЕНИЕ',
-        listingTitleLabel: 'Название',
-        listingTypeLabel: 'Тип',
-        listingCurrencyLabel: 'Валюта',
-        listingPriceLabel: 'Цена / Заметка',
-        listingLinkLabel: 'Ссылка на объявление / контакт (необязательно)',
-        listingPhotoLabel: 'Фото товара',
-        listingDescLabel: 'Описание',
-        cancelBtn: 'Отмена',
-        publishBtn: 'Опубликовать',
-        ticketsTitle: 'ТИКЕТЫ ПОДДЕРЖКИ И АККАУНТА',
-        ticketsSubtitle: 'Отправьте запрос на смену логина или пароля напрямую администратору.',
-        ticketOptUsername: 'Смена имени пользователя',
-        ticketOptPassword: 'Смена пароля',
-        ticketOptOther: 'Другой запрос',
-        ticketDetailPlaceholder: 'Новые данные / описание...',
-        sendTicketBtn: 'Отправить тикет',
-        reportBtn: 'Пожаловаться',
-        reportSentToast: 'Жалоба отправлена администратору.',
-        reportsAdminTitle: 'ЖАЛОБЫ ПОЛЬЗОВАТЕЛЕЙ',
-        reportsAdminSubtitle: 'Проверяйте жалобы из чата, фото-чата и рынка.',
-        noReportMsg: 'Открытых жалоб нет.',
-        dismissReportBtn: 'Закрыть жалобу',
-        deleteReportedContentBtn: 'Удалить контент',
-        supportTitle: 'ПОДДЕРЖКА И КОНТАКТЫ',
-        supportDesc: 'По вопросам сброса пароля, верификации, редких деталей и новостей пишите в наш официальный Instagram.',
-        officialIgLabel: 'Официальный Instagram',
-        openIgBtn: 'Открыть в Instagram (@monsunoglobal)'
-      },
-      ar: {
-        langName: 'العربية',
-        loginUsernameLabel: 'اسم المستخدم',
-        loginUsernamePlaceholder: 'اسم المستخدم',
-        loginPasswordLabel: 'كلمة المرور',
-        forgotPasswordLink: 'نسيت كلمة المرور',
-        loginButton: 'تسجيل الدخول',
-        registerTab: 'إنشاء حساب',
-        regUsernameLabel: 'اسم المستخدم',
-        regUsernamePlaceholder: 'اسم المستخدم',
-        regDisplayNameLabel: 'الاسم المعروض',
-        regDisplayNamePlaceholder: 'الاسم المعروض',
-        regPasswordLabel: 'كلمة المرور',
-        registerNoteWarning: 'يرجى تدوين بياناتك؛ لا يمكنك تغييرها لاحقًا.',
-        registerButton: 'تسجيل والبدء',
-        languageLabel: 'اللغة',
-        headerSub: 'المجموعة • الدردشة • السوق',
-        navCollection: 'مجموعتي',
-        navTicked: 'مجموعتي المعتمدة',
-        navChat: 'الدردشة العامة',
-        navPhotoChat: 'دردشة الصور',
-        navLeaderboard: 'المتصدرون',
-        navMarket: 'السوق',
-        navTickets: 'التذاكر',
-        navSupport: 'الدعم والتواصل',
-        navAdmin: 'لوحة الإدارة',
-        editProfileBtn: 'تعديل الملف',
-        logoutBtn: 'خروج',
-        showcaseTitle: 'واجهة MONSUNO ومجموعتي',
-        showcaseSubtitle: 'ارفع صور المجسم والـ Capsule والبطاقات للموافقة؛ كل شخصية مكتملة تحسب +1 Monsuno.',
-        completedMonsunoLabel: 'مونسونو مكتمل:',
-        completionLabel: 'الإنجاز:',
-        addShowcaseBtn: '+ إضافة للواجهة',
-        editShowcaseBtn: '✏️ تعديل الواجهة',
-        searchShowcasePlaceholder: 'ابحث في الواجهة (مثل LOCK)...',
-        filterAll: 'الكل',
-        verifyOrEdit: 'تحقق / تعديل',
-        slotFigure: 'مجسم',
-        slotCapsule: 'Capsule',
-        slotCards: 'Cards',
-        slotNone: 'لا يوجد',
-        noCharFound: 'لا توجد شخصيات مطابقة للبحث.',
-        tickedTitle: 'مجموعتي المعتمدة (مونسونو والقطع المؤكدة)',
-        tickedSubtitle: 'اعرض المونسونو المكتملة وأي عنصر يحتوي على قطعة مؤكدة واحدة على الأقل.',
-        tickedFullMonsunoLabel: 'مونسونو مكتمل:',
-        tickedPartialMonsunoLabel: 'في مجموعتي:',
-        searchTickedPlaceholder: 'ابحث في مجموعتي (مثل LOCK)...',
-        tickedFilterAll: 'الكل',
-        tickedFilterFull: 'مكتمل (3/3)',
-        tickedFilterPartial: 'معتمد جزئيًا',
-        noTickedFound: 'لا توجد لديك أي مونسونو أو قطع معتمدة في مجموعتك بعد.',
-        tickedCompleteBadge: 'مكتمل',
-        tickedSingleBadge: 'قطعة معتمدة',
-        photoChatSubtitle: 'شارك صور المجسمات والكبسولات والبطاقات مع المجتمع.',
-        photoChatPlaceholder: 'وصف الصورة...',
-        sharePhotoBtn: 'مشاركة صورة',
-        noPhotoMsg: 'لم تتم مشاركة صور بعد.',
-        leaderboardTitle: 'لوحة متصدري هواة الجمع',
-        leaderboardSubtitle: 'الترتيب حسب عدد المونسونو المكتملة ونسبة الإنجاز.',
-        completedSuffix: 'مكتمل',
-        marketTitle: 'سوق التبادل والبيع',
-        marketSubtitle: 'شارك الصور وروابط التواصل للإعلانات أو القطع المطلوبة.',
-        marketAll: 'كل الإعلانات',
-        marketWanted: 'مطلوب',
-        marketMine: 'إعلاناتي',
-        marketCreateBtn: '+ نشر إعلان',
-        noMarketMsg: 'لا توجد إعلانات في هذا القسم بعد.',
-        typeTrade: 'تبادل',
-        typeSale: 'بيع',
-        typeWanted: 'مطلوب',
-        createListingTitle: 'إعلان سوق جديد',
-        listingTitleLabel: 'العنوان',
-        listingTypeLabel: 'النوع',
-        listingCurrencyLabel: 'العملة',
-        listingPriceLabel: 'السعر / ملاحظة',
-        listingLinkLabel: 'رابط الإعلان أو التواصل (اختياري)',
-        listingPhotoLabel: 'صورة المنتج',
-        listingDescLabel: 'الوصف',
-        cancelBtn: 'إلغاء',
-        publishBtn: 'نشر',
-        ticketsTitle: 'تذاكر الحساب والدعم',
-        ticketsSubtitle: 'أرسل طلبات تغيير اسم المستخدم أو كلمة المرور مباشرة إلى المشرف.',
-        ticketOptUsername: 'تغيير اسم المستخدم',
-        ticketOptPassword: 'تغيير كلمة المرور',
-        ticketOptOther: 'طلب آخر',
-        ticketDetailPlaceholder: 'التفاصيل المطلوبة / الوصف...',
-        sendTicketBtn: 'إرسال التذكرة',
-        reportBtn: 'إبلاغ',
-        reportSentToast: 'تم إرسال البلاغ إلى المشرف.',
-        reportsAdminTitle: 'بلاغات المستخدمين الواردة',
-        reportsAdminSubtitle: 'راجع البلاغات المرسلة من الدردشة ودردشة الصور والسوق.',
-        noReportMsg: 'لا توجد بلاغات مفتوحة حاليًا.',
-        dismissReportBtn: 'إغلاق البلاغ',
-        deleteReportedContentBtn: 'حذف المحتوى',
-        supportTitle: 'الدعم والتواصل',
-        supportDesc: 'لإعادة تعيين كلمة المرور أو التوثيق أو الاستفسار عن القطع النادرة تواصل معنا عبر حسابنا الرسمي على إنستغرام.',
-        officialIgLabel: 'حساب إنستغرام الرسمي',
-        openIgBtn: 'فتح في إنستغرام (@monsunoglobal)'
-      },
-      fr: {
-        langName: 'Français',
-        loginUsernameLabel: 'Nom d’utilisateur',
-        loginUsernamePlaceholder: 'Nom d’utilisateur',
-        loginPasswordLabel: 'Mot de passe',
-        forgotPasswordLink: 'Mot de passe oublié',
-        loginButton: 'Connexion',
-        registerTab: 'Inscription',
-        regUsernameLabel: 'Nom d’utilisateur',
-        regUsernamePlaceholder: 'Nom d’utilisateur',
-        regDisplayNameLabel: 'Nom affiché',
-        regDisplayNamePlaceholder: 'Nom affiché',
-        regPasswordLabel: 'Mot de passe',
-        registerNoteWarning: 'Veuillez noter vos informations ; vous ne pourrez plus les modifier ensuite.',
-        registerButton: 'S’inscrire et commencer',
-        languageLabel: 'Langue',
-        headerSub: 'Collection • Chat • Marché',
-        navCollection: 'Ma Collection',
-        navTicked: 'Mes Validés',
-        navChat: 'Chat Global',
-        navPhotoChat: 'Chat Photo',
-        navLeaderboard: 'Classement',
-        navMarket: 'Marché',
-        navTickets: 'Tickets',
-        navSupport: 'Support & Contact',
-        navAdmin: 'Panel Admin',
-        editProfileBtn: 'Modifier le profil',
-        logoutBtn: 'Déconnexion',
-        showcaseTitle: 'VITRINE MONSUNO & COLLECTION',
-        showcaseSubtitle: 'Téléversez des photos de Figurine, Capsule et Cartes pour validation admin ; chaque personnage complet vaut +1 Monsuno.',
-        completedMonsunoLabel: 'Monsunos complétés :',
-        completionLabel: 'Progression :',
-        addShowcaseBtn: '+ Ajouter à la vitrine',
-        editShowcaseBtn: '✏️ Modifier la vitrine',
-        searchShowcasePlaceholder: 'Rechercher (ex. LOCK)...',
-        filterAll: 'Tous',
-        verifyOrEdit: 'Vérifier / Modifier',
-        slotFigure: 'Figurine',
-        slotCapsule: 'Capsule',
-        slotCards: 'Cards',
-        slotNone: 'AUCUN',
-        noCharFound: 'Aucun personnage trouvé.',
-        tickedTitle: 'MES VALIDÉS (MONSUNOS & PIÈCES APPROUVÉES)',
-        tickedSubtitle: 'Consultez les Monsunos complétés et ceux ayant au moins une pièce validée.',
-        tickedFullMonsunoLabel: 'Monsunos complétés :',
-        tickedPartialMonsunoLabel: 'Dans ma collection :',
-        searchTickedPlaceholder: 'Rechercher (ex. LOCK)...',
-        tickedFilterAll: 'Tous',
-        tickedFilterFull: 'Complétés (3/3)',
-        tickedFilterPartial: 'Partiels',
-        noTickedFound: 'Vous n’avez encore aucun Monsuno ou pièce validé dans votre collection.',
-        tickedCompleteBadge: 'COMPLÉTÉ',
-        tickedSingleBadge: 'PIÈCE VALIDÉE',
-        photoChatSubtitle: 'Partagez des photos de figurines, capsules et cartes avec la communauté.',
-        photoChatPlaceholder: 'Légende de la photo...',
-        sharePhotoBtn: 'Partager la photo',
-        noPhotoMsg: 'Aucune photo partagée pour l’instant.',
-        leaderboardTitle: 'CLASSEMENT DES COLLECTIONNEURS',
-        leaderboardSubtitle: 'Classé par Monsunos complétés et pourcentage de collection.',
-        completedSuffix: 'Complété',
-        marketTitle: 'MARCHÉ D’ÉCHANGE & VENTE',
-        marketSubtitle: 'Partagez photos et liens externes pour vos doubles ou recherches.',
-        marketAll: 'Toutes les annonces',
-        marketWanted: 'Recherché',
-        marketMine: 'Mes annonces',
-        marketCreateBtn: '+ Nouvelle annonce',
-        noMarketMsg: 'Aucune annonce dans cette catégorie.',
-        typeTrade: 'Échange',
-        typeSale: 'Vente',
-        typeWanted: 'Recherché',
-        createListingTitle: 'NOUVELLE ANNONCE',
-        listingTitleLabel: 'Titre',
-        listingTypeLabel: 'Type',
-        listingCurrencyLabel: 'Devise',
-        listingPriceLabel: 'Prix / Note',
-        listingLinkLabel: 'Lien d’annonce / contact (Optionnel)',
-        listingPhotoLabel: 'Photo de l’article',
-        listingDescLabel: 'Description',
-        cancelBtn: 'Annuler',
-        publishBtn: 'Publier',
-        ticketsTitle: 'TICKETS COMPTE & SUPPORT',
-        ticketsSubtitle: 'Envoyez vos demandes de changement de pseudo ou mot de passe à l’administrateur.',
-        ticketOptUsername: 'Changement de nom d’utilisateur',
-        ticketOptPassword: 'Changement de mot de passe',
-        ticketOptOther: 'Autre demande',
-        ticketDetailPlaceholder: 'Nouvelles infos / description...',
-        sendTicketBtn: 'Envoyer le ticket',
-        reportBtn: 'Signaler',
-        reportSentToast: 'Signalement envoyé à l’administrateur.',
-        reportsAdminTitle: 'SIGNALEMENTS REÇUS',
-        reportsAdminSubtitle: 'Examinez les signalements du chat, du chat photo et du marché.',
-        noReportMsg: 'Aucun signalement en attente.',
-        dismissReportBtn: 'Fermer le signalement',
-        deleteReportedContentBtn: 'Supprimer le contenu',
-        supportTitle: 'SUPPORT & CONTACT',
-        supportDesc: 'Pour la réinitialisation du mot de passe, la vérification ou des conseils, contactez-nous sur notre compte Instagram officiel.',
-        officialIgLabel: 'Compte Instagram officiel',
-        openIgBtn: 'Ouvrir sur Instagram (@monsunoglobal)'
-      },
-      ja: {
-        langName: '日本語',
-        loginUsernameLabel: 'ユーザー名',
-        loginUsernamePlaceholder: 'ユーザー名',
-        loginPasswordLabel: 'パスワード',
-        forgotPasswordLink: 'パスワードをお忘れですか',
-        loginButton: 'ログイン',
-        registerTab: '新規登録',
-        regUsernameLabel: 'ユーザー名',
-        regUsernamePlaceholder: 'ユーザー名',
-        regDisplayNameLabel: '表示名',
-        regDisplayNamePlaceholder: '表示名',
-        regPasswordLabel: 'パスワード',
-        registerNoteWarning: '後から変更できないため、入力内容をメモしてください。',
-        registerButton: '登録して開始',
-        languageLabel: '言語',
-        headerSub: 'コレクション • チャット • マーケット',
-        navCollection: 'コレクション',
-        navTicked: 'マイコレクション',
-        navChat: '全体チャット',
-        navPhotoChat: 'フォトチャット',
-        navLeaderboard: 'ランキング',
-        navMarket: 'マーケット',
-        navTickets: 'チケット',
-        navSupport: 'サポート・連絡先',
-        navAdmin: '管理パネル',
-        editProfileBtn: 'プロフィール編集',
-        logoutBtn: 'ログアウト',
-        showcaseTitle: 'MONSUNO ショーケース＆コレクション',
-        showcaseSubtitle: 'フィギュア・カプセル・カードの写真を送信して承認を受けましょう。完成キャラごとに +1 Monsuno。',
-        completedMonsunoLabel: '完成Monsuno:',
-        completionLabel: '達成率:',
-        addShowcaseBtn: '+ ショーケースに追加',
-        editShowcaseBtn: '✏️ ショーケース編集',
-        searchShowcasePlaceholder: '検索（例: LOCK）...',
-        filterAll: 'すべて',
-        verifyOrEdit: '確認 / 編集',
-        slotFigure: 'フィギュア',
-        slotCapsule: 'Capsule',
-        slotCards: 'Cards',
-        slotNone: 'なし',
-        noCharFound: '一致するキャラクターが見つかりません。',
-        tickedTitle: 'マイコレクション（承認済み Monsuno＆パーツ）',
-        tickedSubtitle: '完成した Monsuno や、1つ以上のパーツが承認されたアイテムを表示します。',
-        tickedFullMonsunoLabel: '完成Monsuno:',
-        tickedPartialMonsunoLabel: 'コレクション内:',
-        searchTickedPlaceholder: 'コレクション検索（例: LOCK）...',
-        tickedFilterAll: 'すべて',
-        tickedFilterFull: '完成 (3/3)',
-        tickedFilterPartial: '一部承認',
-        noTickedFound: '承認済みの Monsuno やパーツはまだありません。',
-        tickedCompleteBadge: '完成',
-        tickedSingleBadge: '承認済みパーツ',
-        photoChatSubtitle: 'フィギュア、カプセル、カードの写真をコミュニティと共有しましょう。',
-        photoChatPlaceholder: '写真の説明...',
-        sharePhotoBtn: '写真を共有',
-        noPhotoMsg: 'まだ写真が共有されていません。',
-        leaderboardTitle: 'コレクターランキング',
-        leaderboardSubtitle: '完成Monsuno数と達成率によるランキング。',
-        completedSuffix: '達成',
-        marketTitle: 'トレード＆販売マーケット',
-        marketSubtitle: '余剰パーツや探しているアイテムの写真と連絡先リンクを共有できます。',
-        marketAll: 'すべての出品',
-        marketWanted: '探しています',
-        marketMine: '自分の出品',
-        marketCreateBtn: '+ 出品を作成',
-        noMarketMsg: 'このカテゴリにはまだ出品がありません。',
-        typeTrade: '交換希望',
-        typeSale: '販売',
-        typeWanted: '求む',
-        createListingTitle: '新規マーケット出品',
-        listingTitleLabel: 'タイトル',
-        listingTypeLabel: '種別',
-        listingCurrencyLabel: '通貨',
-        listingPriceLabel: '価格 / メモ',
-        listingLinkLabel: '出品・連絡先リンク（任意）',
-        listingPhotoLabel: '商品写真',
-        listingDescLabel: '説明',
-        cancelBtn: 'キャンセル',
-        publishBtn: '公開する',
-        ticketsTitle: 'アカウント・サポートチケット',
-        ticketsSubtitle: 'ユーザー名やパスワード変更の依頼を管理者に直接送信できます。',
-        ticketOptUsername: 'ユーザー名変更',
-        ticketOptPassword: 'パスワード変更',
-        ticketOptOther: 'その他の依頼',
-        ticketDetailPlaceholder: '希望内容・詳細...',
-        sendTicketBtn: 'チケット送信',
-        reportBtn: '通報',
-        reportSentToast: '管理者に通報を送信しました。',
-        reportsAdminTitle: '受信したユーザー通報',
-        reportsAdminSubtitle: 'チャット、フォトチャット、マーケットの通報を確認します。',
-        noReportMsg: '未処理の通報はありません。',
-        dismissReportBtn: '通報を閉じる',
-        deleteReportedContentBtn: 'コンテンツを削除',
-        supportTitle: 'サポート・連絡先',
-        supportDesc: 'パスワード再設定、認証、レアアイテム相談、お知らせは公式Instagramからお問い合わせください。',
-        officialIgLabel: '公式Instagramアカウント',
-        openIgBtn: 'Instagramで開く (@monsunoglobal)'
-      },
-      zh: {
-        langName: '中文',
-        loginUsernameLabel: '用户名',
-        loginUsernamePlaceholder: '用户名',
-        loginPasswordLabel: '密码',
-        forgotPasswordLink: '忘记密码',
-        loginButton: '登录',
-        registerTab: '注册',
-        regUsernameLabel: '用户名',
-        regUsernamePlaceholder: '用户名',
-        regDisplayNameLabel: '显示名称',
-        regDisplayNamePlaceholder: '显示名称',
-        regPasswordLabel: '密码',
-        registerNoteWarning: '请妥善记录您的信息，之后将无法修改。',
-        registerButton: '注册并开始',
-        languageLabel: '语言',
-        headerSub: '收藏 • 聊天 • 市集',
-        navCollection: '我的收藏',
-        navTicked: '已集齐/已核准',
-        navChat: '全球聊天',
-        navPhotoChat: '图片聊天',
-        navLeaderboard: '排行榜',
-        navMarket: '市集',
-        navTickets: '工单',
-        navSupport: '支持与联系',
-        navAdmin: '管理面板',
-        editProfileBtn: '编辑资料',
-        logoutBtn: '退出',
-        showcaseTitle: 'MONSUNO 展柜与收藏',
-        showcaseSubtitle: '上传人偶、胶囊和卡牌照片供管理员审核；每集齐一个角色即 +1 Monsuno。',
-        completedMonsunoLabel: '已完成 Monsuno：',
-        completionLabel: '完成度：',
-        addShowcaseBtn: '+ 添加到展柜',
-        editShowcaseBtn: '✏️ 编辑展柜',
-        searchShowcasePlaceholder: '搜索展柜（如 LOCK）...',
-        filterAll: '全部',
-        verifyOrEdit: '验证 / 编辑',
-        slotFigure: '人偶',
-        slotCapsule: 'Capsule',
-        slotCards: 'Cards',
-        slotNone: '无',
-        noCharFound: '未找到符合条件的角色。',
-        tickedTitle: '我的核准收藏（已完成 MONSUNO 与部件）',
-        tickedSubtitle: '查看已集齐的 Monsuno 以及至少有一项部件通过核准的物品。',
-        tickedFullMonsunoLabel: '已完成 Monsuno：',
-        tickedPartialMonsunoLabel: '收藏中数量：',
-        searchTickedPlaceholder: '在收藏中搜索（如 LOCK）...',
-        tickedFilterAll: '全部',
-        tickedFilterFull: '已完成 (3/3)',
-        tickedFilterPartial: '部分核准',
-        noTickedFound: '您的收藏中还没有已核准的 Monsuno 或部件。',
-        tickedCompleteBadge: '已完成',
-        tickedSingleBadge: '已核准部件',
-        photoChatSubtitle: '与社区分享你的人偶、胶囊和卡牌照片。',
-        photoChatPlaceholder: '照片说明...',
-        sharePhotoBtn: '分享照片',
-        noPhotoMsg: '暂无分享照片。',
-        leaderboardTitle: '收藏家排行榜',
-        leaderboardSubtitle: '按已完成 Monsuno 数量和收藏完成百分比排名。',
-        completedSuffix: '已完成',
-        marketTitle: '交换与出售市集',
-        marketSubtitle: '分享多余或求购部件的照片及外部联系链接。',
-        marketAll: '全部发布',
-        marketWanted: '求购中',
-        marketMine: '我的发布',
-        marketCreateBtn: '+ 发布信息',
-        noMarketMsg: '该分类下暂无发布内容。',
-        typeTrade: '交换',
-        typeSale: '出售',
-        typeWanted: '求购',
-        createListingTitle: '新建市集发布',
-        listingTitleLabel: '标题',
-        listingTypeLabel: '类型',
-        listingCurrencyLabel: '币种',
-        listingPriceLabel: '价格 / 备注',
-        listingLinkLabel: '发布/联系链接（可选）',
-        listingPhotoLabel: '物品照片',
-        listingDescLabel: '描述',
-        cancelBtn: '取消',
-        publishBtn: '发布',
-        ticketsTitle: '账号与支持工单',
-        ticketsSubtitle: '向网站管理员提交修改用户名或密码的申请。',
-        ticketOptUsername: '修改用户名',
-        ticketOptPassword: '修改密码',
-        ticketOptOther: '其他申请',
-        ticketDetailPlaceholder: '申请的新信息 / 说明...',
-        sendTicketBtn: '提交工单',
-        reportBtn: '举报',
-        reportSentToast: '举报已发送给管理员。',
-        reportsAdminTitle: '收到的用户举报',
-        reportsAdminSubtitle: '查看来自聊天、图片聊天和市集的举报。',
-        noReportMsg: '暂无待处理举报。',
-        dismissReportBtn: '关闭举报',
-        deleteReportedContentBtn: '删除内容',
-        supportTitle: '支持与联系',
-        supportDesc: '如需重置密码、账号认证、稀有件咨询或了解社区动态，请通过我们的官方 Instagram 联系。',
-        officialIgLabel: '官方 Instagram 账号',
-        openIgBtn: '在 Instagram 打开 (@monsunoglobal)'
       }
     };
 
@@ -1656,16 +1063,14 @@
       } catch (e) {}
     }
 
-    function loadInitialCharacters() {
-      const v2 = loadJSON(STORAGE_KEY_CHARACTERS, null);
-      if (Array.isArray(v2) && v2.length > 0) {
-        return normalizeCharactersArray(v2);
-      }
-      const v1 = loadJSON('mv3_characters', null);
-      if (Array.isArray(v1) && v1.length > 0) {
-        return normalizeCharactersArray(v1);
-      }
-      return INITIAL_CHARACTERS.map(c => ({ ...c }));
+    function updateShowcaseWatermark(charList) {
+      try {
+        const count = Array.isArray(charList) ? charList.length : 0;
+        const prev = Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0);
+        if (count > prev) {
+          localStorage.setItem(STORAGE_KEY_MAX_CHAR_WATERMARK, String(count));
+        }
+      } catch (e) {}
     }
 
     // Karakter listelerini birleştirirken mevcut ürünlerin ve özel görsellerin kaybolmasını önler
@@ -1673,7 +1078,8 @@
       const normLocal = normalizeCharactersArray(localList);
       const normRemote = normalizeCharactersArray(remoteList);
       const lockedOwnerChars = normalizeCharactersArray(loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, []));
-      const map = new Map();
+      const idMap = new Map();
+      const nameMap = new Map();
 
       const pickBetterImage = (aImg, bImg, fallbackName = 'MONSUNO') => {
         const aIsReal = isValidPhotoDataOrUrl(aImg) && !String(aImg).includes('placehold.co');
@@ -1687,24 +1093,27 @@
       };
 
       const addItem = (item) => {
-        const keyByName = String(item.name || '').trim().toUpperCase();
-        const existing = map.get(item.id) || map.get(keyByName);
+        if (!item || !item.id || !item.name) return;
+        const keyByName = String(item.name).trim().toUpperCase();
+        const existing = idMap.get(item.id) || nameMap.get(keyByName);
         if (!existing) {
-          map.set(item.id, { ...item });
-          if (keyByName) map.set(keyByName, { ...item });
+          const fresh = { ...item };
+          idMap.set(fresh.id, fresh);
+          if (keyByName) nameMap.set(keyByName, fresh);
           return;
         }
         const bestImg = pickBetterImage(existing.image, item.image, existing.name || item.name);
         const mergedItem = preferLocal
           ? { ...item, ...existing, id: existing.id, image: bestImg }
           : { ...existing, ...item, id: existing.id, image: bestImg };
-        map.set(existing.id, mergedItem);
-        if (keyByName) map.set(keyByName, mergedItem);
+        idMap.set(existing.id, mergedItem);
+        if (item.id !== existing.id) idMap.set(item.id, mergedItem);
+        if (keyByName) nameMap.set(keyByName, mergedItem);
       };
 
-      // Daha fazla karakter içeren zengin vitrin listesi (ör. 53) daha az elemanlı eski listeden (ör. 11) korunur
-      const localHasMore = normLocal.length > normRemote.length;
-      if (preferLocal || localHasMore) {
+      // Daha fazla karakter içeren zengin vitrin listesini daima koru; uzak liste daha azsa yerel/kilitli listeye öncelik ver
+      const localHasMoreOrEqual = normLocal.length >= normRemote.length;
+      if (preferLocal || localHasMoreOrEqual) {
         normRemote.forEach(addItem);
         normLocal.forEach(addItem);
       } else {
@@ -1717,15 +1126,37 @@
       }
 
       const uniqueChars = [];
-      const seenIds = new Set();
-      map.forEach((val) => {
-        if (val && val.id && !seenIds.has(val.id)) {
-          seenIds.add(val.id);
+      const seenObjs = new Set();
+      idMap.forEach((val) => {
+        if (val && val.id && !seenObjs.has(val)) {
+          seenObjs.add(val);
           uniqueChars.push(val);
         }
       });
 
       return uniqueChars.length > 0 ? uniqueChars : INITIAL_CHARACTERS.map(c => ({ ...c }));
+    }
+
+    function loadInitialCharacters() {
+      const v2 = loadJSON(STORAGE_KEY_CHARACTERS, null);
+      const v1 = loadJSON('mv3_characters', null);
+      const locked = loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, null);
+
+      const candidates = [v2, v1, locked]
+        .filter(arr => Array.isArray(arr) && arr.length > 0)
+        .map(arr => normalizeCharactersArray(arr));
+
+      if (!candidates.length) {
+        return INITIAL_CHARACTERS.map(c => ({ ...c }));
+      }
+
+      candidates.sort((a, b) => b.length - a.length);
+      let base = candidates[0];
+      for (let i = 1; i < candidates.length; i++) {
+        base = mergeCharactersLists(base, candidates[i], true);
+      }
+      updateShowcaseWatermark(base);
+      return base;
     }
 
     let storedUsers = loadJSON('mv3_users', []);
@@ -1752,10 +1183,7 @@
       }
       const existing = state.slotDecisions[key];
       const nextTs = Math.max(Number(existing?.ts || 0) + 1, Number(ts || Date.now()));
-      state.slotDecisions[key] = {
-        status,
-        ts: nextTs
-      };
+      state.slotDecisions[key] = { status, ts: nextTs };
       try {
         localStorage.setItem(STORAGE_KEY_DECISIONS, JSON.stringify(state.slotDecisions));
       } catch (e) {}
@@ -1770,32 +1198,19 @@
         if (parts.length < 3) return;
         const [uKey, cId, sKey] = parts;
         if (!uKey || !cId || !sKey) return;
-
         if (!state.userCollections[uKey]) state.userCollections[uKey] = {};
         if (!state.userCollections[uKey][cId]) state.userCollections[uKey][cId] = {};
-
         const currentSlot = state.userCollections[uKey][cId][sKey];
         const currentTs = Number(
           currentSlot?.rejectedAt || currentSlot?.revokedAt || currentSlot?.approvedAt || currentSlot?.submittedAt || 0
         );
         const decTs = Number(dec.ts || 0);
-
         if (dec.status === 'rejected' && currentSlot?.status === 'pending' && decTs >= currentTs) {
-          state.userCollections[uKey][cId][sKey] = {
-            status: 'rejected',
-            rejectedAt: decTs
-          };
+          state.userCollections[uKey][cId][sKey] = { status: 'rejected', rejectedAt: decTs };
         } else if (dec.status === 'revoked' && currentSlot?.status === 'approved' && decTs >= currentTs) {
-          state.userCollections[uKey][cId][sKey] = {
-            status: 'revoked',
-            revokedAt: decTs
-          };
+          state.userCollections[uKey][cId][sKey] = { status: 'revoked', revokedAt: decTs };
         } else if (dec.status === 'pending' && (!currentSlot || decTs > currentTs)) {
-          state.userCollections[uKey][cId][sKey] = {
-            ...(currentSlot || {}),
-            status: 'pending',
-            submittedAt: decTs
-          };
+          state.userCollections[uKey][cId][sKey] = { ...(currentSlot || {}), status: 'pending', submittedAt: decTs };
         } else if (!currentSlot && (dec.status === 'rejected' || dec.status === 'revoked')) {
           state.userCollections[uKey][cId][sKey] = {
             status: dec.status,
@@ -1915,6 +1330,21 @@
       });
     }
 
+    function updateBulkVerifyButtonVisibility(charId) {
+      const bulkBtn = document.getElementById('verify-send-all-btn');
+      if (!bulkBtn) return;
+      const char = state.characters.find(c => c.id === charId);
+      if (!char) return;
+      const slots = char.noCapsule ? ['figure', 'cards'] : ['figure', 'capsule', 'cards'];
+      const readyCount = slots.filter(sKey => Boolean(pendingVerifyFileDrafts[getVerifyDraftKey(charId, sKey)])).length;
+      if (readyCount >= 2) {
+        bulkBtn.classList.remove('hidden');
+        bulkBtn.textContent = `🚀 Seçili ${readyCount} Fotoğrafı Tek Seferde Gönder`;
+      } else {
+        bulkBtn.classList.add('hidden');
+      }
+    }
+
     async function handleVerifyFileDraftChange(charId, slotKey, inputEl) {
       const file = inputEl?.files?.[0] || null;
       const draftKey = getVerifyDraftKey(charId, slotKey);
@@ -1923,6 +1353,7 @@
       const badgeEl = document.getElementById(`verify-draft-name-${slotKey}`);
       const previewWrapEl = document.getElementById(`verify-draft-preview-wrap-${slotKey}`);
       const previewImgEl = document.getElementById(`verify-draft-preview-img-${slotKey}`);
+      const previewTagEl = document.getElementById(`verify-draft-tag-${slotKey}`);
 
       if (!file) {
         delete pendingVerifyFileDrafts[draftKey];
@@ -1934,6 +1365,7 @@
           previewImgEl.removeAttribute('src');
           previewWrapEl.classList.add('hidden');
         }
+        if (previewTagEl) previewTagEl.classList.add('hidden');
         updateBulkVerifyButtonVisibility(charId);
         return;
       }
@@ -1952,30 +1384,20 @@
       if (rawDataUrl && rawDataUrl.startsWith('data:')) {
         pendingVerifyPreviewUrls[draftKey] = rawDataUrl;
         if (previewWrapEl && previewImgEl) {
+          previewImgEl.removeAttribute('src');
           previewImgEl.src = rawDataUrl;
           previewWrapEl.classList.remove('hidden');
+          previewWrapEl.classList.add('border-emerald-500/40');
+          previewWrapEl.classList.remove('border-slate-800/80');
         }
+        if (previewTagEl) previewTagEl.classList.remove('hidden');
       } else if (previewWrapEl && previewImgEl) {
         previewImgEl.removeAttribute('src');
         previewWrapEl.classList.add('hidden');
+        if (previewTagEl) previewTagEl.classList.add('hidden');
       }
 
       updateBulkVerifyButtonVisibility(charId);
-    }
-
-    function updateBulkVerifyButtonVisibility(charId) {
-      const bulkBtn = document.getElementById('verify-send-all-btn');
-      if (!bulkBtn) return;
-      const char = state.characters.find(c => c.id === charId);
-      if (!char) return;
-      const slots = char.noCapsule ? ['figure', 'cards'] : ['figure', 'capsule', 'cards'];
-      const readyCount = slots.filter(sKey => Boolean(pendingVerifyFileDrafts[getVerifyDraftKey(charId, sKey)])).length;
-      if (readyCount >= 2) {
-        bulkBtn.classList.remove('hidden');
-        bulkBtn.textContent = `🚀 Seçili ${readyCount} Fotoğrafı Tek Seferde Gönder`;
-      } else {
-        bulkBtn.classList.add('hidden');
-      }
     }
 
     function resolveQueuePhotoSrc(req) {
@@ -1992,20 +1414,6 @@
       const diskSlot = diskCollections?.[uKey]?.[req.charId]?.[req.slotKey];
       if (diskSlot && isValidPhotoDataOrUrl(diskSlot.photo)) {
         return diskSlot.photo.trim();
-      }
-      const diskQueue = loadJSON('mv3_queue', []);
-      const diskReq = Array.isArray(diskQueue)
-        ? diskQueue.find(item => item && (
-            (req.id && String(item.id) === String(req.id)) ||
-            (
-              String(item.username || '').trim().toLowerCase() === uKey &&
-              String(item.charId || '').trim() === String(req.charId || '').trim() &&
-              String(item.slotKey || '').trim().toLowerCase() === String(req.slotKey || '').trim().toLowerCase()
-            )
-          ) && isValidPhotoDataOrUrl(item.photo))
-        : null;
-      if (diskReq) {
-        return diskReq.photo.trim();
       }
       return '';
     }
@@ -2145,9 +1553,11 @@
     function persistCharactersNow(nextList) {
       state.characters = normalizeCharactersArray(nextList);
       syncCharImagesMap(state.characters);
+      updateShowcaseWatermark(state.characters);
       try {
         localStorage.setItem(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
-        if (isOwner(state.user?.username)) {
+        localStorage.setItem('mv3_characters', JSON.stringify(state.characters));
+        if (isOwner(state.user?.username) || state.characters.length > 1) {
           localStorage.setItem(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
         }
       } catch (e) {}
@@ -2212,7 +1622,12 @@
 
         localStorage.setItem('mv3_users', JSON.stringify(state.users));
         syncCharImagesMap(state.characters);
+        updateShowcaseWatermark(state.characters);
         localStorage.setItem(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
+        localStorage.setItem('mv3_characters', JSON.stringify(state.characters));
+        if (state.characters.length > 1) {
+          localStorage.setItem(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
+        }
         localStorage.setItem('mv3_user_collections', JSON.stringify(state.userCollections));
         localStorage.setItem(STORAGE_KEY_DECISIONS, JSON.stringify(state.slotDecisions));
         localStorage.setItem('mv3_dismissed_queue_ids', JSON.stringify(state.dismissedQueueIds || []));
@@ -2334,10 +1749,15 @@
           return;
         }
         const remoteTs = Number(remote.ts || 0);
-        const localHasLargerShowcase = Array.isArray(remote.characters) && remote.characters.length < state.characters.length;
+        const remoteCharCount = Array.isArray(remote.characters) ? remote.characters.length : 0;
+        const watermarkCount = Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0);
+        const localHasLargerShowcase =
+          remoteCharCount < state.characters.length ||
+          (remoteCharCount > 0 && remoteCharCount < watermarkCount);
         if (remoteTs >= lastLocalMutationAt || isInitialBoot || localHasLargerShowcase) {
           applyIncomingInstantSnapshot(remote);
           if (localHasLargerShowcase) {
+            persistCharactersNow(state.characters);
             saveState(true, true, true);
           }
         }
@@ -2348,79 +1768,6 @@
         updateLiveSyncButton(false);
       } finally {
         isRemotePullInFlight = false;
-      }
-    }
-
-    async function triggerTranslate(scope, itemId) {
-      const lang = TRANSLATIONS[state.lang] ? state.lang : 'tr';
-      let sourceText = '';
-      let cacheKey = '';
-
-      if (scope === 'chat') {
-        const msg = state.chat.find(m => String(m.id) === String(itemId));
-        if (!msg) return;
-        sourceText = msg.text;
-        cacheKey = `${lang}::chat-${msg.id}`;
-      } else if (scope === 'photo-chat') {
-        const item = state.photoChat.find(p => String(p.id) === String(itemId));
-        if (!item) return;
-        sourceText = item.caption;
-        cacheKey = `${lang}::pchat-${item.id}`;
-      } else if (scope === 'market') {
-        const item = state.market.find(l => String(l.id) === String(itemId));
-        if (!item) return;
-        sourceText = [item.title, item.desc].filter(Boolean).join(' — ');
-        cacheKey = `${lang}::lst-${item.id}`;
-      }
-
-      if (!sourceText || !cacheKey) return;
-
-      if (state.translationsCache[cacheKey] && !state.translationsCache[cacheKey].loading) {
-        delete state.translationsCache[cacheKey];
-        if (scope === 'chat') renderChat();
-        if (scope === 'photo-chat') renderPhotoChat();
-        if (scope === 'market') renderMarket();
-        return;
-      }
-
-      state.translationsCache[cacheKey] = { loading: true, text: '' };
-      if (scope === 'chat') renderChat();
-      if (scope === 'photo-chat') renderPhotoChat();
-      if (scope === 'market') renderMarket();
-
-      try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(lang)}&dt=t&q=${encodeURIComponent(sourceText)}`;
-        const resp = await fetch(url);
-        const data = await resp.json();
-        const translatedText = Array.isArray(data?.[0])
-          ? data[0].map(seg => seg?.[0] || '').join('').trim()
-          : '';
-        state.translationsCache[cacheKey] = {
-          loading: false,
-          text: translatedText || sourceText
-        };
-      } catch (e) {
-        state.translationsCache[cacheKey] = {
-          loading: false,
-          text: sourceText
-        };
-      }
-
-      if (scope === 'chat') renderChat();
-      if (scope === 'photo-chat') renderPhotoChat();
-      if (scope === 'market') renderMarket();
-    }
-
-    function triggerReport(scope, itemId) {
-      if (scope === 'chat') {
-        const msg = state.chat.find(m => String(m.id) === String(itemId));
-        reportContent('chat', itemId, `${msg?.displayName || itemId}: ${msg?.text || ''}`);
-      } else if (scope === 'photo-chat') {
-        const item = state.photoChat.find(p => String(p.id) === String(itemId));
-        reportContent('photo-chat', itemId, `${item?.displayName || itemId}: ${item?.caption || 'Fotoğraf'}`);
-      } else if (scope === 'market') {
-        const item = state.market.find(l => String(l.id) === String(itemId));
-        reportContent('market', itemId, `${item?.ownerDisplayName || itemId}: ${item?.title || 'İlan'}`);
       }
     }
 
@@ -2444,12 +1791,20 @@
         }
       }
       if (Array.isArray(snapshot.characters)) {
-        const mergedChars = mergeCharactersLists(state.characters, snapshot.characters, incomingTs < lastLocalMutationAt);
-        if (JSON.stringify(mergedChars) !== JSON.stringify(state.characters)) {
+        const normSnapshotChars = normalizeCharactersArray(snapshot.characters);
+        const remoteHasFewerChars = normSnapshotChars.length < state.characters.length;
+        const mergedChars = mergeCharactersLists(
+          state.characters,
+          normSnapshotChars,
+          incomingTs < lastLocalMutationAt || remoteHasFewerChars
+        );
+        if (mergedChars.length >= state.characters.length && JSON.stringify(mergedChars) !== JSON.stringify(state.characters)) {
           state.characters = mergedChars;
           syncCharImagesMap(state.characters);
+          updateShowcaseWatermark(state.characters);
           try {
             localStorage.setItem(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
+            localStorage.setItem('mv3_characters', JSON.stringify(state.characters));
             if (state.characters.length > 1) {
               localStorage.setItem(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
             }
@@ -2563,7 +1918,7 @@
         state.queue = deduplicateQueueItems(loadJSON('mv3_queue', []), state.dismissedQueueIds, state.slotDecisions);
       } else if (event.key === 'mv3_users') {
         state.users = loadJSON('mv3_users', state.users);
-      } else if (event.key === STORAGE_KEY_CHARACTERS || event.key === STORAGE_KEY_CHAR_IMAGES) {
+      } else if (event.key === STORAGE_KEY_CHARACTERS || event.key === STORAGE_KEY_CHAR_IMAGES || event.key === STORAGE_KEY_OWNER_CHAR_SNAPSHOT) {
         state.characters = loadInitialCharacters();
       } else if (event.key === 'mv3_chat') {
         state.chat = loadJSON('mv3_chat', []);
@@ -2611,60 +1966,6 @@
           openVerifyModal(activeVerifyModalCharId);
         }
       }
-    }
-    async function handleVerifyFileDraftChange(charId, slotKey, inputEl) {
-      const file = inputEl?.files?.[0] || null;
-      const draftKey = getVerifyDraftKey(charId, slotKey);
-      clearVerifyDraftPreview(draftKey);
-
-      const badgeEl = document.getElementById(`verify-draft-name-${slotKey}`);
-      const previewWrapEl = document.getElementById(`verify-draft-preview-wrap-${slotKey}`);
-      const previewImgEl = document.getElementById(`verify-draft-preview-img-${slotKey}`);
-      const previewTagEl = document.getElementById(`verify-draft-tag-${slotKey}`);
-
-      if (!file) {
-        delete pendingVerifyFileDrafts[draftKey];
-        if (badgeEl) {
-          badgeEl.textContent = '';
-          badgeEl.classList.add('hidden');
-        }
-        if (previewWrapEl && previewImgEl) {
-          previewImgEl.removeAttribute('src');
-          previewWrapEl.classList.add('hidden');
-        }
-        if (previewTagEl) previewTagEl.classList.add('hidden');
-        updateBulkVerifyButtonVisibility(charId);
-        return;
-      }
-
-      pendingVerifyFileDrafts[draftKey] = file;
-
-      if (badgeEl) {
-        const sizeKb = Math.max(1, Math.round(file.size / 1024));
-        badgeEl.textContent = `Seçilen fotoğraf: ${file.name} (${sizeKb} KB)`;
-        badgeEl.classList.remove('hidden');
-      }
-
-      const rawDataUrl = await readRawFileAsDataUrl(file);
-      if (pendingVerifyFileDrafts[draftKey] !== file) return;
-
-      if (rawDataUrl && rawDataUrl.startsWith('data:')) {
-        pendingVerifyPreviewUrls[draftKey] = rawDataUrl;
-        if (previewWrapEl && previewImgEl) {
-          previewImgEl.removeAttribute('src');
-          previewImgEl.src = rawDataUrl;
-          previewWrapEl.classList.remove('hidden');
-          previewWrapEl.classList.add('border-emerald-500/40');
-          previewWrapEl.classList.remove('border-slate-800/80');
-        }
-        if (previewTagEl) previewTagEl.classList.remove('hidden');
-      } else if (previewWrapEl && previewImgEl) {
-        previewImgEl.removeAttribute('src');
-        previewWrapEl.classList.add('hidden');
-        if (previewTagEl) previewTagEl.classList.add('hidden');
-      }
-
-      updateBulkVerifyButtonVisibility(charId);
     }
 
     function isOwner(username) {
@@ -4644,7 +3945,8 @@
     function initApp() {
       applyRecordedDecisionsToCollections();
       state.queue = deduplicateQueueItems(state.queue, state.dismissedQueueIds, state.slotDecisions);
-      syncCharImagesMap(state.characters);
+      state.characters = loadInitialCharacters();
+      persistCharactersNow(state.characters);
       applyLanguage();
       updateLiveSyncButton(Boolean(getNormalizedDatabaseURL()));
       setupAutoSaveHooks();
