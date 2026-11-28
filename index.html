@@ -272,32 +272,22 @@
                 + Vitrine Ekle
               </button>
               <button id="owner-edit-char-btn" type="button" onclick="openEditShowcaseModal()" data-i18n="editShowcaseBtn"
-                class="hidden px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-amber-500/30 transition">
-                ✏️ Vitrini Düzenle
-              </button>
-            </div>
-          </div>
-
-          <!-- Arama ve Faction Filtreleri -->
-          <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
-            <input id="collection-search" type="text" oninput="renderCollection()" data-i18n-placeholder="searchShowcasePlaceholder" placeholder="Vitrinde ara (örn: LOCK)..."
-              class="w-full md:w-72 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-core-400" />
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="setFactionFilter('ALL')" data-faction="ALL" data-i18n="filterAll"
-                class="faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-core-600 text-white transition">Tümü</button>
-              <button type="button" onclick="setFactionFilter('Core-Tech')" data-faction="Core-Tech"
-                class="faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30 transition">Core-Tech</button>
-              <button type="button" onclick="setFactionFilter('Eklipse')" data-faction="Eklipse"
-                class="faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-500/15 text-red-300 border border-red-500/30 transition">Eklipse</button>
-              <button type="button" onclick="setFactionFilter('S.T.O.R.M.')" data-faction="S.T.O.R.M."
-                class="faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-yellow-500/15 text-yellow-300 border border-yellow-500/30 transition">S.T.O.R.M.</button>
-              <button type="button" onclick="setFactionFilter('Forge Resistance')" data-faction="Forge Resistance"
-                class="faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-500/15 text-orange-300 border border-orange-500/30 transition">Forge Resistance</button>
-              <button type="button" onclick="setFactionFilter('Shape Shifter')" data-faction="Shape Shifter"
-                class="faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 transition">Shape Shifter</button>
-              <button type="button" onclick="setFactionFilter('Shadow')" data-faction="Shadow"
-                class="faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-500/20 text-slate-200 border border-slate-500/40 transition">Shadow</button>
-            </div>
+              class="hidden px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-amber-500/30 transition">
+              ✏️ Vitrini Düzenle
+            </button>
+            <button id="owner-export-vault-btn" type="button" onclick="exportVaultBackupJSON()"
+              class="hidden px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-xs font-extrabold text-emerald-300 border border-emerald-500/40 transition">
+              ⬇ 53 Yedek İndir
+            </button>
+            <button id="owner-import-vault-btn" type="button" onclick="document.getElementById('vault-import-file').click()"
+              class="hidden px-3.5 py-2 rounded-xl bg-core-600/20 hover:bg-core-600/30 text-xs font-extrabold text-core-300 border border-core-500/40 transition">
+              ⬆ Yedek Yükle
+            </button>
+            <button id="owner-push-cloud-btn" type="button" onclick="forcePushCharactersToCloud()"
+              class="hidden px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-xs font-extrabold text-purple-300 border border-purple-500/40 transition">
+              ☁ Buluta Bas
+            </button>
+            <input id="vault-import-file" type="file" accept="application/json,.json" onchange="handleImportVaultBackupJSON(event)" class="hidden" />
           </div>
         </div>
 
@@ -2565,6 +2555,9 @@
       document.getElementById('nav-admin').classList.toggle('hidden', !adminOwner);
       document.getElementById('owner-add-char-btn').classList.toggle('hidden', !adminOwner);
       document.getElementById('owner-edit-char-btn').classList.toggle('hidden', !adminOwner);
+      document.getElementById('owner-export-vault-btn')?.classList.toggle('hidden', !adminOwner);
+      document.getElementById('owner-import-vault-btn')?.classList.toggle('hidden', !adminOwner);
+      document.getElementById('owner-push-cloud-btn')?.classList.toggle('hidden', !adminOwner);
 
       updateStats();
       switchSection(state.activeSection || 'collection');
@@ -3080,401 +3073,97 @@
       showToast('Karakter vitrinden kalıcı olarak silindi.');
     }
 
-    function openProfileModal() {
-      if (!state.user) return;
-      state.pendingProfileAvatar = null;
-      document.getElementById('profile-preview-avatar').src = state.user.avatar || 'https://placehold.co/96x96/1e293b/38bdf8?text=U';
-      document.getElementById('profile-displayname-input').value = state.user.displayName;
-      openModal('profile-modal');
+    function exportVaultBackupJSON() {
+      try {
+        const currentChars = loadInitialCharacters();
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          characterCount: currentChars.length,
+          characters: currentChars,
+          users: state.users,
+          userCollections: state.userCollections,
+          slotDecisions: state.slotDecisions
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `monsuno-vault-${currentChars.length}-karakter.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`${currentChars.length} karakterlik JSON yedeği indirildi!`);
+      } catch (e) {
+        showToast('Yedek indirilirken hata oluştu.');
+      }
     }
 
-    function handleProfilePhotoChange(event) {
-      const file = event.target.files?.[0];
-      if (!file || !state.user) return;
-      compressImageFile(file, 256, 0.82).then(imgData => {
-        if (!isValidPhotoDataOrUrl(imgData)) return;
-        state.pendingProfileAvatar = imgData;
-        document.getElementById('profile-preview-avatar').src = imgData;
-        const target = state.users.find(u => u.username.toLowerCase() === state.user.username.toLowerCase());
-        if (target) {
-          target.avatar = imgData;
-          state.user = { ...target };
-          saveState(true);
-          document.getElementById('header-user-avatar').src = imgData;
-          showToast('Profil fotoğrafı otomatik kaydedildi.');
+    function handleImportVaultBackupJSON(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(String(ev.target?.result || '{}'));
+          const incomingChars = Array.isArray(parsed)
+            ? parsed
+            : (Array.isArray(parsed?.characters) ? parsed.characters : []);
+          if (!incomingChars.length) {
+            showToast('JSON dosyasında geçerli karakter listesi bulunamadı.');
+            return;
+          }
+          const normalized = normalizeCharactersArray(incomingChars);
+          localStorage.setItem(STORAGE_KEY_MAX_CHAR_WATERMARK, String(normalized.length));
+          persistCharactersNow(normalized);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            if (Array.isArray(parsed.users) && parsed.users.length) {
+              state.users = normalizeUsersArray(parsed.users);
+            }
+            if (parsed.userCollections && typeof parsed.userCollections === 'object') {
+              state.userCollections = parsed.userCollections;
+            }
+            if (parsed.slotDecisions && typeof parsed.slotDecisions === 'object') {
+              state.slotDecisions = parsed.slotDecisions;
+            }
+          }
+          saveState(true, true, true);
+          await forcePushCharactersToCloud(true);
+          updateStats();
+          renderCollection();
+          showToast(`${state.characters.length} karakter başarıyla yüklendi!`);
+        } catch (err) {
+          showToast('JSON dosyası okunamadı.');
+        } finally {
+          event.target.value = '';
         }
-      });
-    }
-
-    function handleSaveProfile(event) {
-      event.preventDefault();
-      if (!state.user) return;
-      const newDisplayName = document.getElementById('profile-displayname-input').value.trim();
-      const target = state.users.find(u => u.username.toLowerCase() === state.user.username.toLowerCase());
-      if (target) {
-        target.displayName = newDisplayName || target.displayName;
-        if (isValidPhotoDataOrUrl(state.pendingProfileAvatar)) {
-          target.avatar = state.pendingProfileAvatar;
-        }
-        state.user = { ...target };
-      }
-      saveState(true);
-      bootAuthenticatedApp();
-      closeModal('profile-modal');
-      showToast('Profil bilgilerin otomatik kaydedildi.');
-    }
-
-    function renderChat() {
-      const container = document.getElementById('chat-messages');
-      if (!container) return;
-      if (!state.chat.length) {
-        container.innerHTML = `<div class="text-center text-xs text-slate-500 py-10">${escapeHTML(t('noChatMsg'))}</div>`;
-        return;
-      }
-      const adminOwner = isOwner(state.user?.username);
-      const lang = TRANSLATIONS[state.lang] ? state.lang : 'tr';
-      container.innerHTML = state.chat.map(msg => {
-        const sender = state.users.find(u => u.username.toLowerCase() === msg.username.toLowerCase());
-        const displayName = sender?.displayName || msg.displayName;
-        const avatar = sender?.avatar || 'https://placehold.co/64x64/1e293b/38bdf8?text=U';
-        const trEntry = state.translationsCache[`${lang}::chat-${msg.id}`];
-        return `
-          <div class="flex items-start justify-between gap-3 p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
-            <div class="flex items-start gap-3 flex-1 min-w-0">
-              <img src="${escapeHTML(avatar)}" alt="PP" onclick="openUserInspectModal('${escapeHTML(msg.username)}')"
-                class="w-9 h-9 rounded-full object-cover cursor-pointer border border-slate-700 shrink-0" />
-              <div class="flex-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <button type="button" onclick="openUserInspectModal('${escapeHTML(msg.username)}')"
-                    class="text-xs font-extrabold text-core-400 hover:underline flex items-center gap-1">
-                    ${escapeHTML(displayName)} ${verifiedBadgeHTML(msg.username)}
-                  </button>
-                  <span class="text-[10px] text-slate-500">@${escapeHTML(msg.username)} • ${escapeHTML(msg.time)}</span>
-                </div>
-                <p class="text-xs sm:text-sm text-slate-200 mt-1 break-words">${escapeHTML(msg.text)}</p>
-                ${trEntry ? `
-                  <div class="mt-1.5 px-2.5 py-1.5 rounded-xl bg-core-500/10 border border-core-500/30 text-xs text-core-300">
-                    <span class="font-bold text-[10px] uppercase mr-1">[${escapeHTML(t('translatedBadge'))}]</span>
-                    ${trEntry.loading ? escapeHTML(t('translatingText')) : escapeHTML(trEntry.text)}
-                  </div>
-                ` : ''}
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="triggerTranslate('chat', '${escapeHTML(msg.id)}')"
-                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-core-300 text-[11px] font-bold transition">
-                🌐 ${escapeHTML(trEntry && !trEntry.loading ? t('hideTranslationBtn') : t('translateBtn'))}
-              </button>
-              <button type="button" onclick="triggerReport('chat', '${escapeHTML(msg.id)}')"
-                class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-[11px] font-bold transition">
-                🚩 ${escapeHTML(t('reportBtn'))}
-              </button>
-              ${adminOwner ? `
-                <button type="button" onclick="deleteChatMessage('${msg.id}')"
-                  class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold">
-                  ${escapeHTML(t('deleteBtn'))}
-                </button>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-      container.scrollTop = container.scrollHeight;
-    }
-
-    function handleSendChat(event) {
-      event.preventDefault();
-      if (!state.user) return;
-      const input = document.getElementById('chat-input');
-      const text = input.value.trim();
-      if (!text) return;
-      state.chat.push({
-        id: 'msg-' + Date.now(),
-        username: state.user.username,
-        displayName: state.user.displayName,
-        text,
-        time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-      });
-      input.value = '';
-      saveState(true);
-      renderChat();
-    }
-
-    function deleteChatMessage(id) {
-      if (!isOwner(state.user?.username)) return;
-      state.chat = state.chat.filter(m => m.id !== id);
-      saveState(true);
-      renderChat();
-    }
-
-    function renderPhotoChat() {
-      const grid = document.getElementById('photo-chat-grid');
-      if (!grid) return;
-      if (!state.photoChat.length) {
-        grid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-10">${escapeHTML(t('noPhotoMsg'))}</div>`;
-        return;
-      }
-      const adminOwner = isOwner(state.user?.username);
-      const lang = TRANSLATIONS[state.lang] ? state.lang : 'tr';
-      grid.innerHTML = state.photoChat.map(item => {
-        const captionText = item.caption || 'Monsuno';
-        const trEntry = state.translationsCache[`${lang}::pchat-${item.id}`];
-        const safePhoto = isValidPhotoDataOrUrl(item.photo)
-          ? item.photo
-          : `https://placehold.co/480x320/0f172a/38bdf8?text=${encodeURIComponent(captionText)}`;
-        return `
-          <div class="glass-panel rounded-3xl overflow-hidden border border-slate-800 flex flex-col">
-            <div class="w-full h-56 showcase-photo-frame flex items-center justify-center">
-              <img src="${escapeHTML(safePhoto)}" alt="Paylaşım"
-                onerror="this.onerror=null;this.src='https://placehold.co/480x320/0f172a/38bdf8?text=MONSUNO';"
-                class="w-full h-full object-contain p-2" />
-            </div>
-            <div class="p-4 flex-1 flex flex-col justify-between gap-2">
-              <div>
-                <button type="button" onclick="openUserInspectModal('${escapeHTML(item.username)}')"
-                  class="text-xs font-extrabold text-core-400 hover:underline flex items-center gap-1">
-                  ${escapeHTML(item.displayName)} ${verifiedBadgeHTML(item.username)}
-                </button>
-                <p class="text-xs text-slate-300 mt-1">${escapeHTML(captionText)}</p>
-                ${trEntry ? `
-                  <div class="mt-1.5 px-2.5 py-1.5 rounded-xl bg-core-500/10 border border-core-500/30 text-xs text-core-300">
-                    ${trEntry.loading ? escapeHTML(t('translatingText')) : escapeHTML(trEntry.text)}
-                  </div>
-                ` : ''}
-              </div>
-              <div class="flex items-center justify-end gap-1.5 pt-2">
-                ${item.caption ? `
-                  <button type="button" onclick="triggerTranslate('photo-chat', '${escapeHTML(item.id)}')"
-                    class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-core-300 text-xs font-bold">
-                    🌐 ${escapeHTML(trEntry && !trEntry.loading ? t('hideTranslationBtn') : t('translateBtn'))}
-                  </button>
-                ` : ''}
-                <button type="button" onclick="triggerReport('photo-chat', '${escapeHTML(item.id)}')"
-                  class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold">
-                  🚩 ${escapeHTML(t('reportBtn'))}
-                </button>
-                ${adminOwner ? `
-                  <button type="button" onclick="deletePhotoChatItem('${item.id}')"
-                    class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">
-                    ${escapeHTML(t('deleteBtn'))}
-                  </button>
-                ` : ''}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function handleSendPhotoChat(event) {
-      event.preventDefault();
-      if (!state.user) return;
-      const fileInput = document.getElementById('photo-chat-file');
-      const caption = document.getElementById('photo-chat-caption').value.trim();
-      if (!fileInput?.files?.[0]) return;
-      compressImageFile(fileInput.files[0], 720, 0.84).then(photoData => {
-        if (!isValidPhotoDataOrUrl(photoData)) {
-          showToast('Fotoğraf işlenemedi, lütfen başka bir görsel seçin.');
-          return;
-        }
-        state.photoChat.unshift({
-          id: 'pchat-' + Date.now(),
-          username: state.user.username,
-          displayName: state.user.displayName,
-          photo: photoData,
-          caption
-        });
-        event.target.reset();
-        saveState(true);
-        renderPhotoChat();
-        showToast('Fotoğraf paylaşıldı ve kaydedildi!');
-      });
-    }
-
-    function deletePhotoChatItem(id) {
-      if (!isOwner(state.user?.username)) return;
-      state.photoChat = state.photoChat.filter(p => p.id !== id);
-      saveState(true);
-      renderPhotoChat();
-    }
-
-    function renderLeaderboard() {
-      const container = document.getElementById('leaderboard-list');
-      if (!container) return;
-      const ranked = state.users
-        .filter(u => !u.banned)
-        .map(u => ({ ...u, prog: getUserProgress(u.username) }))
-        .sort((a, b) => b.prog.completedMonsunos - a.prog.completedMonsunos || b.prog.percentage - a.prog.percentage);
-
-      container.innerHTML = ranked.map((u, idx) => `
-        <div onclick="openUserInspectModal('${escapeHTML(u.username)}')"
-          class="cursor-pointer p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-900 border border-slate-800 flex items-center justify-between gap-3 transition">
-          <div class="flex items-center gap-3">
-            <span class="w-7 h-7 rounded-xl bg-slate-800 flex items-center justify-center font-display font-black text-xs text-amber-400">
-              #${idx + 1}
-            </span>
-            <img src="${escapeHTML(u.avatar)}" alt="PP" class="w-9 h-9 rounded-full object-cover border border-slate-700" />
-            <div>
-              <div class="text-xs font-extrabold text-white flex items-center gap-1">
-                ${escapeHTML(u.displayName)} ${verifiedBadgeHTML(u.username)}
-              </div>
-              <div class="text-[11px] text-slate-400">@${escapeHTML(u.username)}</div>
-            </div>
-          </div>
-          <div class="text-right">
-            <div class="text-xs font-extrabold text-emerald-400">${u.prog.completedMonsunos} Monsuno</div>
-            <div class="text-[11px] text-slate-400">%${u.prog.percentage} ${escapeHTML(t('completedSuffix'))}</div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function setMarketFilter(filter) {
-      state.activeMarketFilter = filter;
-      saveState(false);
-      ['all', 'wanted', 'mine'].forEach(f => {
-        const btn = document.getElementById(`market-tab-${f}`);
-        if (!btn) return;
-        btn.className = f === filter
-          ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-core-600 text-white transition'
-          : 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition';
-      });
-      renderMarket();
-    }
-
-    function renderMarket() {
-      const grid = document.getElementById('market-grid');
-      if (!grid || !state.user) return;
-      let list = state.market;
-      if (state.activeMarketFilter === 'wanted') {
-        list = list.filter(item => item.type === 'Aranıyor');
-      } else if (state.activeMarketFilter === 'mine') {
-        list = list.filter(item => item.ownerUsername.toLowerCase() === state.user.username.toLowerCase());
-      }
-
-      if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-10">${escapeHTML(t('noMarketMsg'))}</div>`;
-        return;
-      }
-
-      const lang = TRANSLATIONS[state.lang] ? state.lang : 'tr';
-      grid.innerHTML = list.map(item => {
-        const canDelete = isOwner(state.user.username) || item.ownerUsername.toLowerCase() === state.user.username.toLowerCase();
-        const typeLabel = item.type === 'Aranıyor' ? t('typeWanted') : item.type === 'Satılık' ? t('typeSale') : t('typeTrade');
-        const badgeColor = item.type === 'Aranıyor'
-          ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
-          : item.type === 'Satılık'
-            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-            : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
-        const trEntry = state.translationsCache[`${lang}::lst-${item.id}`];
-        const safePhoto = isValidPhotoDataOrUrl(item.photo)
-          ? item.photo
-          : `https://placehold.co/480x320/0f172a/38bdf8?text=${encodeURIComponent(item.title || 'MONSUNO')}`;
-        return `
-          <div class="glass-panel rounded-3xl overflow-hidden border border-slate-800 flex flex-col">
-            <div class="w-full h-52 showcase-photo-frame flex items-center justify-center">
-              <img src="${escapeHTML(safePhoto)}" alt="${escapeHTML(item.title)}"
-                onerror="this.onerror=null;this.src='https://placehold.co/480x320/0f172a/38bdf8?text=MONSUNO';"
-                class="w-full h-full object-contain p-2" />
-            </div>
-            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-              <div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold ${badgeColor}">${escapeHTML(typeLabel)}</span>
-                  <span class="text-xs font-extrabold text-white">${escapeHTML(item.price)}</span>
-                </div>
-                <h3 class="font-bold text-sm text-white mt-2">${escapeHTML(item.title)}</h3>
-                <p class="text-xs text-slate-400 mt-1">${escapeHTML(item.desc || '')}</p>
-                ${trEntry ? `
-                  <div class="mt-2 px-2.5 py-1.5 rounded-xl bg-core-500/10 border border-core-500/30 text-xs text-core-300">
-                    ${trEntry.loading ? escapeHTML(t('translatingText')) : escapeHTML(trEntry.text)}
-                  </div>
-                ` : ''}
-              </div>
-              <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
-                <button type="button" onclick="openUserInspectModal('${escapeHTML(item.ownerUsername)}')"
-                  class="text-xs font-bold text-core-400 hover:underline flex items-center gap-1">
-                  ${escapeHTML(item.ownerDisplayName)} ${verifiedBadgeHTML(item.ownerUsername)}
-                </button>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="triggerTranslate('market', '${escapeHTML(item.id)}')"
-                    class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-core-300 text-xs font-bold">
-                    🌐 ${escapeHTML(trEntry && !trEntry.loading ? t('hideTranslationBtn') : t('translateBtn'))}
-                  </button>
-                  <button type="button" onclick="triggerReport('market', '${escapeHTML(item.id)}')"
-                    class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold">
-                    🚩 ${escapeHTML(t('reportBtn'))}
-                  </button>
-                  ${item.link ? `<a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-core-600 text-xs font-bold text-white">Link</a>` : ''}
-                  ${canDelete ? `<button type="button" onclick="deleteListing('${item.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-bold">${escapeHTML(t('deleteBtn'))}</button>` : ''}
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderTickets() {
-      const container = document.getElementById('tickets-list');
-      if (!container || !state.user) return;
-      const mine = state.tickets.filter(t => t.username.toLowerCase() === state.user.username.toLowerCase());
-      if (!mine.length) {
-        container.innerHTML = `<div class="text-xs text-slate-500 py-4">Henüz oluşturulmuş bir ticket talebin yok.</div>`;
-        return;
-      }
-      container.innerHTML = mine.map(t => `
-        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-xs font-extrabold text-white">${escapeHTML(t.type)}</div>
-            <div class="text-xs text-slate-400 mt-0.5">${escapeHTML(t.detail)}</div>
-          </div>
-          <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${t.status === 'Açık' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">
-            ${escapeHTML(t.status)}
-          </span>
-        </div>
-      `).join('');
-    }
-
-    function handleCreateListing(event) {
-      event.preventDefault();
-      if (!state.user) return;
-      const title = document.getElementById('listing-title').value.trim();
-      const type = document.getElementById('listing-type').value;
-      const currency = document.getElementById('listing-currency').value;
-      const rawPrice = document.getElementById('listing-price').value.trim();
-      const link = document.getElementById('listing-link').value.trim();
-      const desc = document.getElementById('listing-desc').value.trim();
-      const photoInput = document.getElementById('listing-photo');
-      const sym = CURRENCY_SYMBOLS[currency] || '₺';
-      const formattedPrice = rawPrice ? `${rawPrice} ${sym}` : '';
-
-      const saveListing = (photoData) => {
-        state.market.unshift({
-          id: 'lst-' + Date.now(),
-          ownerUsername: state.user.username,
-          ownerDisplayName: state.user.displayName,
-          title,
-          type,
-          price: formattedPrice,
-          link,
-          desc,
-          photo: isValidPhotoDataOrUrl(photoData)
-            ? photoData
-            : `https://placehold.co/480x320/0f172a/38bdf8?text=${encodeURIComponent(title)}`
-        });
-        saveState(true);
-        updateStats();
-        renderMarket();
-        closeModal('create-listing-modal');
-        event.target.reset();
-        showToast('İlan yayınlandı ve kaydedildi.');
       };
+      reader.readAsText(file);
+    }
 
-      if (photoInput?.files?.[0]) {
-        compressImageFile(photoInput.files[0], 720, 0.84).then(photoData => saveListing(photoData));
-      } else {
-        saveListing(null);
+    async function forcePushCharactersToCloud(silent = false) {
+      const dbUrl = getNormalizedDatabaseURL();
+      const charsToPush = loadInitialCharacters();
+      persistCharactersNow(charsToPush);
+      if (!dbUrl) {
+        if (!silent) showToast(`${charsToPush.length} karakter yerel belleğe kaydedildi.`);
+        return;
+      }
+      try {
+        const res = await fetch(`${dbUrl}/mv3_vault/characters.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(charsToPush),
+          keepalive: true
+        });
+        lastLocalMutationAt = Date.now();
+        localStorage.setItem(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
+        await flushRemotePushNow();
+        if (!silent) {
+          showToast(res.ok ? `${charsToPush.length} karakter buluta yazıldı!` : 'Bulut yazma yanıtı alınamadı.');
+        }
+      } catch (e) {
+        if (!silent) showToast('Buluta yazarken bağlantı hatası oluştu.');
       }
     }
 
