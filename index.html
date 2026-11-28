@@ -2245,6 +2245,24 @@
       } catch (e) {}
     }
 
+    async function pushSingleNodeToFirebase(nodePath, dataObj, method = 'PUT') {
+      const dbUrl = getNormalizedDatabaseURL();
+      if (!dbUrl || !nodePath) return false;
+      try {
+        const cleanPath = String(nodePath).replace(/^\/+|\/+$/g, '');
+        const res = await fetch(`${dbUrl}/mv3_vault/${cleanPath}.json`, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dataObj),
+          keepalive: true
+        });
+        if (res.ok) updateLiveSyncButton(true);
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
     async function patchRemoteSlotAndDecision(userKey, charId, slotKey, slotPayload, decObj, nextQueue, dismissedIds) {
       const dbUrl = getNormalizedDatabaseURL();
       if (!dbUrl) return;
@@ -2317,6 +2335,32 @@
       if (!dbUrl) return;
       try {
         const payload = buildSnapshotPayload(lastLocalMutationAt || Date.now(), lastQueueMutationAt || Date.now());
+        await Promise.allSettled([
+          fetch(`${dbUrl}/mv3_vault/queue.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload.queue || []),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/tickets.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload.tickets || []),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/reports.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload.reports || []),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/userCollections.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload.userCollections || {}),
+            keepalive: true
+          })
+        ]);
         const res = await fetch(`${dbUrl}/mv3_vault.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -2324,34 +2368,7 @@
           keepalive: true
         });
         updateLiveSyncButton(res.ok);
-        if (res.ok) {
-          await Promise.allSettled([
-            fetch(`${dbUrl}/mv3_vault/queue.json`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload.queue || []),
-              keepalive: true
-            }),
-            fetch(`${dbUrl}/mv3_vault/tickets.json`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload.tickets || []),
-              keepalive: true
-            }),
-            fetch(`${dbUrl}/mv3_vault/reports.json`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload.reports || []),
-              keepalive: true
-            }),
-            fetch(`${dbUrl}/mv3_vault/userCollections.json`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload.userCollections || {}),
-              keepalive: true
-            })
-          ]);
-        } else {
+        if (!res.ok) {
           await pushCharactersChunked(dbUrl, payload.characters || state.characters);
         }
       } catch (e) {
@@ -3072,13 +3089,14 @@
         if (!photoData) return showToast('Dosya okunamadı.');
         const submittedTs = recordSlotDecision(userKey, charId, slotKey, 'pending', Date.now());
         const reqId = 'req-' + submittedTs + '-' + Math.random().toString(36).slice(2, 6);
+        const queueItem = { id: reqId, username: state.user.username, displayName: state.user.displayName, charId, charName: char.name, slotKey, slotLabel, photo: photoData, submittedAt: submittedTs };
+        const slotEntry = { status: 'pending', photo: photoData, submittedAt: submittedTs };
         if (!state.userCollections[userKey]) state.userCollections[userKey] = {};
         if (!state.userCollections[userKey][charId]) state.userCollections[userKey][charId] = {};
-        state.userCollections[userKey][charId][slotKey] = { status: 'pending', photo: photoData, submittedAt: submittedTs };
-        state.queue = deduplicateQueueItems([
-          { id: reqId, username: state.user.username, displayName: state.user.displayName, charId, charName: char.name, slotKey, slotLabel, photo: photoData, submittedAt: submittedTs },
-          ...state.queue
-        ]);
+        state.userCollections[userKey][charId][slotKey] = slotEntry;
+        state.queue = deduplicateQueueItems([queueItem, ...state.queue]);
+        pushSingleNodeToFirebase(`queue/${encodeURIComponent(reqId)}`, queueItem, 'PUT');
+        pushSingleNodeToFirebase(`userCollections/${encodeURIComponent(userKey)}/${encodeURIComponent(charId)}/${encodeURIComponent(slotKey)}`, slotEntry, 'PUT');
         saveState(true, true, true);
         updateStats();
         renderCollection();
@@ -3669,17 +3687,19 @@
       const type = document.getElementById('ticket-type')?.value || 'Diğer Talep';
       const detail = (document.getElementById('ticket-detail')?.value || '').trim();
       if (!detail) return;
-      state.tickets.unshift({
-        id: 'tkt-' + Date.now(),
+      const newTicket = {
+        id: 'tkt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
         username: state.user.username,
         displayName: state.user.displayName,
         type,
         detail,
         status: 'Açık',
         createdAt: new Date().toLocaleString('tr-TR')
-      });
+      };
+      state.tickets.unshift(newTicket);
       const detailEl = document.getElementById('ticket-detail');
       if (detailEl) detailEl.value = '';
+      pushSingleNodeToFirebase(`tickets/${encodeURIComponent(newTicket.id)}`, newTicket, 'PUT');
       saveState(true, false, true);
       updateStats();
       renderTickets();
@@ -3725,7 +3745,7 @@
         showToast(t('reportSentToast'));
         return;
       }
-      state.reports.unshift({
+      const newReport = {
         id: 'rep-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         targetType,
         targetId: String(targetId),
@@ -3734,7 +3754,9 @@
         reporterUsername: state.user.username,
         reporterDisplayName: state.user.displayName,
         createdAt: new Date().toLocaleString('tr-TR')
-      });
+      };
+      state.reports.unshift(newReport);
+      pushSingleNodeToFirebase(`reports/${encodeURIComponent(newReport.id)}`, newReport, 'PUT');
       saveState(true, false, true);
       if (isOwner(state.user.username) && state.activeSection === 'admin') renderAdmin();
       showToast(t('reportSentToast'));
