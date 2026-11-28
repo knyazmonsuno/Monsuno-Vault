@@ -225,10 +225,10 @@
 
         <!-- Kullanıcı Bilgisi ve Aksiyonlar -->
         <div class="w-full lg:w-auto flex flex-wrap items-center justify-between lg:justify-end gap-2">
-          <span id="live-sync-status-btn"
-            class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700">
-            🌐 Çevrimdışı
-          </span>
+          <button id="live-sync-status-btn" type="button" onclick="pullRemoteSharedState(true, false)"
+            class="px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">
+            🌐 Yerel Mod
+          </button>
           <select id="lang-select-app" onchange="setLanguage(this.value)" aria-label="Dil Seçimi"
             class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-core-400">
             <option value="tr">TR</option>
@@ -265,9 +265,9 @@
         <div class="glass-panel rounded-3xl p-4 sm:p-6 border border-slate-800/90 space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
-              <h2 data-i18n="showcaseTitle" class="font-display font-extrabold text-lg sm:text-xl text-white">MONSUNO VİTRİNİ &amp; KOLEKSİYONUM</h2>
+              <h2 data-i18n="showcaseTitle" class="font-display font-extrabold text-lg sm:text-xl text-white">MONSUNO VİTRİNİ</h2>
               <p data-i18n="showcaseSubtitle" class="text-xs text-slate-400 mt-1">
-                Figür, Capsule ve Cards parçalarının fotoğraflarını yükleyip yönetici onayına gönder; tamamlanan her karakter +1 Monsuno sayılır.
+                Figür, Capsule ve Cards parçalarının fotoğraflarını yükleyip yönetici onayına gönder; onaylanan parçalar Koleksiyonum sekmesine geçer.
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
@@ -321,9 +321,9 @@
         <div class="glass-panel rounded-3xl p-4 sm:p-6 border border-slate-800/90 space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
-              <h2 data-i18n="tickedTitle" class="font-display font-extrabold text-lg sm:text-xl text-white">TİKLENEN MONSUNO'LAR &amp; PARÇALAR</h2>
+              <h2 data-i18n="tickedTitle" class="font-display font-extrabold text-lg sm:text-xl text-white">KOLEKSİYONUM (ONAYLANAN MONSUNO'LAR &amp; PARÇALAR)</h2>
               <p data-i18n="tickedSubtitle" class="text-xs text-slate-400 mt-1">
-                Sadece onaylı tik attığın karakterleri ve tek bir parçasına bile tik atılmış Monsuno ürünlerini burada görüntüleyebilirsin.
+                Vitrinden onay alan karakterlerini ve en az bir parçası onaylanmış Monsuno ürünlerini burada görebilirsin.
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
@@ -332,7 +332,7 @@
                 <strong id="stat-ticked-full-count" class="text-emerald-400 font-extrabold ml-1">0</strong>
               </div>
               <div class="px-3.5 py-2 rounded-2xl bg-slate-950 border border-slate-800 text-xs">
-                <span data-i18n="tickedPartialMonsunoLabel" class="text-slate-400">Tikli Monsuno / Parça:</span>
+                <span data-i18n="tickedPartialMonsunoLabel" class="text-slate-400">Koleksiyondaki Monsuno:</span>
                 <strong id="stat-ticked-any-count" class="text-core-400 font-extrabold ml-1">0</strong>
               </div>
             </div>
@@ -1295,6 +1295,31 @@
     const pendingVerifyFileDrafts = {};
     const pendingVerifyPreviewUrls = {};
 
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      const loginTab = document.getElementById('auth-tab-login');
+      const regTab = document.getElementById('auth-tab-register');
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('register-form');
+      const authErr = document.getElementById('auth-error-msg');
+      const regErr = document.getElementById('reg-error-msg');
+
+      if (loginTab) {
+        loginTab.className = isLogin
+          ? 'py-2 rounded-xl text-xs font-extrabold bg-core-600 text-white transition'
+          : 'py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition';
+      }
+      if (regTab) {
+        regTab.className = !isLogin
+          ? 'py-2 rounded-xl text-xs font-extrabold bg-core-600 text-white transition'
+          : 'py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition';
+      }
+      loginForm?.classList.toggle('hidden', !isLogin);
+      regForm?.classList.toggle('hidden', isLogin);
+      authErr?.classList.add('hidden');
+      regErr?.classList.add('hidden');
+    }
+
     function getVerifyDraftKey(charId, slotKey) {
       return `${String(charId || '').trim()}::${String(slotKey || '').trim().toLowerCase()}`;
     }
@@ -1499,10 +1524,10 @@
       if (!btn) return;
       if (isLiveSyncConnected) {
         btn.textContent = '🟢 Canlı Senkron';
-        btn.className = 'px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+        btn.className = 'px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition';
       } else {
         btn.textContent = '🌐 Yerel Mod';
-        btn.className = 'px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700';
+        btn.className = 'px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition';
       }
     }
 
@@ -2008,6 +2033,74 @@
       const appSelect = document.getElementById('lang-select-app');
       if (authSelect) authSelect.value = lang;
       if (appSelect) appSelect.value = lang;
+    }
+
+    async function translateTextForCurrentLang(text, targetLang) {
+      const clean = String(text || '').trim();
+      if (!clean) return '';
+      const lang = TRANSLATIONS[targetLang] ? targetLang : 'tr';
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(lang)}&dt=t&q=${encodeURIComponent(clean)}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data?.[0])) {
+            const out = data[0].map(part => Array.isArray(part) ? part[0] : '').join('').trim();
+            if (out) return out;
+          }
+        }
+      } catch (e) {}
+      return clean;
+    }
+
+    async function triggerTranslate(kind, id) {
+      const lang = TRANSLATIONS[state.lang] ? state.lang : 'tr';
+      const cacheKey = kind === 'market' ? `${lang}::lst-${id}` : kind === 'photo-chat' ? `${lang}::pchat-${id}` : `${lang}::chat-${id}`;
+      const existing = state.translationsCache[cacheKey];
+      if (existing && !existing.loading) {
+        delete state.translationsCache[cacheKey];
+        if (kind === 'chat') renderChat();
+        if (kind === 'photo-chat') renderPhotoChat();
+        if (kind === 'market') renderMarket();
+        return;
+      }
+
+      let sourceText = '';
+      if (kind === 'chat') {
+        sourceText = state.chat.find(m => String(m.id) === String(id))?.text || '';
+      } else if (kind === 'photo-chat') {
+        sourceText = state.photoChat.find(p => String(p.id) === String(id))?.caption || '';
+      } else if (kind === 'market') {
+        const lst = state.market.find(l => String(l.id) === String(id));
+        sourceText = lst ? [lst.title, lst.desc].filter(Boolean).join(' — ') : '';
+      }
+      if (!sourceText.trim()) return;
+
+      state.translationsCache[cacheKey] = { loading: true, text: '' };
+      if (kind === 'chat') renderChat();
+      if (kind === 'photo-chat') renderPhotoChat();
+      if (kind === 'market') renderMarket();
+
+      const translated = await translateTextForCurrentLang(sourceText, lang);
+      state.translationsCache[cacheKey] = { loading: false, text: translated };
+      if (kind === 'chat') renderChat();
+      if (kind === 'photo-chat') renderPhotoChat();
+      if (kind === 'market') renderMarket();
+    }
+
+    function triggerReport(kind, id) {
+      let summary = `${kind} #${id}`;
+      if (kind === 'chat') {
+        const msg = state.chat.find(m => String(m.id) === String(id));
+        if (msg) summary = `@${msg.username}: "${msg.text.slice(0, 80)}"`;
+      } else if (kind === 'photo-chat') {
+        const p = state.photoChat.find(item => String(item.id) === String(id));
+        if (p) summary = `Fotoğraf (@${p.username}): "${(p.caption || 'Monsuno').slice(0, 80)}"`;
+      } else if (kind === 'market') {
+        const l = state.market.find(item => String(item.id) === String(id));
+        if (l) summary = `İlan (@${l.ownerUsername}): "${l.title.slice(0, 80)}"`;
+      }
+      reportContent(kind, id, summary);
     }
 
     let isSubmittingVerification = false;
