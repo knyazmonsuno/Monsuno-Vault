@@ -272,22 +272,44 @@
                 + Vitrine Ekle
               </button>
               <button id="owner-edit-char-btn" type="button" onclick="openEditShowcaseModal()" data-i18n="editShowcaseBtn"
-              class="hidden px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-amber-500/30 transition">
-              ✏️ Vitrini Düzenle
-            </button>
-            <button id="owner-export-vault-btn" type="button" onclick="exportVaultBackupJSON()"
-              class="hidden px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-xs font-extrabold text-emerald-300 border border-emerald-500/40 transition">
-              ⬇ 53 Yedek İndir
-            </button>
-            <button id="owner-import-vault-btn" type="button" onclick="document.getElementById('vault-import-file').click()"
-              class="hidden px-3.5 py-2 rounded-xl bg-core-600/20 hover:bg-core-600/30 text-xs font-extrabold text-core-300 border border-core-500/40 transition">
-              ⬆ Yedek Yükle
-            </button>
-            <button id="owner-push-cloud-btn" type="button" onclick="forcePushCharactersToCloud()"
-              class="hidden px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-xs font-extrabold text-purple-300 border border-purple-500/40 transition">
-              ☁ Buluta Bas
-            </button>
-            <input id="vault-import-file" type="file" accept="application/json,.json" onchange="handleImportVaultBackupJSON(event)" class="hidden" />
+                class="hidden px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-amber-500/30 transition">
+                ✏️ Vitrini Düzenle
+              </button>
+              <button id="owner-export-vault-btn" type="button" onclick="exportVaultBackupJSON()"
+                class="hidden px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-xs font-extrabold text-emerald-300 border border-emerald-500/40 transition">
+                ⬇ Yedek İndir
+              </button>
+              <button id="owner-import-vault-btn" type="button" onclick="document.getElementById('vault-import-file').click()"
+                class="hidden px-3.5 py-2 rounded-xl bg-core-600/20 hover:bg-core-600/30 text-xs font-extrabold text-core-300 border border-core-500/40 transition">
+                ⬆ Yedek Yükle
+              </button>
+              <button id="owner-push-cloud-btn" type="button" onclick="forcePushCharactersToCloud()"
+                class="hidden px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-xs font-extrabold text-purple-300 border border-purple-500/40 transition">
+                ☁ Buluta Bas
+              </button>
+              <input id="vault-import-file" type="file" accept="application/json,.json" onchange="handleImportVaultBackupJSON(event)" class="hidden" />
+            </div>
+          </div>
+
+          <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
+            <input id="collection-search" type="text" oninput="renderCollection()" data-i18n-placeholder="searchShowcasePlaceholder" placeholder="Vitrinde ara (örn: LOCK)..."
+              class="w-full md:w-72 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-core-400" />
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-faction="ALL" onclick="setFactionFilter('ALL')" data-i18n="filterAll"
+                class="faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-core-600 text-white transition">Tümü</button>
+              <button type="button" data-faction="Core-Tech" onclick="setFactionFilter('Core-Tech')"
+                class="faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 transition">Core-Tech</button>
+              <button type="button" data-faction="Eklipse" onclick="setFactionFilter('Eklipse')"
+                class="faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 transition">Eklipse</button>
+              <button type="button" data-faction="S.T.O.R.M." onclick="setFactionFilter('S.T.O.R.M.')"
+                class="faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 transition">S.T.O.R.M.</button>
+              <button type="button" data-faction="Forge Resistance" onclick="setFactionFilter('Forge Resistance')"
+                class="faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 transition">Forge Resistance</button>
+              <button type="button" data-faction="Shape Shifter" onclick="setFactionFilter('Shape Shifter')"
+                class="faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 transition">Shape Shifter</button>
+              <button type="button" data-faction="Shadow" onclick="setFactionFilter('Shadow')"
+                class="faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 transition">Shadow</button>
+            </div>
           </div>
         </div>
 
@@ -690,49 +712,19 @@
     const STORAGE_KEY_OWNER_CHAR_SNAPSHOT = 'mv3_owner_characters_lock_v1';
     const STORAGE_KEY_CHAR_IMAGES = 'mv3_char_images_map_v1';
     const STORAGE_KEY_MAX_CHAR_WATERMARK = 'mv3_max_showcase_count_v1';
-    const CURRENCY_SYMBOLS = {
-      TL: '₺',
-      Dolar: '$',
-      Euro: '€',
-      Rupi: '₹'
-    };
+    const CURRENCY_SYMBOLS = { TL: '₺', Dolar: '$', Euro: '€', Rupi: '₹' };
 
     const FACTION_STYLES = {
-      'Core-Tech': {
-        cardBg: 'bg-gradient-to-b from-blue-950/90 to-slate-950 border-blue-500/45',
-        plateBg: 'bg-blue-600 text-white',
-        badgeText: 'text-blue-300'
-      },
-      'Eklipse': {
-        cardBg: 'bg-gradient-to-b from-red-950/90 to-slate-950 border-red-500/45',
-        plateBg: 'bg-red-600 text-white',
-        badgeText: 'text-red-300'
-      },
-      'S.T.O.R.M.': {
-        cardBg: 'bg-gradient-to-b from-yellow-950/85 to-slate-950 border-yellow-500/45',
-        plateBg: 'bg-yellow-400 text-slate-950',
-        badgeText: 'text-yellow-300'
-      },
-      'Forge Resistance': {
-        cardBg: 'bg-gradient-to-b from-orange-950/85 to-slate-950 border-orange-500/45',
-        plateBg: 'bg-orange-500 text-slate-950',
-        badgeText: 'text-orange-300'
-      },
-      'Shape Shifter': {
-        cardBg: 'bg-gradient-to-b from-emerald-950/85 to-slate-950 border-emerald-500/45',
-        plateBg: 'bg-emerald-500 text-slate-950',
-        badgeText: 'text-emerald-300'
-      },
-      'Shadow': {
-        cardBg: 'bg-gradient-to-b from-neutral-600/90 via-stone-700/85 to-neutral-900 border-neutral-400/50',
-        plateBg: 'bg-neutral-400 text-slate-950',
-        badgeText: 'text-neutral-200'
-      }
+      'Core-Tech': { cardBg: 'bg-gradient-to-b from-blue-950/90 to-slate-950 border-blue-500/45', plateBg: 'bg-blue-600 text-white', badgeText: 'text-blue-300' },
+      'Eklipse': { cardBg: 'bg-gradient-to-b from-red-950/90 to-slate-950 border-red-500/45', plateBg: 'bg-red-600 text-white', badgeText: 'text-red-300' },
+      'S.T.O.R.M.': { cardBg: 'bg-gradient-to-b from-yellow-950/85 to-slate-950 border-yellow-500/45', plateBg: 'bg-yellow-400 text-slate-950', badgeText: 'text-yellow-300' },
+      'Forge Resistance': { cardBg: 'bg-gradient-to-b from-orange-950/85 to-slate-950 border-orange-500/45', plateBg: 'bg-orange-500 text-slate-950', badgeText: 'text-orange-300' },
+      'Shape Shifter': { cardBg: 'bg-gradient-to-b from-emerald-950/85 to-slate-950 border-emerald-500/45', plateBg: 'bg-emerald-500 text-slate-950', badgeText: 'text-emerald-300' },
+      'Shadow': { cardBg: 'bg-gradient-to-b from-neutral-600/90 via-stone-700/85 to-neutral-900 border-neutral-400/50', plateBg: 'bg-neutral-400 text-slate-950', badgeText: 'text-neutral-200' }
     };
 
     const TRANSLATIONS = {
       tr: {
-        langName: 'Türkçe',
         loginUsernameLabel: 'Kullanıcı Adı',
         loginUsernamePlaceholder: 'Kullanıcı adı',
         loginPasswordLabel: 'Şifre',
@@ -773,7 +765,7 @@
         slotCards: 'Cards',
         slotNone: 'YOK',
         noCharFound: 'Aramanıza uygun karakter bulunamadı.',
-        tickedTitle: 'KOLEKSİYONUM (ONAYLANAN MONSUNO\'LAR & PARÇALAR)',
+        tickedTitle: "KOLEKSİYONUM (ONAYLANAN MONSUNO'LAR & PARÇALAR)",
         tickedSubtitle: 'Vitrinden onay alan karakterlerini ve en az bir parçası onaylanmış Monsuno ürünlerini burada görebilirsin.',
         tickedFullMonsunoLabel: 'Tamamlanan Monsuno:',
         tickedPartialMonsunoLabel: 'Koleksiyondaki Monsuno:',
@@ -842,7 +834,6 @@
         openIgBtn: 'Instagram’da Aç (@monsunoglobal)'
       },
       en: {
-        langName: 'English',
         loginUsernameLabel: 'Username',
         loginUsernamePlaceholder: 'Username',
         loginPasswordLabel: 'Password',
@@ -954,13 +945,7 @@
     };
 
     const INITIAL_CHARACTERS = [
-      {
-        id: 'char-lock',
-        name: 'LOCK',
-        faction: 'Core-Tech',
-        noCapsule: false,
-        image: 'https://placehold.co/320x320/0f172a/38bdf8?text=LOCK'
-      }
+      { id: 'char-lock', name: 'LOCK', faction: 'Core-Tech', noCapsule: false, image: 'https://placehold.co/320x320/0f172a/38bdf8?text=LOCK' }
     ];
 
     const DEFAULT_OWNER_USER = {
@@ -1023,12 +1008,10 @@
             (savedImgMap && typeof savedImgMap[idStr] === 'string' && savedImgMap[idStr].trim()) ||
             (savedImgMap && typeof savedImgMap[`name:${upperName}`] === 'string' && savedImgMap[`name:${upperName}`].trim()) ||
             '';
-
           let resolvedImg = rawImg;
           if (!isValidPhotoDataOrUrl(resolvedImg) || (resolvedImg.includes('placehold.co') && isValidPhotoDataOrUrl(mappedImg))) {
             resolvedImg = (isValidPhotoDataOrUrl(mappedImg) ? mappedImg : '') || (isValidPhotoDataOrUrl(rawImg) ? rawImg : '') || defaultPlaceholder;
           }
-
           return {
             id: idStr,
             name: upperName,
@@ -1052,7 +1035,7 @@
             nextMap[`name:${upperName}`] = img;
           }
         });
-        localStorage.setItem(STORAGE_KEY_CHAR_IMAGES, JSON.stringify(nextMap));
+        safeStorageSet(STORAGE_KEY_CHAR_IMAGES, JSON.stringify(nextMap));
       } catch (e) {}
     }
 
@@ -1103,14 +1086,9 @@
         if (keyByName) nameMap.set(keyByName, mergedItem);
       };
 
-      // Mevcut zengin listeyi daima temel al; uzak liste daha az elemanlıysa asla düşürme
       normLocal.forEach(addItem);
-      if (lockedOwnerChars.length >= normLocal.length) {
-        lockedOwnerChars.forEach(addItem);
-      }
-      if (normRemote.length >= normLocal.length) {
-        normRemote.forEach(addItem);
-      }
+      if (lockedOwnerChars.length >= normLocal.length) lockedOwnerChars.forEach(addItem);
+      if (normRemote.length >= normLocal.length) normRemote.forEach(addItem);
 
       const uniqueChars = [];
       const seenObjs = new Set();
@@ -1128,15 +1106,10 @@
       const v2 = loadJSON(STORAGE_KEY_CHARACTERS, null);
       const v1 = loadJSON('mv3_characters', null);
       const locked = loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, null);
-
       const candidates = [v2, v1, locked]
         .filter(arr => Array.isArray(arr) && arr.length > 0)
         .map(arr => normalizeCharactersArray(arr));
-
-      if (!candidates.length) {
-        return INITIAL_CHARACTERS.map(c => ({ ...c }));
-      }
-
+      if (!candidates.length) return INITIAL_CHARACTERS.map(c => ({ ...c }));
       candidates.sort((a, b) => b.length - a.length);
       let base = candidates[0];
       for (let i = 1; i < candidates.length; i++) {
@@ -1146,9 +1119,6 @@
       return base;
     }
 
-    const initialDismissedQueueIds = loadJSON('mv3_dismissed_queue_ids', []);
-    const initialDecisionsMap = loadJSON(STORAGE_KEY_DECISIONS, {});
-
     function normalizeUsersArray(rawUsers) {
       const list = Array.isArray(rawUsers)
         ? rawUsers.filter(u => u && typeof u === 'object' && typeof u.username === 'string' && u.username.trim())
@@ -1157,6 +1127,8 @@
       return hasOwner ? list : [{ ...DEFAULT_OWNER_USER }, ...list];
     }
 
+    const initialDismissedQueueIds = loadJSON('mv3_dismissed_queue_ids', []);
+    const initialDecisionsMap = loadJSON(STORAGE_KEY_DECISIONS, {});
     const storedUsers = normalizeUsersArray(loadJSON('mv3_users', []));
 
     function makeSlotDecisionKey(username, charId, slotKey) {
@@ -1170,15 +1142,11 @@
     function recordSlotDecision(username, charId, slotKey, status, ts = Date.now()) {
       const key = makeSlotDecisionKey(username, charId, slotKey);
       if (!key || key === '::::') return ts;
-      if (!state.slotDecisions || typeof state.slotDecisions !== 'object') {
-        state.slotDecisions = {};
-      }
+      if (!state.slotDecisions || typeof state.slotDecisions !== 'object') state.slotDecisions = {};
       const existing = state.slotDecisions[key];
       const nextTs = Math.max(Number(existing?.ts || 0) + 1, Number(ts || Date.now()));
       state.slotDecisions[key] = { status, ts: nextTs };
-      try {
-        localStorage.setItem(STORAGE_KEY_DECISIONS, JSON.stringify(state.slotDecisions));
-      } catch (e) {}
+      safeStorageSet(STORAGE_KEY_DECISIONS, JSON.stringify(state.slotDecisions));
       return nextTs;
     }
 
@@ -1193,9 +1161,7 @@
         if (!state.userCollections[uKey]) state.userCollections[uKey] = {};
         if (!state.userCollections[uKey][cId]) state.userCollections[uKey][cId] = {};
         const currentSlot = state.userCollections[uKey][cId][sKey];
-        const currentTs = Number(
-          currentSlot?.rejectedAt || currentSlot?.revokedAt || currentSlot?.approvedAt || currentSlot?.submittedAt || 0
-        );
+        const currentTs = Number(currentSlot?.rejectedAt || currentSlot?.revokedAt || currentSlot?.approvedAt || currentSlot?.submittedAt || 0);
         const decTs = Number(dec.ts || 0);
         if (dec.status === 'rejected' && currentSlot?.status === 'pending' && decTs >= currentTs) {
           state.userCollections[uKey][cId][sKey] = { status: 'rejected', rejectedAt: decTs };
@@ -1204,10 +1170,7 @@
         } else if (dec.status === 'pending' && (!currentSlot || decTs > currentTs)) {
           state.userCollections[uKey][cId][sKey] = { ...(currentSlot || {}), status: 'pending', submittedAt: decTs };
         } else if (!currentSlot && (dec.status === 'rejected' || dec.status === 'revoked')) {
-          state.userCollections[uKey][cId][sKey] = {
-            status: dec.status,
-            [dec.status === 'rejected' ? 'rejectedAt' : 'revokedAt']: decTs
-          };
+          state.userCollections[uKey][cId][sKey] = { status: dec.status, [dec.status === 'rejected' ? 'rejectedAt' : 'revokedAt']: decTs };
         }
       });
     }
@@ -1218,31 +1181,22 @@
       const seenIds = new Set();
       const seenLogicalKeys = new Set();
       const uniqueList = [];
-
       for (const req of items) {
         if (!req || typeof req !== 'object') continue;
         const idKey = String(req.id || '').trim();
         if (idKey && dismissedSet.has(idKey)) continue;
-
         const logicalKey = makeSlotDecisionKey(req.username, req.charId, req.slotKey);
         const recordedDec = decisionsMap && logicalKey ? decisionsMap[logicalKey] : null;
         const reqTs = Number(req.submittedAt || 0);
-        if (
-          recordedDec &&
-          (recordedDec.status === 'rejected' || recordedDec.status === 'revoked' || recordedDec.status === 'approved') &&
-          Number(recordedDec.ts || 0) >= reqTs
-        ) {
+        if (recordedDec && ['rejected', 'revoked', 'approved'].includes(recordedDec.status) && Number(recordedDec.ts || 0) >= reqTs) {
           continue;
         }
-
         if (idKey && seenIds.has(idKey)) continue;
         if (logicalKey !== '::::' && seenLogicalKeys.has(logicalKey)) continue;
-
         if (idKey) seenIds.add(idKey);
         if (logicalKey !== '::::') seenLogicalKeys.add(logicalKey);
         uniqueList.push(req);
       }
-
       return uniqueList;
     }
 
@@ -1272,11 +1226,7 @@
     const INSTANT_CHANNEL_NAME = 'monsuno_vault_instant_sync_v1';
     let instantChannel = null;
     if (typeof BroadcastChannel !== 'undefined') {
-      try {
-        instantChannel = new BroadcastChannel(INSTANT_CHANNEL_NAME);
-      } catch (e) {
-        instantChannel = null;
-      }
+      try { instantChannel = new BroadcastChannel(INSTANT_CHANNEL_NAME); } catch (e) { instantChannel = null; }
     }
 
     let activeVerifyModalCharId = null;
@@ -1295,11 +1245,6 @@
       const isLogin = tab === 'login';
       const loginTab = document.getElementById('auth-tab-login');
       const regTab = document.getElementById('auth-tab-register');
-      const loginForm = document.getElementById('login-form');
-      const regForm = document.getElementById('register-form');
-      const authErr = document.getElementById('auth-error-msg');
-      const regErr = document.getElementById('reg-error-msg');
-
       if (loginTab) {
         loginTab.className = isLogin
           ? 'py-2 rounded-xl text-xs font-extrabold bg-core-600 text-white transition'
@@ -1310,10 +1255,10 @@
           ? 'py-2 rounded-xl text-xs font-extrabold bg-core-600 text-white transition'
           : 'py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition';
       }
-      loginForm?.classList.toggle('hidden', !isLogin);
-      regForm?.classList.toggle('hidden', isLogin);
-      authErr?.classList.add('hidden');
-      regErr?.classList.add('hidden');
+      document.getElementById('login-form')?.classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form')?.classList.toggle('hidden', isLogin);
+      document.getElementById('auth-error-msg')?.classList.add('hidden');
+      document.getElementById('reg-error-msg')?.classList.add('hidden');
     }
 
     function getVerifyDraftKey(charId, slotKey) {
@@ -1324,9 +1269,7 @@
       if (pendingVerifyPreviewUrls[draftKey]) {
         const prevVal = pendingVerifyPreviewUrls[draftKey];
         if (typeof prevVal === 'string' && prevVal.startsWith('blob:')) {
-          try {
-            URL.revokeObjectURL(prevVal);
-          } catch (e) {}
+          try { URL.revokeObjectURL(prevVal); } catch (e) {}
         }
         delete pendingVerifyPreviewUrls[draftKey];
       }
@@ -1337,15 +1280,10 @@
         if (!file) return resolve('');
         try {
           const reader = new FileReader();
-          reader.onload = (ev) => {
-            const res = typeof ev.target?.result === 'string' ? ev.target.result : '';
-            resolve(res);
-          };
+          reader.onload = (ev) => resolve(typeof ev.target?.result === 'string' ? ev.target.result : '');
           reader.onerror = () => resolve('');
           reader.readAsDataURL(file);
-        } catch (e) {
-          resolve('');
-        }
+        } catch (e) { resolve(''); }
       });
     }
 
@@ -1368,72 +1306,42 @@
       const file = inputEl?.files?.[0] || null;
       const draftKey = getVerifyDraftKey(charId, slotKey);
       clearVerifyDraftPreview(draftKey);
-
       const badgeEl = document.getElementById(`verify-draft-name-${slotKey}`);
       const previewWrapEl = document.getElementById(`verify-draft-preview-wrap-${slotKey}`);
       const previewImgEl = document.getElementById(`verify-draft-preview-img-${slotKey}`);
       const previewTagEl = document.getElementById(`verify-draft-tag-${slotKey}`);
-
       if (!file) {
         delete pendingVerifyFileDrafts[draftKey];
-        if (badgeEl) {
-          badgeEl.textContent = '';
-          badgeEl.classList.add('hidden');
-        }
-        if (previewWrapEl && previewImgEl) {
-          previewImgEl.removeAttribute('src');
-          previewWrapEl.classList.add('hidden');
-        }
+        if (badgeEl) { badgeEl.textContent = ''; badgeEl.classList.add('hidden'); }
+        if (previewWrapEl && previewImgEl) { previewImgEl.removeAttribute('src'); previewWrapEl.classList.add('hidden'); }
         if (previewTagEl) previewTagEl.classList.add('hidden');
         updateBulkVerifyButtonVisibility(charId);
         return;
       }
-
       pendingVerifyFileDrafts[draftKey] = file;
-
       if (badgeEl) {
-        const sizeKb = Math.max(1, Math.round(file.size / 1024));
-        badgeEl.textContent = `Seçilen fotoğraf: ${file.name} (${sizeKb} KB)`;
+        badgeEl.textContent = `Seçilen fotoğraf: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
         badgeEl.classList.remove('hidden');
       }
-
       const rawDataUrl = await readRawFileAsDataUrl(file);
       if (pendingVerifyFileDrafts[draftKey] !== file) return;
-
       if (rawDataUrl && rawDataUrl.startsWith('data:')) {
         pendingVerifyPreviewUrls[draftKey] = rawDataUrl;
         if (previewWrapEl && previewImgEl) {
-          previewImgEl.removeAttribute('src');
           previewImgEl.src = rawDataUrl;
           previewWrapEl.classList.remove('hidden');
-          previewWrapEl.classList.add('border-emerald-500/40');
-          previewWrapEl.classList.remove('border-slate-800/80');
         }
         if (previewTagEl) previewTagEl.classList.remove('hidden');
-      } else if (previewWrapEl && previewImgEl) {
-        previewImgEl.removeAttribute('src');
-        previewWrapEl.classList.add('hidden');
-        if (previewTagEl) previewTagEl.classList.add('hidden');
       }
-
       updateBulkVerifyButtonVisibility(charId);
     }
 
     function resolveQueuePhotoSrc(req) {
       if (!req) return '';
-      if (isValidPhotoDataOrUrl(req.photo)) {
-        return req.photo.trim();
-      }
+      if (isValidPhotoDataOrUrl(req.photo)) return req.photo.trim();
       const uKey = String(req.username || '').trim().toLowerCase();
       const fallbackSlot = state.userCollections?.[uKey]?.[req.charId]?.[req.slotKey];
-      if (fallbackSlot && isValidPhotoDataOrUrl(fallbackSlot.photo)) {
-        return fallbackSlot.photo.trim();
-      }
-      const diskCollections = loadJSON('mv3_user_collections', {});
-      const diskSlot = diskCollections?.[uKey]?.[req.charId]?.[req.slotKey];
-      if (diskSlot && isValidPhotoDataOrUrl(diskSlot.photo)) {
-        return diskSlot.photo.trim();
-      }
+      if (fallbackSlot && isValidPhotoDataOrUrl(fallbackSlot.photo)) return fallbackSlot.photo.trim();
       return '';
     }
 
@@ -1441,17 +1349,8 @@
       const img = document.getElementById('lightbox-image');
       const btn = document.getElementById('lightbox-zoom-toggle');
       if (!img) return;
-      if (isLightboxZoomed) {
-        img.style.transform = 'scale(1.5)';
-        img.classList.remove('cursor-zoom-in');
-        img.classList.add('cursor-zoom-out');
-        if (btn) btn.textContent = '🔎 Normal Boyut';
-      } else {
-        img.style.transform = 'scale(1)';
-        img.classList.remove('cursor-zoom-out');
-        img.classList.add('cursor-zoom-in');
-        if (btn) btn.textContent = '🔍 1.5x Yakınlaştır';
-      }
+      img.style.transform = isLightboxZoomed ? 'scale(1.5)' : 'scale(1)';
+      if (btn) btn.textContent = isLightboxZoomed ? '🔎 Normal Boyut' : '🔍 1.5x Yakınlaştır';
     }
 
     function toggleLightboxZoom() {
@@ -1465,9 +1364,7 @@
       box.textContent = message;
       box.classList.remove('hidden');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        box.classList.add('hidden');
-      }, 3200);
+      showToast._timer = setTimeout(() => box.classList.add('hidden'), 3200);
     }
 
     function openModal(modalId) {
@@ -1476,18 +1373,13 @@
 
     function closeModal(modalId) {
       document.getElementById(modalId)?.classList.add('hidden');
-      if (modalId === 'verify-modal') {
-        activeVerifyModalCharId = null;
-      }
+      if (modalId === 'verify-modal') activeVerifyModalCharId = null;
     }
 
     function openPhotoLightbox(reqId) {
       const req = (state.queue || []).find(item => String(item.id) === String(reqId));
       const src = req ? resolveQueuePhotoSrc(req) : '';
-      if (!src) {
-        showToast('Büyütülecek fotoğraf bulunamadı.');
-        return;
-      }
+      if (!src) return showToast('Büyütülecek fotoğraf bulunamadı.');
       isLightboxZoomed = false;
       const modal = document.getElementById('photo-lightbox-modal');
       const img = document.getElementById('lightbox-image');
@@ -1495,10 +1387,7 @@
       const subEl = document.getElementById('lightbox-subtitle');
       if (titleEl) titleEl.textContent = `${req.charName || 'MONSUNO'} — ${req.slotLabel || 'DOĞRULAMA'}`;
       if (subEl) subEl.textContent = `${req.displayName || ''} (@${req.username || ''})`;
-      if (img) {
-        img.src = src;
-        applyLightboxZoomState();
-      }
+      if (img) { img.src = src; applyLightboxZoomState(); }
       modal?.classList.remove('hidden');
     }
 
@@ -1510,8 +1399,7 @@
 
     function getNormalizedDatabaseURL() {
       const raw = String(state.liveDbUrl || DEFAULT_LIVE_DB_URL || '').trim().replace(/\/+$/, '');
-      if (!raw || !/^https?:\/\//i.test(raw)) return '';
-      return raw;
+      return (!raw || !/^https?:\/\//i.test(raw)) ? '' : raw;
     }
 
     function updateLiveSyncButton(connected = isLiveSyncConnected) {
@@ -1527,15 +1415,13 @@
       }
     }
 
-    function compressImageFile(file, maxSize = 720, quality = 0.84) {
+    function compressImageFile(file, maxSize = 640, quality = 0.8) {
       return new Promise((resolve) => {
         if (!file) return resolve('');
         const reader = new FileReader();
         reader.onload = (ev) => {
           const dataUrl = typeof ev.target?.result === 'string' ? ev.target.result : '';
-          if (!dataUrl || !dataUrl.startsWith('data:image/')) {
-            return resolve('');
-          }
+          if (!dataUrl || !dataUrl.startsWith('data:image/')) return resolve('');
           const img = new Image();
           img.onload = () => {
             try {
@@ -1555,11 +1441,8 @@
               const ctx = canvas.getContext('2d');
               if (!ctx) return resolve(dataUrl);
               ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              const compressed = canvas.toDataURL('image/jpeg', quality);
-              resolve(compressed || dataUrl);
-            } catch (e) {
-              resolve(dataUrl);
-            }
+              resolve(canvas.toDataURL('image/jpeg', quality) || dataUrl);
+            } catch (e) { resolve(dataUrl); }
           };
           img.onerror = () => resolve(dataUrl);
           img.src = dataUrl;
@@ -1573,13 +1456,11 @@
       state.characters = normalizeCharactersArray(nextList);
       syncCharImagesMap(state.characters);
       updateShowcaseWatermark(state.characters);
-      try {
-        safeStorageSet(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
-        safeStorageSet('mv3_characters', JSON.stringify(state.characters));
-        if (isOwner(state.user?.username) || state.characters.length > 1) {
-          safeStorageSet(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
-        }
-      } catch (e) {}
+      safeStorageSet(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
+      safeStorageSet('mv3_characters', JSON.stringify(state.characters));
+      if (isOwner(state.user?.username) || state.characters.length > 1) {
+        safeStorageSet(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
+      }
     }
 
     function removeResolvedFromQueue(reqId, reqObj = null) {
@@ -1587,20 +1468,15 @@
       if (reqId) idsToAdd.push(String(reqId));
       if (reqObj?.id) idsToAdd.push(String(reqObj.id));
       if (idsToAdd.length) {
-        state.dismissedQueueIds = Array.from(new Set([
-          ...(state.dismissedQueueIds || []).map(String),
-          ...idsToAdd
-        ])).slice(-500);
+        state.dismissedQueueIds = Array.from(new Set([...(state.dismissedQueueIds || []).map(String), ...idsToAdd])).slice(-500);
       }
       state.queue = deduplicateQueueItems(state.queue || [], state.dismissedQueueIds, state.slotDecisions).filter(item => {
         if (!item) return false;
         if (reqId && String(item.id) === String(reqId)) return false;
-        if (
-          reqObj &&
+        if (reqObj &&
           String(item.username || '').trim().toLowerCase() === String(reqObj.username || '').trim().toLowerCase() &&
           String(item.charId || '').trim() === String(reqObj.charId || '').trim() &&
-          String(item.slotKey || '').trim().toLowerCase() === String(reqObj.slotKey || '').trim().toLowerCase()
-        ) {
+          String(item.slotKey || '').trim().toLowerCase() === String(reqObj.slotKey || '').trim().toLowerCase()) {
           return false;
         }
         return true;
@@ -1666,38 +1542,9 @@
           safeStorageSet(STORAGE_KEY_QUEUE_TS, String(lastQueueMutationAt));
         }
 
-        localStorage.setItem('mv3_users', JSON.stringify(state.users));
-        syncCharImagesMap(state.characters);
-        updateShowcaseWatermark(state.characters);
-        localStorage.setItem(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
-        localStorage.setItem('mv3_characters', JSON.stringify(state.characters));
-        if (state.characters.length > 1) {
-          localStorage.setItem(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
-        }
-        localStorage.setItem('mv3_user_collections', JSON.stringify(state.userCollections));
-        localStorage.setItem(STORAGE_KEY_DECISIONS, JSON.stringify(state.slotDecisions));
-        localStorage.setItem('mv3_dismissed_queue_ids', JSON.stringify(state.dismissedQueueIds || []));
-        localStorage.setItem('mv3_queue', JSON.stringify(state.queue));
-        localStorage.setItem('mv3_chat', JSON.stringify(state.chat.slice(-200)));
-        localStorage.setItem('mv3_photo_chat', JSON.stringify(state.photoChat.slice(0, 100)));
-        localStorage.setItem('mv3_market', JSON.stringify(state.market.slice(0, 150)));
-        localStorage.setItem('mv3_tickets', JSON.stringify(state.tickets.slice(0, 200)));
-        localStorage.setItem('mv3_reports', JSON.stringify(state.reports.slice(0, 200)));
-
-        if (isMutation) {
-          lastLocalMutationAt = Date.now();
-          localStorage.setItem(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
-        }
-        if (queueMutation || isMutation) {
-          lastQueueMutationAt = Date.now();
-          localStorage.setItem(STORAGE_KEY_QUEUE_TS, String(lastQueueMutationAt));
-        }
-
         const snapshot = buildSnapshotPayload(lastLocalMutationAt, lastQueueMutationAt);
         if (instantChannel && isMutation) {
-          try {
-            instantChannel.postMessage(snapshot);
-          } catch (e) {}
+          try { instantChannel.postMessage(snapshot); } catch (e) {}
         }
 
         if (isMutation && getNormalizedDatabaseURL()) {
@@ -1705,9 +1552,7 @@
             flushRemotePushNow();
           } else {
             clearTimeout(remotePushTimer);
-            remotePushTimer = setTimeout(() => {
-              flushRemotePushNow();
-            }, 80);
+            remotePushTimer = setTimeout(() => flushRemotePushNow(), 100);
           }
         }
       } catch (e) {}
@@ -1750,28 +1595,6 @@
       } catch (e) {}
     }
 
-    async function flushRemotePushNow() {
-      clearTimeout(remotePushTimer);
-      const dbUrl = getNormalizedDatabaseURL();
-      if (!dbUrl) return;
-      try {
-        const payload = buildSnapshotPayload(lastLocalMutationAt || Date.now(), lastQueueMutationAt || Date.now());
-        const res = await fetch(`${dbUrl}/mv3_vault.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          keepalive: true
-        });
-        updateLiveSyncButton(res.ok);
-        if (!res.ok) {
-          await pushCharactersChunked(dbUrl, payload.characters || state.characters);
-        }
-      } catch (e) {
-        updateLiveSyncButton(false);
-        await pushCharactersChunked(dbUrl, state.characters);
-      }
-    }
-
     async function pushCharactersChunked(dbUrl, chars) {
       if (!dbUrl || !Array.isArray(chars) || !chars.length) return false;
       let anyOk = false;
@@ -1800,6 +1623,27 @@
       }
       return anyOk;
     }
+
+    async function flushRemotePushNow() {
+      clearTimeout(remotePushTimer);
+      const dbUrl = getNormalizedDatabaseURL();
+      if (!dbUrl) return;
+      try {
+        const payload = buildSnapshotPayload(lastLocalMutationAt || Date.now(), lastQueueMutationAt || Date.now());
+        const res = await fetch(`${dbUrl}/mv3_vault.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          keepalive: true
+        });
+        updateLiveSyncButton(res.ok);
+        if (!res.ok) {
+          await pushCharactersChunked(dbUrl, payload.characters || state.characters);
+        }
+      } catch (e) {
+        updateLiveSyncButton(false);
+        await pushCharactersChunked(dbUrl, state.characters);
+      }
     }
 
     async function pullRemoteSharedState(showStatus = false, isInitialBoot = false) {
@@ -1811,8 +1655,7 @@
       if (isRemotePullInFlight && !isInitialBoot) return;
       isRemotePullInFlight = true;
       try {
-        const cacheBust = `_t=${Date.now()}`;
-        const res = await fetch(`${dbUrl}/mv3_vault.json?${cacheBust}`, {
+        const res = await fetch(`${dbUrl}/mv3_vault.json?_t=${Date.now()}`, {
           cache: 'no-store',
           headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
         });
@@ -1823,17 +1666,16 @@
         updateLiveSyncButton(true);
         const remote = await res.json();
         if (!remote || typeof remote !== 'object') {
-          if (isInitialBoot && state.user) {
-            flushRemotePushNow();
-          }
+          if (isInitialBoot && state.user) flushRemotePushNow();
           return;
+        }
+        if ((!Array.isArray(remote.characters) || remote.characters.length === 0) && remote.charactersById && typeof remote.charactersById === 'object') {
+          remote.characters = Object.values(remote.charactersById);
         }
         const remoteTs = Number(remote.ts || 0);
         const remoteCharCount = Array.isArray(remote.characters) ? remote.characters.length : 0;
         const watermarkCount = Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0);
-        const localHasLargerShowcase =
-          remoteCharCount < state.characters.length ||
-          (remoteCharCount > 0 && remoteCharCount < watermarkCount);
+        const localHasLargerShowcase = remoteCharCount < state.characters.length || (remoteCharCount > 0 && remoteCharCount < watermarkCount);
         if (remoteTs >= lastLocalMutationAt || isInitialBoot || localHasLargerShowcase) {
           applyIncomingInstantSnapshot(remote);
           if (localHasLargerShowcase) {
@@ -1841,9 +1683,7 @@
             saveState(true, true, true);
           }
         }
-        if (showStatus) {
-          showToast('Canlı veriler güncellendi.');
-        }
+        if (showStatus) showToast('Canlı veriler güncellendi.');
       } catch (e) {
         updateLiveSyncButton(false);
       } finally {
@@ -1855,16 +1695,11 @@
       if (!snapshot || typeof snapshot !== 'object') return;
       const incomingTs = typeof snapshot.ts === 'number' ? snapshot.ts : 0;
       const incomingQueueTs = typeof snapshot.queueTs === 'number' ? snapshot.queueTs : incomingTs;
-      if (incomingTs > 0 && incomingTs < lastLocalMutationAt && incomingQueueTs < lastQueueMutationAt) {
-        return;
-      }
+      if (incomingTs > 0 && incomingTs < lastLocalMutationAt && incomingQueueTs < lastQueueMutationAt) return;
 
       let changed = false;
       if (Array.isArray(snapshot.users) && snapshot.users.length) {
-        let mergedUsers = snapshot.users.slice();
-        if (!mergedUsers.some(u => (u.username || '').toLowerCase() === OWNER_USERNAME)) {
-          mergedUsers.unshift({ ...DEFAULT_OWNER_USER });
-        }
+        const mergedUsers = normalizeUsersArray(snapshot.users);
         if (JSON.stringify(mergedUsers) !== JSON.stringify(state.users)) {
           state.users = mergedUsers;
           changed = true;
@@ -1872,158 +1707,82 @@
       }
       if (Array.isArray(snapshot.characters)) {
         const normSnapshotChars = normalizeCharactersArray(snapshot.characters);
-        const remoteHasFewerChars = normSnapshotChars.length < state.characters.length;
-        // Uzak kayıt daha az karakter içeriyorsa asla mevcut vitrin sayısını düşürme
-        if (!remoteHasFewerChars) {
-          const mergedChars = mergeCharactersLists(
-            state.characters,
-            normSnapshotChars,
-            incomingTs < lastLocalMutationAt
-          );
+        if (normSnapshotChars.length >= state.characters.length) {
+          const mergedChars = mergeCharactersLists(state.characters, normSnapshotChars, incomingTs < lastLocalMutationAt);
           if (mergedChars.length >= state.characters.length && JSON.stringify(mergedChars) !== JSON.stringify(state.characters)) {
             state.characters = mergedChars;
             syncCharImagesMap(state.characters);
             updateShowcaseWatermark(state.characters);
-            try {
-              safeStorageSet(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
-              safeStorageSet('mv3_characters', JSON.stringify(state.characters));
-              if (state.characters.length > 1) {
-                safeStorageSet(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
-              }
-            } catch (e) {}
+            safeStorageSet(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
+            safeStorageSet('mv3_characters', JSON.stringify(state.characters));
+            if (state.characters.length > 1) {
+              safeStorageSet(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
+            }
             changed = true;
           }
         }
       }
       if (snapshot.userCollections && typeof snapshot.userCollections === 'object') {
-        const currentUserKey = String(state.user?.username || '').trim().toLowerCase();
-        const isFreshLocalOwnerMutation =
-          isOwner(currentUserKey) &&
-          lastLocalMutationAt > 0 &&
-          (Date.now() - lastLocalMutationAt) < 5000;
-
-        if (isFreshLocalOwnerMutation && snapshot.userCollections[currentUserKey]) {
-          const mergedCol = {
-            ...snapshot.userCollections,
-            [currentUserKey]: {
-              ...(snapshot.userCollections[currentUserKey] || {}),
-              ...(state.userCollections[currentUserKey] || {})
-            }
-          };
-          applyRecordedDecisionsToCollections();
-          if (JSON.stringify(mergedCol) !== JSON.stringify(state.userCollections)) {
-            state.userCollections = mergedCol;
-            changed = true;
-          }
-        } else if (JSON.stringify(snapshot.userCollections) !== JSON.stringify(state.userCollections)) {
+        if (JSON.stringify(snapshot.userCollections) !== JSON.stringify(state.userCollections)) {
           state.userCollections = snapshot.userCollections;
           applyRecordedDecisionsToCollections();
           changed = true;
         }
       }
       if (Array.isArray(snapshot.dismissedQueueIds)) {
-        state.dismissedQueueIds = Array.from(new Set([
-          ...(state.dismissedQueueIds || []).map(String),
-          ...snapshot.dismissedQueueIds.map(String)
-        ])).slice(-500);
+        state.dismissedQueueIds = Array.from(new Set([...(state.dismissedQueueIds || []).map(String), ...snapshot.dismissedQueueIds.map(String)])).slice(-500);
       }
       if (snapshot.slotDecisions && typeof snapshot.slotDecisions === 'object') {
-        state.slotDecisions = {
-          ...(state.slotDecisions || {}),
-          ...snapshot.slotDecisions
-        };
+        state.slotDecisions = { ...(state.slotDecisions || {}), ...snapshot.slotDecisions };
         applyRecordedDecisionsToCollections();
         changed = true;
       }
       if (Array.isArray(snapshot.queue)) {
         const cleanedIncoming = deduplicateQueueItems(snapshot.queue, state.dismissedQueueIds, state.slotDecisions);
-        const mergedQueue = deduplicateQueueItems(
-          [...(state.queue || []), ...cleanedIncoming],
-          state.dismissedQueueIds,
-          state.slotDecisions
-        ).sort((a, b) => Number(b.submittedAt || 0) - Number(a.submittedAt || 0));
+        const mergedQueue = deduplicateQueueItems([...(state.queue || []), ...cleanedIncoming], state.dismissedQueueIds, state.slotDecisions)
+          .sort((a, b) => Number(b.submittedAt || 0) - Number(a.submittedAt || 0));
         if (JSON.stringify(mergedQueue) !== JSON.stringify(state.queue)) {
           state.queue = mergedQueue;
           lastQueueMutationAt = Math.max(lastQueueMutationAt, incomingQueueTs);
-          try {
-            localStorage.setItem('mv3_queue', JSON.stringify(state.queue));
-          } catch (e) {}
+          safeStorageSet('mv3_queue', JSON.stringify(state.queue));
           changed = true;
         }
       }
-      if (Array.isArray(snapshot.chat) && JSON.stringify(snapshot.chat) !== JSON.stringify(state.chat)) {
-        state.chat = snapshot.chat;
-        changed = true;
-      }
-      if (Array.isArray(snapshot.photoChat) && JSON.stringify(snapshot.photoChat) !== JSON.stringify(state.photoChat)) {
-        state.photoChat = snapshot.photoChat;
-        changed = true;
-      }
-      if (Array.isArray(snapshot.market) && JSON.stringify(snapshot.market) !== JSON.stringify(state.market)) {
-        state.market = snapshot.market;
-        changed = true;
-      }
-      if (Array.isArray(snapshot.tickets) && JSON.stringify(snapshot.tickets) !== JSON.stringify(state.tickets)) {
-        state.tickets = snapshot.tickets;
-        changed = true;
-      }
-      if (Array.isArray(snapshot.reports) && JSON.stringify(snapshot.reports) !== JSON.stringify(state.reports)) {
-        state.reports = snapshot.reports;
-        changed = true;
-      }
+      if (Array.isArray(snapshot.chat) && JSON.stringify(snapshot.chat) !== JSON.stringify(state.chat)) { state.chat = snapshot.chat; changed = true; }
+      if (Array.isArray(snapshot.photoChat) && JSON.stringify(snapshot.photoChat) !== JSON.stringify(state.photoChat)) { state.photoChat = snapshot.photoChat; changed = true; }
+      if (Array.isArray(snapshot.market) && JSON.stringify(snapshot.market) !== JSON.stringify(state.market)) { state.market = snapshot.market; changed = true; }
+      if (Array.isArray(snapshot.tickets) && JSON.stringify(snapshot.tickets) !== JSON.stringify(state.tickets)) { state.tickets = snapshot.tickets; changed = true; }
+      if (Array.isArray(snapshot.reports) && JSON.stringify(snapshot.reports) !== JSON.stringify(state.reports)) { state.reports = snapshot.reports; changed = true; }
 
       if (changed) {
-        if (incomingTs > lastLocalMutationAt) {
-          lastLocalMutationAt = incomingTs;
-        }
+        if (incomingTs > lastLocalMutationAt) lastLocalMutationAt = incomingTs;
         refreshAllVisibleViews();
       }
     }
 
     if (instantChannel) {
-      instantChannel.onmessage = (event) => {
-        applyIncomingInstantSnapshot(event.data);
-      };
+      instantChannel.onmessage = (event) => applyIncomingInstantSnapshot(event.data);
     }
 
     window.addEventListener('storage', (event) => {
       if (!event.key || !event.key.startsWith('mv3_')) return;
-      if (event.key === 'mv3_user_collections') {
-        state.userCollections = loadJSON('mv3_user_collections', {});
-        applyRecordedDecisionsToCollections();
-      } else if (event.key === STORAGE_KEY_DECISIONS) {
-        state.slotDecisions = loadJSON(STORAGE_KEY_DECISIONS, {});
-        applyRecordedDecisionsToCollections();
-        state.queue = deduplicateQueueItems(state.queue, state.dismissedQueueIds, state.slotDecisions);
-      } else if (event.key === 'mv3_queue') {
-        state.dismissedQueueIds = loadJSON('mv3_dismissed_queue_ids', state.dismissedQueueIds || []);
-        state.slotDecisions = loadJSON(STORAGE_KEY_DECISIONS, state.slotDecisions || {});
-        state.queue = deduplicateQueueItems(loadJSON('mv3_queue', []), state.dismissedQueueIds, state.slotDecisions);
-      } else if (event.key === 'mv3_users') {
-        state.users = loadJSON('mv3_users', state.users);
-      } else if (event.key === STORAGE_KEY_CHARACTERS || event.key === STORAGE_KEY_CHAR_IMAGES || event.key === STORAGE_KEY_OWNER_CHAR_SNAPSHOT) {
-        state.characters = loadInitialCharacters();
-      } else if (event.key === 'mv3_chat') {
-        state.chat = loadJSON('mv3_chat', []);
-      } else if (event.key === 'mv3_photo_chat') {
-        state.photoChat = loadJSON('mv3_photo_chat', []);
-      } else if (event.key === 'mv3_market') {
-        state.market = loadJSON('mv3_market', []);
-      } else if (event.key === 'mv3_tickets') {
-        state.tickets = loadJSON('mv3_tickets', []);
-      } else if (event.key === 'mv3_reports') {
-        state.reports = loadJSON('mv3_reports', []);
-      }
+      if (event.key === 'mv3_user_collections') { state.userCollections = loadJSON('mv3_user_collections', {}); applyRecordedDecisionsToCollections(); }
+      else if (event.key === STORAGE_KEY_DECISIONS) { state.slotDecisions = loadJSON(STORAGE_KEY_DECISIONS, {}); applyRecordedDecisionsToCollections(); state.queue = deduplicateQueueItems(state.queue, state.dismissedQueueIds, state.slotDecisions); }
+      else if (event.key === 'mv3_queue') { state.queue = deduplicateQueueItems(loadJSON('mv3_queue', []), state.dismissedQueueIds, state.slotDecisions); }
+      else if (event.key === 'mv3_users') { state.users = normalizeUsersArray(loadJSON('mv3_users', state.users)); }
+      else if (event.key === STORAGE_KEY_CHARACTERS || event.key === STORAGE_KEY_CHAR_IMAGES || event.key === STORAGE_KEY_OWNER_CHAR_SNAPSHOT) { state.characters = loadInitialCharacters(); }
+      else if (event.key === 'mv3_chat') { state.chat = loadJSON('mv3_chat', []); }
+      else if (event.key === 'mv3_photo_chat') { state.photoChat = loadJSON('mv3_photo_chat', []); }
+      else if (event.key === 'mv3_market') { state.market = loadJSON('mv3_market', []); }
+      else if (event.key === 'mv3_tickets') { state.tickets = loadJSON('mv3_tickets', []); }
+      else if (event.key === 'mv3_reports') { state.reports = loadJSON('mv3_reports', []); }
       refreshAllVisibleViews();
     });
 
     function refreshAllVisibleViews() {
       if (!state.user) return;
       const latestMe = state.users.find(u => u.username.toLowerCase() === state.user.username.toLowerCase());
-      if (latestMe?.banned) {
-        handleLogout();
-        return;
-      }
+      if (latestMe?.banned) return handleLogout();
       if (latestMe) {
         state.user = { ...latestMe };
         const avEl = document.getElementById('header-user-avatar');
@@ -2040,15 +1799,6 @@
       if (state.activeSection === 'market') renderMarket();
       if (state.activeSection === 'tickets') renderTickets();
       if (state.activeSection === 'admin' && isOwner(state.user.username)) renderAdmin();
-      const verifyModal = document.getElementById('verify-modal');
-      if (activeVerifyModalCharId && verifyModal && !verifyModal.classList.contains('hidden')) {
-        const hasAnyDraftOpen = Object.keys(pendingVerifyFileDrafts).some(k =>
-          k.startsWith(`${activeVerifyModalCharId}::`)
-        );
-        if (!hasAnyDraftOpen && !isSubmittingVerification) {
-          openVerifyModal(activeVerifyModalCharId);
-        }
-      }
     }
 
     function isOwner(username) {
@@ -2077,424 +1827,18 @@
     function applyLanguage() {
       const lang = TRANSLATIONS[state.lang] ? state.lang : 'tr';
       document.documentElement.lang = lang;
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (key) el.textContent = t(key);
       });
-
       document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
         const key = el.getAttribute('data-i18n-placeholder');
         if (key) el.placeholder = t(key);
       });
-
       const authSelect = document.getElementById('lang-select-auth');
       const appSelect = document.getElementById('lang-select-app');
       if (authSelect) authSelect.value = lang;
       if (appSelect) appSelect.value = lang;
-    }
-
-    async function translateTextForCurrentLang(text, targetLang) {
-      const clean = String(text || '').trim();
-      if (!clean) return '';
-      const lang = TRANSLATIONS[targetLang] ? targetLang : 'tr';
-      try {
-        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(lang)}&dt=t&q=${encodeURIComponent(clean)}`;
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data?.[0])) {
-            const out = data[0].map(part => Array.isArray(part) ? part[0] : '').join('').trim();
-            if (out) return out;
-          }
-        }
-      } catch (e) {}
-      return clean;
-    }
-
-    async function triggerTranslate(kind, id) {
-      const lang = TRANSLATIONS[state.lang] ? state.lang : 'tr';
-      const cacheKey = kind === 'market' ? `${lang}::lst-${id}` : kind === 'photo-chat' ? `${lang}::pchat-${id}` : `${lang}::chat-${id}`;
-      const existing = state.translationsCache[cacheKey];
-      if (existing && !existing.loading) {
-        delete state.translationsCache[cacheKey];
-        if (kind === 'chat') renderChat();
-        if (kind === 'photo-chat') renderPhotoChat();
-        if (kind === 'market') renderMarket();
-        return;
-      }
-
-      let sourceText = '';
-      if (kind === 'chat') {
-        sourceText = state.chat.find(m => String(m.id) === String(id))?.text || '';
-      } else if (kind === 'photo-chat') {
-        sourceText = state.photoChat.find(p => String(p.id) === String(id))?.caption || '';
-      } else if (kind === 'market') {
-        const lst = state.market.find(l => String(l.id) === String(id));
-        sourceText = lst ? [lst.title, lst.desc].filter(Boolean).join(' — ') : '';
-      }
-      if (!sourceText.trim()) return;
-
-      state.translationsCache[cacheKey] = { loading: true, text: '' };
-      if (kind === 'chat') renderChat();
-      if (kind === 'photo-chat') renderPhotoChat();
-      if (kind === 'market') renderMarket();
-
-      const translated = await translateTextForCurrentLang(sourceText, lang);
-      state.translationsCache[cacheKey] = { loading: false, text: translated };
-      if (kind === 'chat') renderChat();
-      if (kind === 'photo-chat') renderPhotoChat();
-      if (kind === 'market') renderMarket();
-    }
-
-    function triggerReport(kind, id) {
-      let summary = `${kind} #${id}`;
-      if (kind === 'chat') {
-        const msg = state.chat.find(m => String(m.id) === String(id));
-        if (msg) summary = `@${msg.username}: "${msg.text.slice(0, 80)}"`;
-      } else if (kind === 'photo-chat') {
-        const p = state.photoChat.find(item => String(item.id) === String(id));
-        if (p) summary = `Fotoğraf (@${p.username}): "${(p.caption || 'Monsuno').slice(0, 80)}"`;
-      } else if (kind === 'market') {
-        const l = state.market.find(item => String(item.id) === String(id));
-        if (l) summary = `İlan (@${l.ownerUsername}): "${l.title.slice(0, 80)}"`;
-      }
-      reportContent(kind, id, summary);
-    }
-
-    function getActiveUserCollectionEntry(username, charId) {
-      const userKey = String(username || '').trim().toLowerCase();
-      const latestDiskCollections = loadJSON('mv3_user_collections', {});
-      const baseUserCol = {
-        ...(latestDiskCollections[userKey] || {}),
-        ...(state.userCollections[userKey] || {})
-      };
-      const mergedCharEntry = {
-        ...(latestDiskCollections[userKey]?.[charId] || {}),
-        ...(state.userCollections[userKey]?.[charId] || {})
-      };
-      return { userKey, baseUserCol, mergedCharEntry };
-    }
-
-    function applyInstantOwnerSlotApproval(charId, slotKey, slotLabel, nowTsBase = Date.now()) {
-      if (!state.user || !isOwner(state.user.username)) return false;
-      const char = state.characters.find(c => c.id === charId);
-      if (!char) return false;
-
-      const { userKey, baseUserCol, mergedCharEntry } = getActiveUserCollectionEntry(state.user.username, charId);
-      const approvedTs = recordSlotDecision(userKey, charId, slotKey, 'approved', nowTsBase);
-      const slotPayload = { status: 'approved', photo: null, approvedAt: approvedTs };
-
-      state.userCollections[userKey] = {
-        ...baseUserCol,
-        [charId]: {
-          ...mergedCharEntry,
-          [slotKey]: slotPayload
-        }
-      };
-
-      state.queue = deduplicateQueueItems(state.queue).filter(
-        r => !(
-          String(r.username || '').trim().toLowerCase() === userKey &&
-          String(r.charId || '').trim() === String(charId).trim() &&
-          String(r.slotKey || '').trim().toLowerCase() === String(slotKey).trim().toLowerCase()
-        )
-      );
-
-      lastLocalMutationAt = Math.max(Date.now(), approvedTs);
-      lastQueueMutationAt = lastLocalMutationAt;
-      try {
-        localStorage.setItem(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
-        localStorage.setItem(STORAGE_KEY_QUEUE_TS, String(lastQueueMutationAt));
-        localStorage.setItem('mv3_user_collections', JSON.stringify(state.userCollections));
-        localStorage.setItem(STORAGE_KEY_DECISIONS, JSON.stringify(state.slotDecisions));
-        localStorage.setItem('mv3_queue', JSON.stringify(state.queue));
-      } catch (e) {}
-
-      if (instantChannel) {
-        try {
-          instantChannel.postMessage(buildSnapshotPayload(lastLocalMutationAt, lastQueueMutationAt));
-        } catch (e) {}
-      }
-
-      patchRemoteSlotAndDecision(
-        userKey,
-        charId,
-        slotKey,
-        slotPayload,
-        state.slotDecisions[makeSlotDecisionKey(userKey, charId, slotKey)],
-        state.queue,
-        state.dismissedQueueIds || []
-      );
-      return true;
-    }
-
-    function approveAllSlotsWithoutPhoto(charId) {
-      if (isInstantOwnerApproving) return;
-      if (!state.user || !isOwner(state.user.username)) return;
-      const char = state.characters.find(c => c.id === charId);
-      if (!char) return;
-
-      const slots = [
-        { key: 'figure', label: 'Figür' },
-        ...(char.noCapsule ? [] : [{ key: 'capsule', label: 'Capsule' }]),
-        { key: 'cards', label: 'Cards' }
-      ];
-
-      const userKey = String(state.user.username || '').trim().toLowerCase();
-      const currentEntry = (state.userCollections[userKey] || {})[charId] || {};
-      const missingSlots = slots.filter(s => currentEntry[s.key]?.status !== 'approved');
-      if (!missingSlots.length) {
-        showToast(`${char.name} zaten tamamen onaylı.`);
-        return;
-      }
-
-      isInstantOwnerApproving = true;
-      try {
-        const baseTs = Date.now();
-        missingSlots.forEach((s, idx) => {
-          applyInstantOwnerSlotApproval(charId, s.key, s.label, baseTs + idx);
-        });
-
-        updateStats();
-        if (state.activeSection === 'collection') renderCollection();
-        if (state.activeSection === 'ticked') renderTickedSection();
-        if (state.activeSection === 'leaderboard') renderLeaderboard();
-        openVerifyModal(charId);
-        showToast(`${char.name} için ${missingSlots.length} parça tek seferde onaylandı!`);
-      } finally {
-        isInstantOwnerApproving = false;
-      }
-    }
-
-    function submitSlotVerification(charId, slotKey, slotLabel) {
-      if (isSubmittingVerification || isInstantOwnerApproving) return;
-      const char = state.characters.find(c => c.id === charId);
-      if (!char || !state.user) return;
-
-      const { userKey, baseUserCol, mergedCharEntry } = getActiveUserCollectionEntry(state.user.username, charId);
-
-      if (isOwner(state.user.username)) {
-        if (mergedCharEntry[slotKey]?.status === 'approved') return;
-        isInstantOwnerApproving = true;
-        try {
-          applyInstantOwnerSlotApproval(charId, slotKey, slotLabel, Date.now());
-          updateStats();
-          if (state.activeSection === 'collection') renderCollection();
-          if (state.activeSection === 'ticked') renderTickedSection();
-          if (state.activeSection === 'leaderboard') renderLeaderboard();
-          openVerifyModal(charId);
-          showToast(`${char.name} (${slotLabel}) tek seferde onaylandı!`);
-        } finally {
-          isInstantOwnerApproving = false;
-        }
-        return;
-      }
-
-      const fileInput = document.getElementById(`verify-file-${slotKey}`);
-      const draftKey = getVerifyDraftKey(charId, slotKey);
-      const file = fileInput?.files?.[0] || pendingVerifyFileDrafts[draftKey];
-      if (!file) {
-        showToast('Lütfen doğrulama için bir fotoğraf seçin.');
-        return;
-      }
-
-      isSubmittingVerification = true;
-      compressImageFile(file, 720, 0.84).then(async photoData => {
-        let finalPhoto = isValidPhotoDataOrUrl(photoData) ? photoData : '';
-        if (!finalPhoto) {
-          const draftPreview = pendingVerifyPreviewUrls[draftKey];
-          if (draftPreview && typeof draftPreview === 'string' && draftPreview.startsWith('data:')) {
-            finalPhoto = draftPreview;
-          } else {
-            const rawFallback = await readRawFileAsDataUrl(file);
-            if (rawFallback && rawFallback.startsWith('data:')) {
-              finalPhoto = rawFallback;
-            }
-          }
-        }
-        if (!finalPhoto) {
-          showToast('Dosya okunamadı, lütfen farklı bir fotoğraf seçin.');
-          return;
-        }
-        clearVerifyDraftPreview(draftKey);
-        delete pendingVerifyFileDrafts[draftKey];
-        const submittedTs = recordSlotDecision(userKey, charId, slotKey, 'pending', Date.now());
-        const reqId = 'req-' + submittedTs + '-' + Math.random().toString(36).slice(2, 6);
-        const slotPayload = { status: 'pending', photo: finalPhoto, submittedAt: submittedTs };
-        const latestColSnapshot = getActiveUserCollectionEntry(state.user.username, charId);
-        state.userCollections[userKey] = {
-          ...latestColSnapshot.baseUserCol,
-          [charId]: {
-            ...latestColSnapshot.mergedCharEntry,
-            [slotKey]: slotPayload
-          }
-        };
-        const latestDiskQueue = deduplicateQueueItems(loadJSON('mv3_queue', []));
-        const existingQueue = deduplicateQueueItems([
-          ...state.queue,
-          ...latestDiskQueue
-        ]).filter(
-          r => !(
-            r.username.toLowerCase() === userKey &&
-            r.charId === charId &&
-            String(r.slotKey || '').toLowerCase() === String(slotKey).toLowerCase()
-          )
-        );
-        state.queue = deduplicateQueueItems([
-          {
-            id: reqId,
-            username: state.user.username,
-            displayName: state.user.displayName,
-            charId,
-            charName: char.name,
-            slotKey,
-            slotLabel,
-            photo: finalPhoto,
-            submittedAt: submittedTs
-          },
-          ...existingQueue
-        ]).sort((a, b) => Number(b.submittedAt || 0) - Number(a.submittedAt || 0));
-        if (fileInput) fileInput.value = '';
-        saveState(true, true, true);
-        patchRemoteSlotAndDecision(
-          userKey,
-          charId,
-          slotKey,
-          slotPayload,
-          state.slotDecisions[makeSlotDecisionKey(userKey, charId, slotKey)],
-          state.queue,
-          state.dismissedQueueIds || []
-        ).then(() => flushRemotePushNow());
-        updateStats();
-        renderCollection();
-        openVerifyModal(charId);
-        showToast(`${char.name} (${slotLabel}) yönetici onay kuyruğuna gönderildi!`);
-      }).finally(() => {
-        isSubmittingVerification = false;
-      });
-    }
-
-    async function submitAllSelectedVerifications(charId) {
-      if (isSubmittingVerification) return;
-      const char = state.characters.find(c => c.id === charId);
-      if (!char || !state.user || isOwner(state.user.username)) return;
-
-      const slots = [
-        { key: 'figure', label: 'Figür' },
-        ...(char.noCapsule ? [] : [{ key: 'capsule', label: 'Capsule' }]),
-        { key: 'cards', label: 'Cards' }
-      ];
-
-      const readySlots = slots
-        .map(s => {
-          const inputEl = document.getElementById(`verify-file-${s.key}`);
-          const draftKey = getVerifyDraftKey(charId, s.key);
-          const file = inputEl?.files?.[0] || pendingVerifyFileDrafts[draftKey] || null;
-          return { ...s, file, draftKey };
-        })
-        .filter(item => Boolean(item.file));
-
-      if (!readySlots.length) {
-        showToast('Gönderilecek seçili fotoğraf bulunamadı.');
-        return;
-      }
-
-      isSubmittingVerification = true;
-      try {
-        const userKey = String(state.user.username || '').trim().toLowerCase();
-        const processed = [];
-        for (const item of readySlots) {
-          let photoData = await compressImageFile(item.file, 720, 0.84);
-          if (!isValidPhotoDataOrUrl(photoData)) {
-            const rawFallback = await readRawFileAsDataUrl(item.file);
-            if (rawFallback && rawFallback.startsWith('data:')) {
-              photoData = rawFallback;
-            }
-          }
-          if (photoData) {
-            processed.push({ ...item, photoData });
-          }
-        }
-
-        if (!processed.length) {
-          showToast('Seçilen fotoğraflar okunamadı, lütfen farklı bir görsel deneyin.');
-          return;
-        }
-
-        const latestColSnapshot = getActiveUserCollectionEntry(state.user.username, charId);
-        const nextCharSlots = { ...latestColSnapshot.mergedCharEntry };
-        let existingQueue = deduplicateQueueItems([
-          ...state.queue,
-          ...deduplicateQueueItems(loadJSON('mv3_queue', []))
-        ]);
-        const newQueueItems = [];
-        const patchTasks = [];
-
-        processed.forEach((item, idx) => {
-          clearVerifyDraftPreview(item.draftKey);
-          delete pendingVerifyFileDrafts[item.draftKey];
-          const submittedTs = recordSlotDecision(userKey, charId, item.key, 'pending', Date.now() + idx);
-          const reqId = 'req-' + submittedTs + '-' + Math.random().toString(36).slice(2, 6);
-          const slotPayload = { status: 'pending', photo: item.photoData, submittedAt: submittedTs };
-          nextCharSlots[item.key] = slotPayload;
-
-          existingQueue = existingQueue.filter(
-            r => !(
-              r.username.toLowerCase() === userKey &&
-              r.charId === charId &&
-              String(r.slotKey || '').toLowerCase() === String(item.key).toLowerCase()
-            )
-          );
-
-          newQueueItems.push({
-            id: reqId,
-            username: state.user.username,
-            displayName: state.user.displayName,
-            charId,
-            charName: char.name,
-            slotKey: item.key,
-            slotLabel: item.label,
-            photo: item.photoData,
-            submittedAt: submittedTs
-          });
-
-          patchTasks.push({
-            slotKey: item.key,
-            slotPayload,
-            decObj: state.slotDecisions[makeSlotDecisionKey(userKey, charId, item.key)]
-          });
-        });
-
-        state.userCollections[userKey] = {
-          ...latestColSnapshot.baseUserCol,
-          [charId]: nextCharSlots
-        };
-        state.queue = deduplicateQueueItems([...newQueueItems, ...existingQueue])
-          .sort((a, b) => Number(b.submittedAt || 0) - Number(a.submittedAt || 0));
-
-        saveState(true, true, true);
-        for (const task of patchTasks) {
-          await patchRemoteSlotAndDecision(
-            userKey,
-            charId,
-            task.slotKey,
-            task.slotPayload,
-            task.decObj,
-            state.queue,
-            state.dismissedQueueIds || []
-          );
-        }
-        await flushRemotePushNow();
-
-        updateStats();
-        renderCollection();
-        openVerifyModal(charId);
-        showToast(`${char.name} için ${processed.length} fotoğraf birden yönetici onay kuyruğuna gönderildi!`);
-      } finally {
-        isSubmittingVerification = false;
-      }
     }
 
     function setLanguage(lang) {
@@ -2502,16 +1846,7 @@
       state.lang = lang;
       saveState(false);
       applyLanguage();
-      if (state.user) {
-        renderCollection();
-        renderTickedSection();
-        renderChat();
-        renderPhotoChat();
-        renderLeaderboard();
-        renderMarket();
-        renderTickets();
-        if (isOwner(state.user.username)) renderAdmin();
-      }
+      if (state.user) refreshAllVisibleViews();
     }
 
     function handleLogin(event) {
@@ -2519,23 +1854,18 @@
       const username = document.getElementById('login-username').value.trim();
       const password = document.getElementById('login-password').value;
       const errEl = document.getElementById('auth-error-msg');
-
-      const found = state.users.find(
-        u => u.username.toLowerCase() === username.toLowerCase() && u.password === password
-      );
-
+      state.users = normalizeUsersArray(state.users);
+      const found = state.users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
       if (!found) {
         errEl.textContent = 'Kullanıcı adı veya şifre hatalı.';
         errEl.classList.remove('hidden');
         return;
       }
-
       if (found.banned) {
         errEl.textContent = 'Bu hesap yönetici tarafından yasaklanmıştır.';
         errEl.classList.remove('hidden');
         return;
       }
-
       errEl.classList.add('hidden');
       state.user = { ...found };
       saveState(true);
@@ -2548,13 +1878,11 @@
       const displayName = document.getElementById('reg-displayname').value.trim();
       const password = document.getElementById('reg-password').value;
       const errEl = document.getElementById('reg-error-msg');
-
       if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
         errEl.textContent = 'Bu kullanıcı adı zaten alınmış, lütfen başka bir kullanıcı adı seçin.';
         errEl.classList.remove('hidden');
         return;
       }
-
       const newUser = {
         username,
         displayName,
@@ -2562,7 +1890,6 @@
         avatar: `https://placehold.co/96x96/1e293b/38bdf8?text=${encodeURIComponent(displayName.slice(0, 2).toUpperCase())}`,
         banned: false
       };
-
       state.users.push(newUser);
       state.user = { ...newUser };
       saveState(true);
@@ -2583,24 +1910,17 @@
       let completedMonsunos = 0;
       let totalRequiredSlots = 0;
       let approvedSlots = 0;
-
       state.characters.forEach(char => {
         const entry = userCol[char.id] || {};
         const reqSlots = char.noCapsule ? ['figure', 'cards'] : ['figure', 'capsule', 'cards'];
         totalRequiredSlots += reqSlots.length;
         let charDone = true;
         reqSlots.forEach(s => {
-          if (entry[s]?.status === 'approved') {
-            approvedSlots += 1;
-          } else {
-            charDone = false;
-          }
+          if (entry[s]?.status === 'approved') approvedSlots += 1;
+          else charDone = false;
         });
-        if (charDone && reqSlots.length > 0) {
-          completedMonsunos += 1;
-        }
+        if (charDone && reqSlots.length > 0) completedMonsunos += 1;
       });
-
       const percentage = totalRequiredSlots > 0 ? Math.round((approvedSlots / totalRequiredSlots) * 100) : 0;
       return { completedMonsunos, totalChars, percentage };
     }
@@ -2610,18 +1930,12 @@
       applyLanguage();
       updateLiveSyncButton();
       const latestUser = state.users.find(u => u.username.toLowerCase() === state.user.username.toLowerCase());
-      if (!latestUser || latestUser.banned) {
-        handleLogout();
-        return;
-      }
+      if (!latestUser || latestUser.banned) return handleLogout();
       state.user = { ...latestUser };
-
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
-
       document.getElementById('header-user-avatar').src = state.user.avatar || 'https://placehold.co/64x64/1e293b/f8fafc?text=U';
       document.getElementById('header-user-label').innerHTML = `${escapeHTML(state.user.displayName)} ${verifiedBadgeHTML(state.user.username)}`;
-
       const adminOwner = isOwner(state.user.username);
       document.getElementById('nav-admin').classList.toggle('hidden', !adminOwner);
       document.getElementById('owner-add-char-btn').classList.toggle('hidden', !adminOwner);
@@ -2629,7 +1943,6 @@
       document.getElementById('owner-export-vault-btn')?.classList.toggle('hidden', !adminOwner);
       document.getElementById('owner-import-vault-btn')?.classList.toggle('hidden', !adminOwner);
       document.getElementById('owner-push-cloud-btn')?.classList.toggle('hidden', !adminOwner);
-
       updateStats();
       switchSection(state.activeSection || 'collection');
     }
@@ -2657,9 +1970,7 @@
         if (!btn) return;
         if (s === 'admin') {
           btn.className = `${isOwner(state.user?.username) ? '' : 'hidden '}nav-btn shrink-0 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-extrabold ${
-            sec === 'admin'
-              ? 'bg-amber-500 text-slate-950'
-              : 'bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 border border-amber-500/40'
+            sec === 'admin' ? 'bg-amber-500 text-slate-950' : 'bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 border border-amber-500/40'
           } transition`;
         } else {
           btn.className = sec === s
@@ -2667,7 +1978,6 @@
             : 'nav-btn shrink-0 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition';
         }
       });
-
       if (sec === 'collection') renderCollection();
       if (sec === 'ticked') renderTickedSection();
       if (sec === 'chat') renderChat();
@@ -2686,45 +1996,20 @@
 
     function renderSlotHex(label, slotData, isNone) {
       if (isNone) {
-        return `
-          <div class="flex flex-col items-center gap-1">
-            <div class="w-11 h-11 hex-badge bg-slate-800/90 border border-slate-700 flex items-center justify-center text-[10px] font-black text-slate-500">
-              ${escapeHTML(t('slotNone'))}
-            </div>
-            <span class="text-[10px] font-semibold text-slate-500">${escapeHTML(label)}</span>
-          </div>
-        `;
+        return `<div class="flex flex-col items-center gap-1"><div class="w-11 h-11 hex-badge bg-slate-800/90 border border-slate-700 flex items-center justify-center text-[10px] font-black text-slate-500">${escapeHTML(t('slotNone'))}</div><span class="text-[10px] font-semibold text-slate-500">${escapeHTML(label)}</span></div>`;
       }
-
       const status = slotData?.status || 'none';
       let badgeStyle = 'bg-slate-800/90 text-slate-400';
       let icon = '•';
-
-      if (status === 'approved') {
-        badgeStyle = 'bg-emerald-500/25 text-emerald-300 ring-1 ring-emerald-400/60';
-        icon = '✓';
-      } else if (status === 'pending') {
-        badgeStyle = 'bg-amber-500/25 text-amber-300 ring-1 ring-amber-400/60';
-        icon = '⏳';
-      } else if (status === 'rejected') {
-        badgeStyle = 'bg-rose-500/25 text-rose-300 ring-1 ring-rose-400/60';
-        icon = '✕';
-      }
-
-      return `
-        <div class="flex flex-col items-center gap-1">
-          <div class="w-11 h-11 hex-badge ${badgeStyle} flex items-center justify-center text-sm font-black shadow">
-            ${icon}
-          </div>
-          <span class="text-[10px] font-semibold text-slate-300">${escapeHTML(label)}</span>
-        </div>
-      `;
+      if (status === 'approved') { badgeStyle = 'bg-emerald-500/25 text-emerald-300 ring-1 ring-emerald-400/60'; icon = '✓'; }
+      else if (status === 'pending') { badgeStyle = 'bg-amber-500/25 text-amber-300 ring-1 ring-amber-400/60'; icon = '⏳'; }
+      else if (status === 'rejected') { badgeStyle = 'bg-rose-500/25 text-rose-300 ring-1 ring-rose-400/60'; icon = '✕'; }
+      return `<div class="flex flex-col items-center gap-1"><div class="w-11 h-11 hex-badge ${badgeStyle} flex items-center justify-center text-sm font-black shadow">${icon}</div><span class="text-[10px] font-semibold text-slate-300">${escapeHTML(label)}</span></div>`;
     }
 
     function renderCollection() {
       const grid = document.getElementById('collection-grid');
       if (!grid || !state.user) return;
-
       document.querySelectorAll('.faction-filter-btn').forEach(btn => {
         const btnFaction = btn.getAttribute('data-faction');
         const isActive = btnFaction === state.activeFactionFilter;
@@ -2739,23 +2024,17 @@
             : 'faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition';
         }
       });
-
       const query = (document.getElementById('collection-search')?.value || '').trim().toLowerCase();
       const userCol = state.userCollections[state.user.username.toLowerCase()] || {};
-
       const filtered = state.characters.filter(char => {
         const matchesFaction = state.activeFactionFilter === 'ALL' || char.faction === state.activeFactionFilter;
-        const matchesQuery = !query ||
-          char.name.toLowerCase().includes(query) ||
-          char.faction.toLowerCase().includes(query);
+        const matchesQuery = !query || char.name.toLowerCase().includes(query) || char.faction.toLowerCase().includes(query);
         return matchesFaction && matchesQuery;
       });
-
       if (!filtered.length) {
         grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">${escapeHTML(t('noCharFound'))}</div>`;
         return;
       }
-
       grid.innerHTML = filtered.map(char => {
         const style = FACTION_STYLES[char.faction] || FACTION_STYLES['Core-Tech'];
         const entry = userCol[char.id] || {};
@@ -2766,29 +2045,21 @@
               <span class="font-bold ${style.badgeText}">${escapeHTML(char.faction)}</span>
               <span class="text-slate-400">${escapeHTML(t('verifyOrEdit'))}</span>
             </div>
-
             <div class="w-40 h-40 hex-main showcase-photo-frame p-1.5 shadow-inner flex items-center justify-center">
               <img src="${escapeHTML(char.image)}" alt="${escapeHTML(char.name)}"
                 onerror="this.onerror=null;this.src='https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(char.name)}'"
                 class="showcase-photo-img hex-main" />
             </div>
-
             <div class="w-full flex items-center justify-around pt-1">
               ${renderSlotHex(t('slotFigure'), entry.figure, false)}
               ${renderSlotHex(t('slotCapsule'), entry.capsule, Boolean(char.noCapsule))}
               ${renderSlotHex(t('slotCards'), entry.cards, false)}
             </div>
-
             <div class="w-full rounded-xl overflow-hidden flex items-center border border-slate-700/80 bg-slate-900">
-              <div class="w-8 h-8 ${style.plateBg} flex items-center justify-center font-display font-black text-xs">
-                M
-              </div>
-              <div class="flex-1 text-center font-display font-black text-xs tracking-wider text-white py-2">
-                ${escapeHTML(char.name)}
-              </div>
+              <div class="w-8 h-8 ${style.plateBg} flex items-center justify-center font-display font-black text-xs">M</div>
+              <div class="flex-1 text-center font-display font-black text-xs tracking-wider text-white py-2">${escapeHTML(char.name)}</div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
@@ -2801,28 +2072,10 @@
     function renderTickedSection() {
       const grid = document.getElementById('ticked-grid');
       if (!grid || !state.user) return;
-      ['all', 'full', 'partial'].forEach(f => {
-        const btn = document.getElementById(`ticked-filter-${f}`);
-        if (!btn) return;
-        const labelKey = f === 'full' ? 'tickedFilterFull' : f === 'partial' ? 'tickedFilterPartial' : 'tickedFilterAll';
-        btn.textContent = t(labelKey);
-        if (f === state.activeTickedFilter) {
-          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-core-600 text-white transition';
-        } else if (f === 'full') {
-          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 transition';
-        } else if (f === 'partial') {
-          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 transition';
-        } else {
-          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition';
-        }
-      });
-
       const userCol = state.userCollections[state.user.username.toLowerCase()] || {};
       const searchQuery = (document.getElementById('ticked-search')?.value || '').trim().toLowerCase();
-
       const tickedItems = [];
       let fullCount = 0;
-
       state.characters.forEach(char => {
         const entry = userCol[char.id] || {};
         const reqSlots = char.noCapsule ? ['figure', 'cards'] : ['figure', 'capsule', 'cards'];
@@ -2833,33 +2086,26 @@
           tickedItems.push({ char, entry, approvedCount, totalSlots: reqSlots.length, isComplete });
         }
       });
-
       const filteredItems = tickedItems.filter(item => {
-        const matchesSearch = !searchQuery ||
-          item.char.name.toLowerCase().includes(searchQuery) ||
-          item.char.faction.toLowerCase().includes(searchQuery);
+        const matchesSearch = !searchQuery || item.char.name.toLowerCase().includes(searchQuery) || item.char.faction.toLowerCase().includes(searchQuery);
         if (!matchesSearch) return false;
         if (state.activeTickedFilter === 'full') return item.isComplete;
         if (state.activeTickedFilter === 'partial') return !item.isComplete;
         return true;
       });
-
       const fullEl = document.getElementById('stat-ticked-full-count');
       const anyEl = document.getElementById('stat-ticked-any-count');
       if (fullEl) fullEl.textContent = String(fullCount);
       if (anyEl) anyEl.textContent = String(tickedItems.length);
-
       if (!filteredItems.length) {
         grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">${escapeHTML(t('noTickedFound'))}</div>`;
         return;
       }
-
       grid.innerHTML = filteredItems.map(({ char, entry, approvedCount, totalSlots, isComplete }) => {
         const style = FACTION_STYLES[char.faction] || FACTION_STYLES['Core-Tech'];
         const badgeHtml = isComplete
           ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold">${escapeHTML(t('tickedCompleteBadge'))}</span>`
           : `<span class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold">${approvedCount}/${totalSlots} ${escapeHTML(t('tickedSingleBadge'))}</span>`;
-
         return `
           <div onclick="openVerifyModal('${char.id}')"
             class="group cursor-pointer rounded-3xl p-4 border ${style.cardBg} hover:scale-[1.01] transition shadow-xl flex flex-col items-center justify-between gap-3">
@@ -2867,29 +2113,21 @@
               <span class="font-bold ${style.badgeText}">${escapeHTML(char.faction)}</span>
               ${badgeHtml}
             </div>
-
             <div class="w-40 h-40 hex-main showcase-photo-frame p-1.5 shadow-inner flex items-center justify-center">
               <img src="${escapeHTML(char.image)}" alt="${escapeHTML(char.name)}"
                 onerror="this.onerror=null;this.src='https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(char.name)}'"
                 class="showcase-photo-img hex-main" />
             </div>
-
             <div class="w-full flex items-center justify-around pt-1">
               ${renderSlotHex(t('slotFigure'), entry.figure, false)}
               ${renderSlotHex(t('slotCapsule'), entry.capsule, Boolean(char.noCapsule))}
               ${renderSlotHex(t('slotCards'), entry.cards, false)}
             </div>
-
             <div class="w-full rounded-xl overflow-hidden flex items-center border border-slate-700/80 bg-slate-900">
-              <div class="w-8 h-8 ${style.plateBg} flex items-center justify-center font-display font-black text-xs">
-                M
-              </div>
-              <div class="flex-1 text-center font-display font-black text-xs tracking-wider text-white py-2">
-                ${escapeHTML(char.name)}
-              </div>
+              <div class="w-8 h-8 ${style.plateBg} flex items-center justify-center font-display font-black text-xs">M</div>
+              <div class="flex-1 text-center font-display font-black text-xs tracking-wider text-white py-2">${escapeHTML(char.name)}</div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
@@ -2900,40 +2138,20 @@
       document.getElementById('verify-modal-title').textContent = `${char.name} — PARÇA DOĞRULAMA`;
       const userKey = state.user.username.toLowerCase();
       const entry = (state.userCollections[userKey] || {})[charId] || {};
-
       const slots = [
         { key: 'figure', label: 'Figür' },
         ...(char.noCapsule ? [] : [{ key: 'capsule', label: 'Capsule' }]),
         { key: 'cards', label: 'Cards' }
       ];
-
       const adminOwner = isOwner(state.user.username);
-      const readyDraftCount = slots.filter(s => Boolean(pendingVerifyFileDrafts[getVerifyDraftKey(char.id, s.key)])).length;
       const unapprovedCount = slots.filter(s => entry[s.key]?.status !== 'approved').length;
-
       const adminQuickAllHTML = adminOwner && unapprovedCount > 1 ? `
         <button type="button" onclick="approveAllSlotsWithoutPhoto('${char.id}')"
           class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-xs font-extrabold text-slate-950 shadow-lg transition">
           ⚡ Tüm Eksik Parçaları (${unapprovedCount}) Fotoğrafsız Anında Onayla
-        </button>
-      ` : '';
-
-      const bulkSendHTML = !adminOwner ? `
-        <button id="verify-send-all-btn" type="button" onclick="submitAllSelectedVerifications('${char.id}')"
-          class="${readyDraftCount >= 2 ? '' : 'hidden '}w-full py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-xs font-extrabold text-slate-950 shadow-lg transition">
-          🚀 Seçili ${readyDraftCount} Fotoğrafı Tek Seferde Gönder
-        </button>
-      ` : '';
-
+        </button>` : '';
       document.getElementById('verify-slots-container').innerHTML = adminQuickAllHTML + slots.map(s => {
-        const draftKey = getVerifyDraftKey(char.id, s.key);
-        const draftFile = pendingVerifyFileDrafts[draftKey] || null;
-        const draftPreviewSrc = pendingVerifyPreviewUrls[draftKey] || '';
         const slotData = entry[s.key] || { status: 'none' };
-        const existingSlotPhoto = isValidPhotoDataOrUrl(slotData?.photo) ? slotData.photo : '';
-        const activePreviewSrc = draftPreviewSrc || existingSlotPhoto;
-        const isNewDraftPreview = Boolean(draftPreviewSrc);
-
         const statusText = slotData.status === 'approved'
           ? '<span class="text-emerald-400 font-bold">Onaylı (✓)</span>'
           : slotData.status === 'pending'
@@ -2941,20 +2159,11 @@
             : slotData.status === 'rejected'
               ? '<span class="text-rose-400 font-bold">Reddedildi — Yeni Fotoğraf Yükleyin</span>'
               : '<span class="text-slate-400">Henüz Doğrulanmadı</span>';
-
         return `
           <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold text-white">${s.label}</span>
               <span class="text-xs">${statusText}</span>
-            </div>
-            <div id="verify-draft-preview-wrap-${s.key}" class="${activePreviewSrc ? '' : 'hidden '}w-full h-28 rounded-xl bg-slate-900 border ${isNewDraftPreview ? 'border-emerald-500/40' : 'border-slate-800/80'} flex items-center justify-center overflow-hidden relative">
-              <img id="verify-draft-preview-img-${s.key}" src="${activePreviewSrc ? escapeHTML(activePreviewSrc) : ''}" alt="${escapeHTML(s.label)}"
-                onerror="this.removeAttribute('src');this.parentElement.classList.add('hidden');"
-                class="w-full h-full object-contain p-1.5" />
-              <span id="verify-draft-tag-${s.key}" class="${isNewDraftPreview ? '' : 'hidden '}pointer-events-none absolute top-1.5 left-2 px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold">
-                SEÇİLEN FOTOĞRAF
-              </span>
             </div>
             ${slotData.status === 'approved' ? `
               <button type="button" onclick="removeOwnSlotTick('${char.id}', '${s.key}')"
@@ -2967,66 +2176,99 @@
                 ✓ Fotoğrafsız Direkt Onayla
               </button>
             ` : `
-              <div class="space-y-1.5">
-                <div class="flex flex-col sm:flex-row gap-2">
-                  <input id="verify-file-${s.key}" type="file" accept="image/*"
-                    onchange="handleVerifyFileDraftChange('${char.id}', '${s.key}', this)"
-                    class="flex-1 text-xs text-slate-400" />
-                  <button type="button" onclick="submitSlotVerification('${char.id}', '${s.key}', '${s.label}')"
-                    class="px-3.5 py-2 rounded-xl bg-core-600 hover:bg-core-500 text-xs font-extrabold text-white transition">
-                    Fotoğraf Gönder
-                  </button>
-                </div>
-                <div id="verify-draft-name-${s.key}" class="${draftFile ? '' : 'hidden '}text-[11px] font-semibold text-emerald-300">
-                  ${draftFile ? `Seçilen fotoğraf: ${escapeHTML(draftFile.name)} (${Math.max(1, Math.round(draftFile.size / 1024))} KB)` : ''}
-                </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="verify-file-${s.key}" type="file" accept="image/*"
+                  onchange="handleVerifyFileDraftChange('${char.id}', '${s.key}', this)"
+                  class="flex-1 text-xs text-slate-400" />
+                <button type="button" onclick="submitSlotVerification('${char.id}', '${s.key}', '${s.label}')"
+                  class="px-3.5 py-2 rounded-xl bg-core-600 hover:bg-core-500 text-xs font-extrabold text-white transition">
+                  Fotoğraf Gönder
+                </button>
               </div>
             `}
-          </div>
-        `;
-      }).join('') + bulkSendHTML;
-
+          </div>`;
+      }).join('');
       openModal('verify-modal');
+    }
+
+    function approveAllSlotsWithoutPhoto(charId) {
+      if (!state.user || !isOwner(state.user.username)) return;
+      const char = state.characters.find(c => c.id === charId);
+      if (!char) return;
+      const userKey = state.user.username.toLowerCase();
+      if (!state.userCollections[userKey]) state.userCollections[userKey] = {};
+      if (!state.userCollections[userKey][charId]) state.userCollections[userKey][charId] = {};
+      const slots = char.noCapsule ? ['figure', 'cards'] : ['figure', 'capsule', 'cards'];
+      slots.forEach(s => {
+        const ts = recordSlotDecision(userKey, charId, s, 'approved', Date.now());
+        state.userCollections[userKey][charId][s] = { status: 'approved', photo: null, approvedAt: ts };
+      });
+      saveState(true, true, true);
+      updateStats();
+      renderCollection();
+      openVerifyModal(charId);
+      showToast(`${char.name} tamamen onaylandı!`);
+    }
+
+    function submitSlotVerification(charId, slotKey, slotLabel) {
+      const char = state.characters.find(c => c.id === charId);
+      if (!char || !state.user) return;
+      const userKey = state.user.username.toLowerCase();
+      if (isOwner(state.user.username)) {
+        if (!state.userCollections[userKey]) state.userCollections[userKey] = {};
+        if (!state.userCollections[userKey][charId]) state.userCollections[userKey][charId] = {};
+        const ts = recordSlotDecision(userKey, charId, slotKey, 'approved', Date.now());
+        state.userCollections[userKey][charId][slotKey] = { status: 'approved', photo: null, approvedAt: ts };
+        saveState(true, true, true);
+        updateStats();
+        renderCollection();
+        openVerifyModal(charId);
+        showToast(`${char.name} (${slotLabel}) onaylandı!`);
+        return;
+      }
+      const fileInput = document.getElementById(`verify-file-${slotKey}`);
+      const file = fileInput?.files?.[0];
+      if (!file) return showToast('Lütfen doğrulama için bir fotoğraf seçin.');
+      compressImageFile(file, 640, 0.8).then(photoData => {
+        if (!photoData) return showToast('Dosya okunamadı.');
+        const submittedTs = recordSlotDecision(userKey, charId, slotKey, 'pending', Date.now());
+        const reqId = 'req-' + submittedTs + '-' + Math.random().toString(36).slice(2, 6);
+        if (!state.userCollections[userKey]) state.userCollections[userKey] = {};
+        if (!state.userCollections[userKey][charId]) state.userCollections[userKey][charId] = {};
+        state.userCollections[userKey][charId][slotKey] = { status: 'pending', photo: photoData, submittedAt: submittedTs };
+        state.queue = deduplicateQueueItems([
+          { id: reqId, username: state.user.username, displayName: state.user.displayName, charId, charName: char.name, slotKey, slotLabel, photo: photoData, submittedAt: submittedTs },
+          ...state.queue
+        ]);
+        saveState(true, true, true);
+        updateStats();
+        renderCollection();
+        openVerifyModal(charId);
+        showToast(`${char.name} (${slotLabel}) yönetici onayına gönderildi!`);
+      });
     }
 
     function removeOwnSlotTick(charId, slotKey) {
       if (!state.user) return;
-      const userKey = String(state.user.username || '').trim().toLowerCase();
+      const userKey = state.user.username.toLowerCase();
       if (!state.userCollections[userKey]) state.userCollections[userKey] = {};
       if (!state.userCollections[userKey][charId]) state.userCollections[userKey][charId] = {};
-      state.userCollections[userKey][charId][slotKey] = {
-        status: 'revoked',
-        revokedAt: Date.now()
-      };
-      state.queue = deduplicateQueueItems(state.queue).filter(
-        r => !(
-          String(r.username || '').trim().toLowerCase() === userKey &&
-          String(r.charId || '').trim() === String(charId).trim() &&
-          String(r.slotKey || '').trim().toLowerCase() === String(slotKey).trim().toLowerCase()
-        )
-      );
+      state.userCollections[userKey][charId][slotKey] = { status: 'revoked', revokedAt: Date.now() };
       saveState(true, false, true);
-      flushRemotePushNow();
       updateStats();
       renderCollection();
-      renderLeaderboard();
       openVerifyModal(charId);
-      showToast('Parça tiki koleksiyonundan kaldırıldı, sıralama ve yüzdeler güncellendi.');
+      showToast('Parça tiki kaldırıldı.');
     }
 
     function handleAddCharacter(event) {
       event.preventDefault();
       if (!isOwner(state.user?.username)) return;
-      const nameInput = document.getElementById('new-char-name');
-      const factionSelect = document.getElementById('new-char-faction');
-      const noCapsuleCheckbox = document.getElementById('new-char-nocapsule');
-      const fileInput = document.getElementById('new-char-file');
-
-      const name = (nameInput?.value || '').trim().toUpperCase();
+      const name = (document.getElementById('new-char-name')?.value || '').trim().toUpperCase();
       if (!name) return;
-      const faction = factionSelect?.value || 'Core-Tech';
-      const noCapsule = Boolean(noCapsuleCheckbox?.checked);
-
+      const faction = document.getElementById('new-char-faction')?.value || 'Core-Tech';
+      const noCapsule = Boolean(document.getElementById('new-char-nocapsule')?.checked);
+      const fileInput = document.getElementById('new-char-file');
       const finish = (imgData) => {
         const nextList = normalizeCharactersArray([
           ...state.characters,
@@ -3035,26 +2277,19 @@
             name,
             faction,
             noCapsule,
-            image: isValidPhotoDataOrUrl(imgData)
-              ? imgData
-              : `https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(name)}`
+            image: isValidPhotoDataOrUrl(imgData) ? imgData : `https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(name)}`
           }
         ]);
         persistCharactersNow(nextList);
-        saveState(true, true);
-        flushRemotePushNow();
+        saveState(true, true, true);
         updateStats();
         renderCollection();
         closeModal('add-char-modal');
         event.target.reset();
-        showToast(`${name} vitrine eklendi ve fotoğrafı kalıcı kaydedildi.`);
+        showToast(`${name} vitrine eklendi.`);
       };
-
-      if (fileInput?.files?.[0]) {
-        compressImageFile(fileInput.files[0], 720, 0.84).then(imgData => finish(imgData));
-      } else {
-        finish(null);
-      }
+      if (fileInput?.files?.[0]) compressImageFile(fileInput.files[0], 640, 0.8).then(finish);
+      else finish(null);
     }
 
     function openEditShowcaseModal() {
@@ -3063,24 +2298,13 @@
       container.innerHTML = state.characters.map(char => `
         <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <img src="${escapeHTML(char.image)}" alt="${escapeHTML(char.name)}"
-                onerror="this.onerror=null;this.src='https://placehold.co/96x96/0f172a/38bdf8?text=${encodeURIComponent(char.name)}';"
-                class="w-10 h-10 rounded-xl object-contain bg-slate-900 border border-slate-700 p-0.5" />
-              <span class="font-display font-bold text-xs text-amber-300">${escapeHTML(char.name)}</span>
-            </div>
-            <button type="button" onclick="deleteCharacter('${char.id}')"
-              class="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold">
-              Vitrinden Sil
-            </button>
+            <span class="font-display font-bold text-xs text-amber-300">${escapeHTML(char.name)}</span>
+            <button type="button" onclick="deleteCharacter('${char.id}')" class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">Vitrinden Sil</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="edit-name-${char.id}" type="text" value="${escapeHTML(char.name)}"
-              class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            <input id="edit-name-${char.id}" type="text" value="${escapeHTML(char.name)}" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
             <select id="edit-faction-${char.id}" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
-              ${['Core-Tech', 'Eklipse', 'S.T.O.R.M.', 'Forge Resistance', 'Shape Shifter', 'Shadow'].map(f =>
-                `<option value="${f}" ${char.faction === f ? 'selected' : ''}>${f}</option>`
-              ).join('')}
+              ${['Core-Tech', 'Eklipse', 'S.T.O.R.M.', 'Forge Resistance', 'Shape Shifter', 'Shadow'].map(f => `<option value="${f}" ${char.faction === f ? 'selected' : ''}>${f}</option>`).join('')}
             </select>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -3090,12 +2314,8 @@
             </label>
             <input id="edit-file-${char.id}" type="file" accept="image/*" class="text-xs text-slate-400" />
           </div>
-          <button type="button" onclick="saveCharacterEdit('${char.id}')"
-            class="w-full py-2 rounded-xl bg-core-600 hover:bg-core-500 text-xs font-extrabold text-white">
-            Değişiklikleri Kaydet
-          </button>
-        </div>
-      `).join('');
+          <button type="button" onclick="saveCharacterEdit('${char.id}')" class="w-full py-2 rounded-xl bg-core-600 text-xs font-extrabold text-white">Kaydet</button>
+        </div>`).join('');
       openModal('edit-showcase-modal');
     }
 
@@ -3106,42 +2326,29 @@
       const updatedFaction = document.getElementById(`edit-faction-${charId}`)?.value || char.faction;
       const updatedNoCapsule = Boolean(document.getElementById(`edit-nocapsule-${charId}`)?.checked);
       const fileInput = document.getElementById(`edit-file-${charId}`);
-
       const apply = (newImage = null) => {
         const nextList = state.characters.map(item => item.id === charId ? {
-          ...item,
-          name: updatedName,
-          faction: updatedFaction,
-          noCapsule: updatedNoCapsule,
+          ...item, name: updatedName, faction: updatedFaction, noCapsule: updatedNoCapsule,
           image: isValidPhotoDataOrUrl(newImage) ? newImage : item.image
         } : item);
         persistCharactersNow(nextList);
-        saveState(true, true);
-        flushRemotePushNow();
+        saveState(true, true, true);
         updateStats();
         renderCollection();
         openEditShowcaseModal();
-        showToast(`${updatedName} fotoğrafı ve bilgileri kalıcı olarak güncellendi.`);
+        showToast(`${updatedName} güncellendi.`);
       };
-
-      if (fileInput?.files?.[0]) {
-        compressImageFile(fileInput.files[0], 720, 0.84).then(imgData => {
-          apply(imgData);
-        });
-      } else {
-        apply(null);
-      }
+      if (fileInput?.files?.[0]) compressImageFile(fileInput.files[0], 640, 0.8).then(apply);
+      else apply(null);
     }
 
     function deleteCharacter(charId) {
-      const filtered = state.characters.filter(c => c.id !== charId);
-      persistCharactersNow(filtered);
-      saveState(true, true);
-      flushRemotePushNow();
+      persistCharactersNow(state.characters.filter(c => c.id !== charId));
+      saveState(true, true, true);
       updateStats();
       renderCollection();
       openEditShowcaseModal();
-      showToast('Karakter vitrinden kalıcı olarak silindi.');
+      showToast('Karakter silindi.');
     }
 
     function exportVaultBackupJSON() {
@@ -3165,9 +2372,7 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast(`${currentChars.length} karakterlik JSON yedeği indirildi!`);
-      } catch (e) {
-        showToast('Yedek indirilirken hata oluştu.');
-      }
+      } catch (e) { showToast('Yedek indirilirken hata oluştu.'); }
     }
 
     function handleImportVaultBackupJSON(event) {
@@ -3177,31 +2382,17 @@
       reader.onload = async (ev) => {
         try {
           const rawText = String(ev.target?.result || '').replace(/^\uFEFF/, '').trim();
-          if (!rawText) {
-            showToast('JSON dosyası boş.');
-            return;
-          }
+          if (!rawText) return showToast('JSON dosyası boş.');
           const parsed = JSON.parse(rawText);
-          const incomingChars = Array.isArray(parsed)
-            ? parsed
-            : (Array.isArray(parsed?.characters) ? parsed.characters : []);
-          if (!incomingChars.length) {
-            showToast('JSON dosyasında geçerli karakter listesi bulunamadı.');
-            return;
-          }
+          const incomingChars = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.characters) ? parsed.characters : []);
+          if (!incomingChars.length) return showToast('JSON dosyasında karakter bulunamadı.');
           const normalized = normalizeCharactersArray(incomingChars);
           safeStorageSet(STORAGE_KEY_MAX_CHAR_WATERMARK, String(normalized.length));
           persistCharactersNow(normalized);
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-            if (Array.isArray(parsed.users) && parsed.users.length) {
-              state.users = normalizeUsersArray(parsed.users);
-            }
-            if (parsed.userCollections && typeof parsed.userCollections === 'object') {
-              state.userCollections = parsed.userCollections;
-            }
-            if (parsed.slotDecisions && typeof parsed.slotDecisions === 'object') {
-              state.slotDecisions = parsed.slotDecisions;
-            }
+            if (Array.isArray(parsed.users) && parsed.users.length) state.users = normalizeUsersArray(parsed.users);
+            if (parsed.userCollections && typeof parsed.userCollections === 'object') state.userCollections = parsed.userCollections;
+            if (parsed.slotDecisions && typeof parsed.slotDecisions === 'object') state.slotDecisions = parsed.slotDecisions;
           }
           saveState(true, true, true);
           await forcePushCharactersToCloud(true);
@@ -3214,42 +2405,31 @@
           event.target.value = '';
         }
       };
-      reader.onerror = () => {
-        showToast('Dosya diskten okunamadı.');
-        event.target.value = '';
-      };
       reader.readAsText(file, 'utf-8');
     }
 
     async function forcePushCharactersToCloud(silent = false) {
       const dbUrl = getNormalizedDatabaseURL();
-      const rawChars = state.characters && state.characters.length > 0
-        ? normalizeCharactersArray(state.characters)
-        : loadInitialCharacters();
-
+      const rawChars = state.characters && state.characters.length > 0 ? normalizeCharactersArray(state.characters) : loadInitialCharacters();
       const charsToPush = [];
       for (const ch of rawChars) {
         let nextImg = ch.image;
-        if (typeof nextImg === 'string' && nextImg.startsWith('data:image/') && nextImg.length > 180000) {
+        if (typeof nextImg === 'string' && nextImg.startsWith('data:image/') && nextImg.length > 160000) {
           try {
             const resp = await fetch(nextImg);
             const blob = await resp.blob();
             const fileObj = new File([blob], `${ch.id}.jpg`, { type: blob.type || 'image/jpeg' });
-            const smaller = await compressImageFile(fileObj, 520, 0.74);
-            if (isValidPhotoDataOrUrl(smaller) && smaller.length < nextImg.length) {
-              nextImg = smaller;
-            }
+            const smaller = await compressImageFile(fileObj, 480, 0.72);
+            if (isValidPhotoDataOrUrl(smaller) && smaller.length < nextImg.length) nextImg = smaller;
           } catch (e) {}
         }
         charsToPush.push({ ...ch, image: nextImg });
       }
-
       persistCharactersNow(charsToPush);
       if (!dbUrl) {
         if (!silent) showToast(`${charsToPush.length} karakter yerel belleğe kaydedildi.`);
         return;
       }
-
       try {
         lastLocalMutationAt = Date.now();
         safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
@@ -3261,19 +2441,234 @@
         });
         await flushRemotePushNow();
         if (!silent) {
-          if (res.ok) {
-            showToast(`${charsToPush.length} karakter buluta yazıldı!`);
-          } else {
+          if (res.ok) showToast(`${charsToPush.length} karakter buluta yazıldı!`);
+          else {
             const chunkOk = await pushCharactersChunked(dbUrl, charsToPush);
             showToast(chunkOk ? `${charsToPush.length} karakter parça parça buluta yazıldı!` : 'Bulut yazma yanıtı alınamadı.');
           }
         }
       } catch (e) {
         const chunkOk = await pushCharactersChunked(dbUrl, charsToPush);
-        if (!silent) {
-          showToast(chunkOk ? `${charsToPush.length} karakter parça parça buluta yazıldı!` : 'Buluta yazarken bağlantı hatası oluştu.');
-        }
+        if (!silent) showToast(chunkOk ? `${charsToPush.length} karakter parça parça buluta yazıldı!` : 'Buluta yazarken bağlantı hatası oluştu.');
       }
+    }
+
+    function openProfileModal() {
+      if (!state.user) return;
+      state.pendingProfileAvatar = null;
+      document.getElementById('profile-preview-avatar').src = state.user.avatar || 'https://placehold.co/96x96/1e293b/38bdf8?text=U';
+      document.getElementById('profile-displayname-input').value = state.user.displayName || '';
+      openModal('profile-modal');
+    }
+
+    function handleProfilePhotoChange(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      compressImageFile(file, 256, 0.82).then(img => {
+        if (img) {
+          state.pendingProfileAvatar = img;
+          document.getElementById('profile-preview-avatar').src = img;
+        }
+      });
+    }
+
+    function handleSaveProfile(event) {
+      event.preventDefault();
+      if (!state.user) return;
+      const nextName = (document.getElementById('profile-displayname-input')?.value || '').trim();
+      if (!nextName) return;
+      state.user.displayName = nextName;
+      if (state.pendingProfileAvatar) state.user.avatar = state.pendingProfileAvatar;
+      state.users = state.users.map(u => u.username.toLowerCase() === state.user.username.toLowerCase() ? { ...state.user } : u);
+      saveState(true, false, true);
+      bootAuthenticatedApp();
+      closeModal('profile-modal');
+      showToast('Profil güncellendi.');
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chat-messages');
+      if (!box) return;
+      if (!state.chat.length) {
+        box.innerHTML = `<div class="text-center text-xs text-slate-500 py-8">${escapeHTML(t('noChatMsg'))}</div>`;
+        return;
+      }
+      box.innerHTML = state.chat.map(msg => `
+        <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800/80 flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5 text-xs font-extrabold text-core-300">
+              <button type="button" onclick="openUserInspectModal('${escapeHTML(msg.username)}')" class="hover:underline">${escapeHTML(msg.displayName)}</button>
+              ${verifiedBadgeHTML(msg.username)}
+              <span class="text-[10px] font-normal text-slate-500">${escapeHTML(msg.time || '')}</span>
+            </div>
+            <div class="text-xs text-slate-200 mt-1 break-words">${escapeHTML(msg.text)}</div>
+          </div>
+          ${(isOwner(state.user?.username) || msg.username?.toLowerCase() === state.user?.username?.toLowerCase()) ? `
+            <button type="button" onclick="deleteChatMessage('${msg.id}')" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold">${escapeHTML(t('deleteBtn'))}</button>
+          ` : ''}
+        </div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleSendChat(event) {
+      event.preventDefault();
+      if (!state.user) return;
+      const input = document.getElementById('chat-input');
+      const text = (input?.value || '').trim();
+      if (!text) return;
+      state.chat.push({
+        id: 'msg-' + Date.now(),
+        username: state.user.username,
+        displayName: state.user.displayName,
+        text,
+        time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+      });
+      input.value = '';
+      saveState(true, false, true);
+      renderChat();
+    }
+
+    function deleteChatMessage(id) {
+      state.chat = state.chat.filter(m => m.id !== id);
+      saveState(true);
+      renderChat();
+    }
+
+    function renderPhotoChat() {
+      const grid = document.getElementById('photo-chat-grid');
+      if (!grid) return;
+      if (!state.photoChat.length) {
+        grid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-8">${escapeHTML(t('noPhotoMsg'))}</div>`;
+        return;
+      }
+      grid.innerHTML = state.photoChat.map(item => `
+        <div class="glass-panel rounded-3xl p-4 border border-slate-800 space-y-2.5">
+          <img src="${escapeHTML(item.photo)}" alt="Foto" class="w-full h-52 object-contain rounded-2xl bg-slate-950" />
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-extrabold text-white">${escapeHTML(item.displayName)} ${verifiedBadgeHTML(item.username)}</span>
+            ${(isOwner(state.user?.username) || item.username?.toLowerCase() === state.user?.username?.toLowerCase()) ? `
+              <button type="button" onclick="deletePhotoChat('${item.id}')" class="text-rose-400 font-bold">${escapeHTML(t('deleteBtn'))}</button>
+            ` : ''}
+          </div>
+          ${item.caption ? `<p class="text-xs text-slate-300">${escapeHTML(item.caption)}</p>` : ''}
+        </div>`).join('');
+    }
+
+    function handleSendPhotoChat(event) {
+      event.preventDefault();
+      if (!state.user) return;
+      const file = document.getElementById('photo-chat-file')?.files?.[0];
+      const caption = (document.getElementById('photo-chat-caption')?.value || '').trim();
+      if (!file) return;
+      compressImageFile(file, 640, 0.8).then(photo => {
+        if (!photo) return;
+        state.photoChat.unshift({ id: 'pchat-' + Date.now(), username: state.user.username, displayName: state.user.displayName, photo, caption });
+        event.target.reset();
+        saveState(true, false, true);
+        renderPhotoChat();
+        showToast('Fotoğraf paylaşıldı!');
+      });
+    }
+
+    function deletePhotoChat(id) {
+      state.photoChat = state.photoChat.filter(p => p.id !== id);
+      saveState(true);
+      renderPhotoChat();
+    }
+
+    function renderLeaderboard() {
+      const listEl = document.getElementById('leaderboard-list');
+      if (!listEl) return;
+      const ranked = state.users
+        .filter(u => !u.banned)
+        .map(u => ({ ...u, progress: getUserProgress(u.username) }))
+        .sort((a, b) => b.progress.completedMonsunos - a.progress.completedMonsunos || b.progress.percentage - a.progress.percentage);
+      listEl.innerHTML = ranked.map((u, idx) => `
+        <div onclick="openUserInspectModal('${escapeHTML(u.username)}')" class="cursor-pointer p-3.5 rounded-2xl bg-slate-950 border border-slate-800 hover:border-core-500/40 flex items-center justify-between gap-3 transition">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-xl bg-slate-900 flex items-center justify-center font-display font-black text-xs text-amber-400">#${idx + 1}</span>
+            <img src="${escapeHTML(u.avatar)}" alt="PP" class="w-9 h-9 rounded-full object-cover border border-slate-700" />
+            <div>
+              <div class="text-xs font-extrabold text-white flex items-center gap-1">${escapeHTML(u.displayName)} ${verifiedBadgeHTML(u.username)}</div>
+              <div class="text-[11px] text-slate-400">@${escapeHTML(u.username)}</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-extrabold text-emerald-400">${u.progress.completedMonsunos} / ${u.progress.totalChars} Monsuno</div>
+            <div class="text-[11px] text-core-400 font-bold">%${u.progress.percentage} ${escapeHTML(t('completedSuffix'))}</div>
+          </div>
+        </div>`).join('');
+    }
+
+    function setMarketFilter(filter) {
+      state.activeMarketFilter = filter;
+      saveState(false);
+      renderMarket();
+    }
+
+    function renderMarket() {
+      const grid = document.getElementById('market-grid');
+      if (!grid || !state.user) return;
+      ['all', 'wanted', 'mine'].forEach(f => {
+        const btn = document.getElementById(`market-tab-${f}`);
+        if (!btn) return;
+        btn.className = state.activeMarketFilter === f
+          ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-core-600 text-white transition'
+          : 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition';
+      });
+      const list = state.market.filter(item => {
+        if (state.activeMarketFilter === 'wanted') return item.type === 'Aranıyor';
+        if (state.activeMarketFilter === 'mine') return item.ownerUsername?.toLowerCase() === state.user.username.toLowerCase();
+        return true;
+      });
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-8">${escapeHTML(t('noMarketMsg'))}</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(item => `
+        <div class="glass-panel rounded-3xl p-4 border border-slate-800 space-y-3 flex flex-col justify-between">
+          <div class="space-y-2.5">
+            ${item.photo ? `<img src="${escapeHTML(item.photo)}" alt="${escapeHTML(item.title)}" class="w-full h-44 object-contain rounded-2xl bg-slate-950" />` : ''}
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-core-600/20 text-core-300 text-[11px] font-extrabold">${escapeHTML(item.type)}</span>
+              <span class="text-xs font-black text-emerald-400">${escapeHTML(CURRENCY_SYMBOLS[item.currency] || '')}${escapeHTML(item.price)}</span>
+            </div>
+            <h3 class="text-sm font-extrabold text-white">${escapeHTML(item.title)}</h3>
+            ${item.desc ? `<p class="text-xs text-slate-400">${escapeHTML(item.desc)}</p>` : ''}
+          </div>
+          <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
+            <span class="text-slate-400">@${escapeHTML(item.ownerUsername)}</span>
+            <div class="flex items-center gap-2">
+              ${item.link ? `<a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer" class="text-core-400 font-bold hover:underline">Link ↗</a>` : ''}
+              ${(isOwner(state.user.username) || item.ownerUsername?.toLowerCase() === state.user.username.toLowerCase()) ? `
+                <button type="button" onclick="deleteListing('${item.id}')" class="text-rose-400 font-bold">${escapeHTML(t('deleteBtn'))}</button>
+              ` : ''}
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function handleCreateListing(event) {
+      event.preventDefault();
+      if (!state.user) return;
+      const title = document.getElementById('listing-title').value.trim();
+      const type = document.getElementById('listing-type').value;
+      const currency = document.getElementById('listing-currency').value;
+      const price = document.getElementById('listing-price').value.trim();
+      const link = document.getElementById('listing-link').value.trim();
+      const desc = document.getElementById('listing-desc').value.trim();
+      const file = document.getElementById('listing-photo')?.files?.[0];
+      const saveListing = (photo = '') => {
+        state.market.unshift({ id: 'lst-' + Date.now(), ownerUsername: state.user.username, title, type, currency, price, link, desc, photo });
+        saveState(true, false, true);
+        updateStats();
+        renderMarket();
+        closeModal('create-listing-modal');
+        event.target.reset();
+        showToast('İlan yayınlandı!');
+      };
+      if (file) compressImageFile(file, 640, 0.8).then(saveListing);
+      else saveListing('');
     }
 
     function deleteListing(id) {
@@ -3287,25 +2682,34 @@
       showToast('İlan silindi.');
     }
 
+    function renderTickets() {
+      const listEl = document.getElementById('tickets-list');
+      if (!listEl || !state.user) return;
+      const visible = isOwner(state.user.username)
+        ? state.tickets
+        : state.tickets.filter(tkt => tkt.username?.toLowerCase() === state.user.username.toLowerCase());
+      listEl.innerHTML = visible.map(tkt => `
+        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-white">${escapeHTML(tkt.type)}</div>
+            <div class="text-xs text-slate-400 mt-0.5">${escapeHTML(tkt.detail)}</div>
+          </div>
+          <span class="text-xs font-bold ${tkt.status === 'Çözüldü' ? 'text-emerald-400' : 'text-amber-400'}">${escapeHTML(tkt.status)}</span>
+        </div>`).join('');
+    }
+
     function handleCreateTicket(event) {
       event.preventDefault();
       if (!state.user) return;
       const type = document.getElementById('ticket-type').value;
       const detail = document.getElementById('ticket-detail').value.trim();
       if (!detail) return;
-      state.tickets.unshift({
-        id: 'tkt-' + Date.now(),
-        username: state.user.username,
-        displayName: state.user.displayName,
-        type,
-        detail,
-        status: 'Açık'
-      });
+      state.tickets.unshift({ id: 'tkt-' + Date.now(), username: state.user.username, displayName: state.user.displayName, type, detail, status: 'Açık' });
       document.getElementById('ticket-detail').value = '';
       saveState(true);
       updateStats();
       renderTickets();
-      showToast('Ticket talebiniz iletildi ve kaydedildi.');
+      showToast('Ticket talebiniz iletildi.');
     }
 
     function closeTicket(id) {
@@ -3316,24 +2720,13 @@
       saveState(true);
       updateStats();
       renderAdmin();
-      showToast('Ticket çözüldü olarak işaretlendi.');
     }
 
     function renderAdminUsersList() {
       const usersList = document.getElementById('admin-users-list');
       if (!usersList) return;
       const query = (document.getElementById('admin-user-search')?.value || '').trim().toLowerCase();
-      const filteredUsers = state.users.filter(u =>
-        !query ||
-        (u.username || '').toLowerCase().includes(query) ||
-        (u.displayName || '').toLowerCase().includes(query)
-      );
-
-      if (!filteredUsers.length) {
-        usersList.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-3">Aramanıza uygun kullanıcı bulunamadı.</div>`;
-        return;
-      }
-
+      const filteredUsers = state.users.filter(u => !query || (u.username || '').toLowerCase().includes(query) || (u.displayName || '').toLowerCase().includes(query));
       usersList.innerHTML = filteredUsers.map(u => {
         const prog = getUserProgress(u.username);
         const ownerAcc = isOwner(u.username);
@@ -3342,263 +2735,70 @@
             <div onclick="openUserInspectModal('${escapeHTML(u.username)}')" class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
               <img src="${escapeHTML(u.avatar)}" alt="PP" class="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0" />
               <div class="min-w-0">
-                <div class="text-xs font-extrabold text-white flex items-center gap-1 truncate">
-                  ${escapeHTML(u.displayName)} ${verifiedBadgeHTML(u.username)}
-                  ${u.banned ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px]">BANLI</span>' : ''}
-                </div>
+                <div class="text-xs font-extrabold text-white flex items-center gap-1 truncate">${escapeHTML(u.displayName)} ${verifiedBadgeHTML(u.username)}</div>
                 <div class="text-[11px] text-slate-400 truncate">@${escapeHTML(u.username)} • ${prog.completedMonsunos} Monsuno (%${prog.percentage})</div>
               </div>
             </div>
-            ${!ownerAcc ? `
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="toggleUserBan('${escapeHTML(u.username)}')"
-                  class="px-3 py-1.5 rounded-xl text-xs font-bold ${u.banned ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
-                  ${u.banned ? 'Ban Kaldır' : 'Banla'}
-                </button>
-                <button type="button" onclick="deleteUserAccount('${escapeHTML(u.username)}')"
-                  class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-500 text-white transition">
-                  Hesabı Sil
-                </button>
-              </div>
-            ` : ''}
-          </div>
-        `;
+            ${!ownerAcc ? `<button type="button" onclick="toggleUserBan('${escapeHTML(u.username)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${u.banned ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${u.banned ? 'Ban Kaldır' : 'Banla'}</button>` : ''}
+          </div>`;
       }).join('');
     }
 
     function renderAdmin() {
       if (!isOwner(state.user?.username)) return;
       state.queue = deduplicateQueueItems(state.queue);
-
       const queueGrid = document.getElementById('admin-queue-grid');
       if (queueGrid) {
-        if (!state.queue.length) {
-          queueGrid.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-4">Bekleyen fotoğraf onayı yok.</div>`;
-        } else {
-          queueGrid.innerHTML = state.queue.map(req => {
-            const safePhotoSrc = resolveQueuePhotoSrc(req);
-            const fallbackImg = `https://placehold.co/480x320/0f172a/f59e0b?text=${encodeURIComponent((req.charName || 'GORSEL') + ' - YENIDEN YUKLENMELI')}`;
-            return `
+        queueGrid.innerHTML = !state.queue.length
+          ? `<div class="col-span-full text-xs text-slate-500 py-4">Bekleyen fotoğraf onayı yok.</div>`
+          : state.queue.map(req => `
             <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
-              <div onclick="openPhotoLightbox('${escapeHTML(req.id)}')" title="Büyütmek için tıkla"
-                class="group relative w-full h-52 rounded-xl bg-slate-900 border border-slate-800/80 flex items-center justify-center overflow-hidden cursor-zoom-in">
-                <img src="${escapeHTML(safePhotoSrc || fallbackImg)}" alt="${escapeHTML(req.charName)}"
-                  data-fallback="${escapeHTML(fallbackImg)}"
-                  onerror="this.onerror=null;this.src=this.dataset.fallback;"
-                  class="w-full h-full object-contain transition duration-200 group-hover:scale-[1.02]" />
-                <span class="pointer-events-none absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-950/85 text-[11px] font-bold text-amber-300 border border-amber-500/30">
-                  🔍 Büyüt
-                </span>
+              <div onclick="openPhotoLightbox('${escapeHTML(req.id)}')" class="w-full h-52 rounded-xl bg-slate-900 flex items-center justify-center overflow-hidden cursor-zoom-in">
+                <img src="${escapeHTML(resolveQueuePhotoSrc(req))}" alt="${escapeHTML(req.charName)}" class="w-full h-full object-contain" />
               </div>
               <div>
                 <div class="text-xs font-extrabold text-white">${escapeHTML(req.charName)} — ${escapeHTML(req.slotLabel)}</div>
                 <div class="text-[11px] text-slate-400">Gönderen: ${escapeHTML(req.displayName)} (@${escapeHTML(req.username)})</div>
               </div>
               <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="approveQueueItem('${req.id}')"
-                  class="py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-extrabold text-slate-950">
-                  ✓ Onayla
-                </button>
-                <button type="button" onclick="rejectQueueItem('${req.id}')"
-                  class="py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold">
-                  ✕ Reddet
-                </button>
+                <button type="button" onclick="approveQueueItem('${req.id}')" class="py-2 rounded-xl bg-emerald-500 text-xs font-extrabold text-slate-950">✓ Onayla</button>
+                <button type="button" onclick="rejectQueueItem('${req.id}')" class="py-2 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-bold">✕ Reddet</button>
               </div>
-            </div>
-          `;
-          }).join('');
-        }
+            </div>`).join('');
       }
-
       renderAdminUsersList();
-
-      const adminTickets = document.getElementById('admin-tickets-list');
-      if (adminTickets) {
-        if (!state.tickets.length) {
-          adminTickets.innerHTML = `<div class="text-xs text-slate-500 py-3">Gelen ticket yok.</div>`;
-        } else {
-          adminTickets.innerHTML = state.tickets.map(tkt => `
-            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
-              <div>
-                <div class="text-xs font-extrabold text-white">${escapeHTML(tkt.type)} — ${escapeHTML(tkt.displayName)} (@${escapeHTML(tkt.username)})</div>
-                <div class="text-xs text-slate-400 mt-0.5">${escapeHTML(tkt.detail)}</div>
-              </div>
-              ${tkt.status === 'Açık' ? `
-                <button type="button" onclick="closeTicket('${tkt.id}')"
-                  class="px-3 py-1.5 rounded-xl bg-emerald-500 text-xs font-extrabold text-slate-950">
-                  Çözüldü İşaretle
-                </button>
-              ` : `<span class="text-xs font-bold text-emerald-400">Çözüldü</span>`}
-            </div>
-          `).join('');
-        }
-      }
-
-      const adminSection = document.getElementById('section-admin');
-      if (adminSection) {
-        let reportsBox = document.getElementById('admin-reports-panel');
-        if (!reportsBox) {
-          reportsBox = document.createElement('div');
-          reportsBox.id = 'admin-reports-panel';
-          reportsBox.className = 'glass-panel rounded-3xl p-4 sm:p-6 border border-rose-500/30 space-y-4';
-          adminSection.appendChild(reportsBox);
-        }
-
-        const openReports = state.reports.filter(r => r.status === 'Açık');
-        reportsBox.innerHTML = `
-          <div>
-            <h2 class="font-display font-extrabold text-lg text-rose-300">${escapeHTML(t('reportsAdminTitle'))} (${openReports.length})</h2>
-            <p class="text-xs text-slate-400">${escapeHTML(t('reportsAdminSubtitle'))}</p>
-          </div>
-          ${!openReports.length
-            ? `<div class="text-xs text-slate-500 py-3">${escapeHTML(t('noReportMsg'))}</div>`
-            : `<div class="space-y-2.5">${openReports.map(rep => `
-                <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div class="space-y-1">
-                    <div class="text-xs font-extrabold text-white">
-                      [${escapeHTML(rep.targetType)}] ${escapeHTML(rep.summary)}
-                    </div>
-                    <div class="text-[11px] text-slate-400">
-                      Raporlayan: ${escapeHTML(rep.reporterDisplayName)} (@${escapeHTML(rep.reporterUsername)}) • ${escapeHTML(rep.time)}
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="deleteReportedContent('${rep.id}')"
-                      class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-xs font-extrabold text-white">
-                      ${escapeHTML(t('deleteReportedContentBtn'))}
-                    </button>
-                    <button type="button" onclick="dismissReport('${rep.id}')"
-                      class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">
-                      ${escapeHTML(t('dismissReportBtn'))}
-                    </button>
-                  </div>
-                </div>
-              `).join('')}</div>`
-          }
-        `;
-      }
-    }
-
-    function reportContent(targetType, targetId, summary) {
-      if (!state.user) {
-        showToast('Rapor göndermek için giriş yapmalısınız.');
-        return;
-      }
-      state.reports.unshift({
-        id: 'rep-' + Date.now(),
-        targetType,
-        targetId,
-        summary,
-        reporterUsername: state.user.username,
-        reporterDisplayName: state.user.displayName,
-        status: 'Açık',
-        time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-      });
-      saveState(true);
-      if (isOwner(state.user.username) && state.activeSection === 'admin') {
-        renderAdmin();
-      }
-      showToast(t('reportSentToast'));
-    }
-
-    function dismissReport(repId) {
-      if (!isOwner(state.user?.username)) return;
-      const rep = state.reports.find(r => r.id === repId);
-      if (!rep) return;
-      rep.status = 'Kapatıldı';
-      saveState(true);
-      renderAdmin();
-    }
-
-    function deleteReportedContent(repId) {
-      if (!isOwner(state.user?.username)) return;
-      const rep = state.reports.find(r => r.id === repId);
-      if (!rep) return;
-
-      if (rep.targetType === 'chat') {
-        state.chat = state.chat.filter(m => m.id !== rep.targetId);
-      } else if (rep.targetType === 'photo-chat') {
-        state.photoChat = state.photoChat.filter(p => p.id !== rep.targetId);
-      } else if (rep.targetType === 'market') {
-        state.market = state.market.filter(l => l.id !== rep.targetId);
-      }
-
-      rep.status = 'Silindi';
-      saveState(true);
-      updateStats();
-      renderAdmin();
-      showToast('Raporlanan içerik silindi.');
     }
 
     function approveQueueItem(reqId) {
       const req = state.queue.find(r => String(r.id) === String(reqId));
-      if (!req) {
-        removeResolvedFromQueue(reqId, null);
-        saveState(true, false, true);
-        updateStats();
-        renderAdmin();
-        return;
+      if (req) {
+        const userKey = String(req.username || '').trim().toLowerCase();
+        const approvedAt = recordSlotDecision(userKey, req.charId, req.slotKey, 'approved', Date.now());
+        if (!state.userCollections[userKey]) state.userCollections[userKey] = {};
+        if (!state.userCollections[userKey][req.charId]) state.userCollections[userKey][req.charId] = {};
+        state.userCollections[userKey][req.charId][req.slotKey] = { status: 'approved', photo: resolveQueuePhotoSrc(req) || null, approvedAt };
       }
-      const userKey = String(req.username || '').trim().toLowerCase();
-      const resolvedPhoto = resolveQueuePhotoSrc(req);
-      const approvedAt = recordSlotDecision(userKey, req.charId, req.slotKey, 'approved', Date.now());
-      const slotPayload = {
-        status: 'approved',
-        photo: resolvedPhoto || null,
-        approvedAt
-      };
-      if (!state.userCollections[userKey]) state.userCollections[userKey] = {};
-      if (!state.userCollections[userKey][req.charId]) state.userCollections[userKey][req.charId] = {};
-      state.userCollections[userKey][req.charId][req.slotKey] = slotPayload;
       removeResolvedFromQueue(reqId, req);
       saveState(true, false, true);
-      patchRemoteSlotAndDecision(
-        userKey,
-        req.charId,
-        req.slotKey,
-        slotPayload,
-        state.slotDecisions[makeSlotDecisionKey(userKey, req.charId, req.slotKey)],
-        state.queue,
-        state.dismissedQueueIds || []
-      );
-      flushRemotePushNow();
       updateStats();
       renderAdmin();
-      showToast('Anında onaylandı ve tüm ekranlarda güncellendi!');
+      showToast('Onaylandı!');
     }
 
     function rejectQueueItem(reqId) {
       const req = state.queue.find(r => String(r.id) === String(reqId));
-      let patchArgs = null;
       if (req) {
         const userKey = String(req.username || '').trim().toLowerCase();
         const rejectedAt = recordSlotDecision(userKey, req.charId, req.slotKey, 'rejected', Date.now());
-        const slotPayload = {
-          status: 'rejected',
-          rejectedAt
-        };
         if (!state.userCollections[userKey]) state.userCollections[userKey] = {};
         if (!state.userCollections[userKey][req.charId]) state.userCollections[userKey][req.charId] = {};
-        state.userCollections[userKey][req.charId][req.slotKey] = slotPayload;
-        patchArgs = { userKey, charId: req.charId, slotKey: req.slotKey, slotPayload };
+        state.userCollections[userKey][req.charId][req.slotKey] = { status: 'rejected', rejectedAt };
       }
-      removeResolvedFromQueue(reqId, req || { id: reqId });
+      removeResolvedFromQueue(reqId, req);
       saveState(true, false, true);
-      if (patchArgs) {
-        patchRemoteSlotAndDecision(
-          patchArgs.userKey,
-          patchArgs.charId,
-          patchArgs.slotKey,
-          patchArgs.slotPayload,
-          state.slotDecisions[makeSlotDecisionKey(patchArgs.userKey, patchArgs.charId, patchArgs.slotKey)],
-          state.queue,
-          state.dismissedQueueIds || []
-        );
-      }
-      flushRemotePushNow();
       updateStats();
       renderAdmin();
-      showToast('Anında reddedildi ve kullanıcının ekranından düşürüldü.');
+      showToast('Reddedildi.');
     }
 
     function toggleUserBan(username) {
@@ -3608,40 +2808,6 @@
       target.banned = !target.banned;
       saveState(true);
       renderAdmin();
-      showToast(target.banned ? `${target.displayName} banlandı.` : `${target.displayName} banı kaldırıldı.`);
-    }
-
-    function deleteUserAccount(username) {
-      if (!isOwner(state.user?.username)) return;
-      const target = state.users.find(u => u.username.toLowerCase() === username.toLowerCase());
-      if (!target || isOwner(target.username)) return;
-
-      const userKey = String(target.username || '').trim().toLowerCase();
-      const deletedDisplayName = target.displayName || target.username;
-
-      state.users = state.users.filter(u => u.username.toLowerCase() !== userKey);
-      if (state.userCollections && typeof state.userCollections === 'object') {
-        delete state.userCollections[userKey];
-      }
-      if (state.slotDecisions && typeof state.slotDecisions === 'object') {
-        Object.keys(state.slotDecisions).forEach(k => {
-          if (k.startsWith(`${userKey}::`)) {
-            delete state.slotDecisions[k];
-          }
-        });
-      }
-      state.queue = (state.queue || []).filter(r => (r.username || '').toLowerCase() !== userKey);
-      state.chat = (state.chat || []).filter(m => (m.username || '').toLowerCase() !== userKey);
-      state.photoChat = (state.photoChat || []).filter(p => (p.username || '').toLowerCase() !== userKey);
-      state.market = (state.market || []).filter(l => (l.ownerUsername || '').toLowerCase() !== userKey);
-      state.tickets = (state.tickets || []).filter(t => (t.username || '').toLowerCase() !== userKey);
-
-      saveState(true, false, true);
-      flushRemotePushNow();
-      updateStats();
-      renderAdmin();
-      renderLeaderboard();
-      showToast(`${deletedDisplayName} (@${target.username}) hesabı ve verileri kalıcı olarak silindi.`);
     }
 
     function openUserInspectModal(username) {
@@ -3649,163 +2815,24 @@
       if (!target) return;
       const prog = getUserProgress(target.username);
       const userCol = state.userCollections[target.username.toLowerCase()] || {};
-      const adminOwner = isOwner(state.user?.username);
-
       document.getElementById('inspect-modal-header').innerHTML = `
         <img src="${escapeHTML(target.avatar)}" alt="PP" class="w-11 h-11 rounded-full object-cover border border-slate-700" />
         <div>
-          <div class="text-sm font-extrabold text-white flex items-center gap-1">
-            ${escapeHTML(target.displayName)} ${verifiedBadgeHTML(target.username)}
-          </div>
+          <div class="text-sm font-extrabold text-white flex items-center gap-1">${escapeHTML(target.displayName)} ${verifiedBadgeHTML(target.username)}</div>
           <div class="text-xs text-slate-400">@${escapeHTML(target.username)} • <strong class="text-emerald-400">${prog.completedMonsunos} Monsuno</strong> (%${prog.percentage})</div>
-        </div>
-      `;
-
-      let adminCredsHTML = '';
-      if (adminOwner) {
-        adminCredsHTML = `
-          <form onsubmit="adminUpdateUserCreds(event, '${escapeHTML(target.username)}')" class="p-4 rounded-2xl bg-slate-950 border border-amber-500/30 space-y-3">
-            <div class="text-xs font-extrabold text-amber-300">Yönetici Hesap Düzenleme (Kullanıcı Adı &amp; Şifre)</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input id="admin-edit-uname" type="text" value="${escapeHTML(target.username)}" required
-                class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
-              <input id="admin-edit-upass" type="text" value="${escapeHTML(target.password)}" required
-                class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
-            </div>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-xs font-extrabold text-slate-950">
-              Kullanıcı Bilgilerini Güncelle
-            </button>
-          </form>
-        `;
-      }
-
-      const charsHTML = state.characters.map(char => {
+        </div>`;
+      document.getElementById('inspect-modal-body').innerHTML = state.characters.map(char => {
         const entry = userCol[char.id] || {};
-        const slots = [
-          { key: 'figure', label: 'Figür' },
-          ...(char.noCapsule ? [] : [{ key: 'capsule', label: 'Capsule' }]),
-          { key: 'cards', label: 'Cards' }
-        ];
+        const slots = [{ key: 'figure', label: 'Figür' }, ...(char.noCapsule ? [] : [{ key: 'capsule', label: 'Capsule' }]), { key: 'cards', label: 'Cards' }];
         return `
           <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-extrabold text-white">${escapeHTML(char.name)}</div>
-              <div class="text-[11px] text-slate-400">${escapeHTML(char.faction)}</div>
-            </div>
+            <div class="text-xs font-extrabold text-white">${escapeHTML(char.name)}</div>
             <div class="flex flex-wrap items-center gap-2">
-              ${slots.map(s => {
-                const approved = entry[s.key]?.status === 'approved';
-                return `
-                  <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl ${approved ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-900 text-slate-500 border border-slate-800'} text-xs font-bold">
-                    <span>${s.label}: ${approved ? '✓' : '—'}</span>
-                    ${adminOwner && approved ? `
-                      <button type="button" onclick="adminRevokeTick('${escapeHTML(target.username)}', '${char.id}', '${s.key}')"
-                        class="ml-1 text-rose-400 hover:text-rose-300 font-black">✕</button>
-                    ` : ''}
-                  </div>
-                `;
-              }).join('')}
+              ${slots.map(s => `<span class="px-2.5 py-1 rounded-xl ${entry[s.key]?.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-900 text-slate-500'} text-xs font-bold">${s.label}: ${entry[s.key]?.status === 'approved' ? '✓' : '—'}</span>`).join('')}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
-
-      document.getElementById('inspect-modal-body').innerHTML = `${adminCredsHTML}<div class="space-y-2.5">${charsHTML}</div>`;
       openModal('user-inspect-modal');
-    }
-
-    function adminRevokeTick(username, charId, slotKey) {
-      if (!isOwner(state.user?.username)) return;
-      const userKey = String(username || '').trim().toLowerCase();
-      if (!state.userCollections[userKey]) state.userCollections[userKey] = {};
-      if (!state.userCollections[userKey][charId]) state.userCollections[userKey][charId] = {};
-      state.userCollections[userKey][charId][slotKey] = {
-        status: 'revoked',
-        revokedAt: Date.now()
-      };
-      state.queue = deduplicateQueueItems(state.queue).filter(
-        r => !(
-          String(r.username || '').trim().toLowerCase() === userKey &&
-          String(r.charId || '').trim() === String(charId).trim() &&
-          String(r.slotKey || '').trim().toLowerCase() === String(slotKey).trim().toLowerCase()
-        )
-      );
-      saveState(true, false, true);
-      flushRemotePushNow();
-      updateStats();
-      renderCollection();
-      renderLeaderboard();
-      renderAdmin();
-      openUserInspectModal(username);
-      showToast('Onay tiki kaldırıldı; sıralama ve yüzdeler anında güncellendi.');
-    }
-
-    function adminUpdateUserCreds(event, oldUsername) {
-      event.preventDefault();
-      if (!isOwner(state.user?.username)) return;
-      const newUsername = document.getElementById('admin-edit-uname').value.trim();
-      const newPassword = document.getElementById('admin-edit-upass').value.trim();
-      const target = state.users.find(u => u.username.toLowerCase() === oldUsername.toLowerCase());
-      if (!target) return;
-
-      if (
-        newUsername.toLowerCase() !== oldUsername.toLowerCase() &&
-        state.users.some(u => u.username.toLowerCase() === newUsername.toLowerCase())
-      ) {
-        showToast('Bu kullanıcı adı başka bir üyede kayıtlı.');
-        return;
-      }
-
-      if (newUsername.toLowerCase() !== oldUsername.toLowerCase()) {
-        state.userCollections[newUsername.toLowerCase()] = state.userCollections[oldUsername.toLowerCase()] || {};
-        delete state.userCollections[oldUsername.toLowerCase()];
-      }
-      target.username = newUsername;
-      target.password = newPassword;
-      if (state.user.username.toLowerCase() === oldUsername.toLowerCase()) {
-        state.user = { ...target };
-      }
-      saveState(true);
-      renderAdmin();
-      openUserInspectModal(newUsername);
-      showToast('Kullanıcı adı ve şifre güncellendi.');
-    }
-
-    function setupAutoSaveHooks() {
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden && state.user) {
-          saveState(false, true);
-          flushRemotePushNow();
-        } else if (!document.hidden && getNormalizedDatabaseURL()) {
-          pullRemoteSharedState(false, false);
-        }
-      });
-
-      window.addEventListener('focus', () => {
-        if (getNormalizedDatabaseURL()) {
-          pullRemoteSharedState(false, false);
-        }
-      });
-
-      window.addEventListener('online', () => {
-        if (getNormalizedDatabaseURL()) {
-          pullRemoteSharedState(false, false);
-          if (state.user) flushRemotePushNow();
-        }
-      });
-
-      window.addEventListener('pagehide', () => {
-        if (state.user) {
-          saveState(false, true);
-          flushRemotePushNow();
-        }
-      });
-
-      window.addEventListener('beforeunload', () => {
-        if (state.user) {
-          saveState(false, false);
-        }
-      });
     }
 
     function initApp() {
@@ -3815,14 +2842,11 @@
       persistCharactersNow(state.characters);
       applyLanguage();
       updateLiveSyncButton(Boolean(getNormalizedDatabaseURL()));
-      setupAutoSaveHooks();
       if (getNormalizedDatabaseURL()) {
         pullRemoteSharedState(false, true);
-        setInterval(() => pullRemoteSharedState(false, false), 800);
+        setInterval(() => pullRemoteSharedState(false, false), 1500);
       }
-      if (state.user) {
-        bootAuthenticatedApp();
-      }
+      if (state.user) bootAuthenticatedApp();
     }
 
     initApp();
