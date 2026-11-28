@@ -971,6 +971,23 @@
       banned: false
     };
 
+    function safeStorageSet(key, valueStr) {
+      try {
+        localStorage.setItem(key, valueStr);
+        return true;
+      } catch (err) {
+        try {
+          localStorage.removeItem(STORAGE_KEY_CHAR_IMAGES);
+          localStorage.removeItem('mv3_photo_chat');
+          localStorage.removeItem('mv3_market');
+          localStorage.setItem(key, valueStr);
+          return true;
+        } catch (err2) {
+          return false;
+        }
+      }
+    }
+
     function loadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -1044,7 +1061,7 @@
         const count = Array.isArray(charList) ? charList.length : 0;
         const prev = Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0);
         if (count > prev) {
-          localStorage.setItem(STORAGE_KEY_MAX_CHAR_WATERMARK, String(count));
+          safeStorageSet(STORAGE_KEY_MAX_CHAR_WATERMARK, String(count));
         }
       } catch (e) {}
     }
@@ -1565,10 +1582,10 @@
       syncCharImagesMap(state.characters);
       updateShowcaseWatermark(state.characters);
       try {
-        localStorage.setItem(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
-        localStorage.setItem('mv3_characters', JSON.stringify(state.characters));
+        safeStorageSet(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
+        safeStorageSet('mv3_characters', JSON.stringify(state.characters));
         if (isOwner(state.user?.username) || state.characters.length > 1) {
-          localStorage.setItem(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
+          safeStorageSet(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
         }
       } catch (e) {}
     }
@@ -1618,16 +1635,43 @@
 
     function saveState(isMutation = true, queueMutation = false, immediateRemote = false) {
       try {
-        localStorage.setItem('mv3_lang', state.lang);
-        localStorage.setItem('mv3_active_section', JSON.stringify(state.activeSection));
-        localStorage.setItem('mv3_faction_filter', JSON.stringify(state.activeFactionFilter));
-        localStorage.setItem('mv3_ticked_filter', JSON.stringify(state.activeTickedFilter));
-        localStorage.setItem('mv3_market_filter', JSON.stringify(state.activeMarketFilter));
+        safeStorageSet('mv3_lang', state.lang);
+        safeStorageSet('mv3_active_section', JSON.stringify(state.activeSection));
+        safeStorageSet('mv3_faction_filter', JSON.stringify(state.activeFactionFilter));
+        safeStorageSet('mv3_ticked_filter', JSON.stringify(state.activeTickedFilter));
+        safeStorageSet('mv3_market_filter', JSON.stringify(state.activeMarketFilter));
 
         if (state.user) {
-          localStorage.setItem('mv3_current_user', JSON.stringify(state.user));
+          safeStorageSet('mv3_current_user', JSON.stringify(state.user));
         } else {
           localStorage.removeItem('mv3_current_user');
+        }
+
+        safeStorageSet('mv3_users', JSON.stringify(state.users));
+        syncCharImagesMap(state.characters);
+        updateShowcaseWatermark(state.characters);
+        safeStorageSet(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
+        safeStorageSet('mv3_characters', JSON.stringify(state.characters));
+        if (state.characters.length > 1) {
+          safeStorageSet(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
+        }
+        safeStorageSet('mv3_user_collections', JSON.stringify(state.userCollections));
+        safeStorageSet(STORAGE_KEY_DECISIONS, JSON.stringify(state.slotDecisions));
+        safeStorageSet('mv3_dismissed_queue_ids', JSON.stringify(state.dismissedQueueIds || []));
+        safeStorageSet('mv3_queue', JSON.stringify(state.queue));
+        safeStorageSet('mv3_chat', JSON.stringify(state.chat.slice(-200)));
+        safeStorageSet('mv3_photo_chat', JSON.stringify(state.photoChat.slice(0, 100)));
+        safeStorageSet('mv3_market', JSON.stringify(state.market.slice(0, 150)));
+        safeStorageSet('mv3_tickets', JSON.stringify(state.tickets.slice(0, 200)));
+        safeStorageSet('mv3_reports', JSON.stringify(state.reports.slice(0, 200)));
+
+        if (isMutation) {
+          lastLocalMutationAt = Date.now();
+          safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
+        }
+        if (queueMutation || isMutation) {
+          lastQueueMutationAt = Date.now();
+          safeStorageSet(STORAGE_KEY_QUEUE_TS, String(lastQueueMutationAt));
         }
 
         localStorage.setItem('mv3_users', JSON.stringify(state.users));
@@ -1814,10 +1858,10 @@
             syncCharImagesMap(state.characters);
             updateShowcaseWatermark(state.characters);
             try {
-              localStorage.setItem(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
-              localStorage.setItem('mv3_characters', JSON.stringify(state.characters));
+              safeStorageSet(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
+              safeStorageSet('mv3_characters', JSON.stringify(state.characters));
               if (state.characters.length > 1) {
-                localStorage.setItem(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
+                safeStorageSet(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
               }
             } catch (e) {}
             changed = true;
@@ -3119,7 +3163,7 @@
             return;
           }
           const normalized = normalizeCharactersArray(incomingChars);
-          localStorage.setItem(STORAGE_KEY_MAX_CHAR_WATERMARK, String(normalized.length));
+          safeStorageSet(STORAGE_KEY_MAX_CHAR_WATERMARK, String(normalized.length));
           persistCharactersNow(normalized);
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
             if (Array.isArray(parsed.users) && parsed.users.length) {
@@ -3152,21 +3196,23 @@
 
     async function forcePushCharactersToCloud(silent = false) {
       const dbUrl = getNormalizedDatabaseURL();
-      const charsToPush = loadInitialCharacters();
+      const charsToPush = state.characters && state.characters.length > 0
+        ? normalizeCharactersArray(state.characters)
+        : loadInitialCharacters();
       persistCharactersNow(charsToPush);
       if (!dbUrl) {
         if (!silent) showToast(`${charsToPush.length} karakter yerel belleğe kaydedildi.`);
         return;
       }
       try {
+        lastLocalMutationAt = Date.now();
+        safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
         const res = await fetch(`${dbUrl}/mv3_vault/characters.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(charsToPush),
           keepalive: true
         });
-        lastLocalMutationAt = Date.now();
-        localStorage.setItem(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
         await flushRemotePushNow();
         if (!silent) {
           showToast(res.ok ? `${charsToPush.length} karakter buluta yazıldı!` : 'Bulut yazma yanıtı alınamadı.');
