@@ -156,12 +156,6 @@
             class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-core-400">
             <option value="tr">Türkçe</option>
             <option value="en">English</option>
-            <option value="de">Deutsch</option>
-            <option value="ru">Русский</option>
-            <option value="ar">العربية</option>
-            <option value="fr">Français</option>
-            <option value="ja">日本語</option>
-            <option value="zh">中文</option>
           </select>
         </div>
       </div>
@@ -233,12 +227,6 @@
             class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-core-400">
             <option value="tr">TR</option>
             <option value="en">EN</option>
-            <option value="de">DE</option>
-            <option value="ru">RU</option>
-            <option value="ar">AR</option>
-            <option value="fr">FR</option>
-            <option value="ja">JA</option>
-            <option value="zh">ZH</option>
           </select>
           <button type="button" onclick="openProfileModal()"
             class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 transition">
@@ -260,7 +248,7 @@
 
     <!-- İçerik Alanı -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
-      <!-- KOLEKSİYONUM BÖLÜMÜ -->
+      <!-- VİTRİN BÖLÜMÜ -->
       <section id="section-collection" class="space-y-5">
         <div class="glass-panel rounded-3xl p-4 sm:p-6 border border-slate-800/90 space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -316,7 +304,7 @@
         <div id="collection-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
       </section>
 
-      <!-- TİKLENENLER BÖLÜMÜ -->
+      <!-- KOLEKSİYONUM BÖLÜMÜ -->
       <section id="section-ticked" class="hidden space-y-5">
         <div class="glass-panel rounded-3xl p-4 sm:p-6 border border-slate-800/90 space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -484,11 +472,9 @@
       <!-- ADMIN PANELİ (SADECE knyazmonsuno) -->
       <section id="section-admin" class="hidden space-y-6">
         <div class="glass-panel rounded-3xl p-4 sm:p-6 border border-amber-500/30 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="font-display font-extrabold text-lg text-amber-300">FOTOĞRAF DOĞRULAMA KUYRUĞU</h2>
-              <p class="text-xs text-slate-400">Gönderilen Figür, Capsule ve Cards fotoğraflarını inceleyip onay ver veya reddet.</p>
-            </div>
+          <div>
+            <h2 class="font-display font-extrabold text-lg text-amber-300">FOTOĞRAF DOĞRULAMA KUYRUĞU</h2>
+            <p class="text-xs text-slate-400">Gönderilen Figür, Capsule ve Cards fotoğraflarını inceleyip onay ver veya reddet.</p>
           </div>
           <div id="admin-queue-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
@@ -515,7 +501,7 @@
 
   <!-- Parça Doğrulama / Tik Modalı -->
   <div id="verify-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 border border-slate-700 space-y-4">
+    <div class="glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 border border-slate-700 space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 id="verify-modal-title" class="font-display font-black text-base text-white">KARAKTER DOĞRULAMA</h3>
         <button type="button" onclick="closeModal('verify-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">✕</button>
@@ -1157,78 +1143,6 @@
       return base;
     }
 
-    function updateShowcaseWatermark(charList) {
-      try {
-        const count = Array.isArray(charList) ? charList.length : 0;
-        const prev = Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0);
-        if (count > prev) {
-          localStorage.setItem(STORAGE_KEY_MAX_CHAR_WATERMARK, String(count));
-        }
-      } catch (e) {}
-    }
-
-    function mergeCharactersLists(localList, remoteList, preferLocal = false) {
-      const normLocal = normalizeCharactersArray(localList);
-      const normRemote = normalizeCharactersArray(remoteList);
-      const lockedOwnerChars = normalizeCharactersArray(loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, []));
-      const idMap = new Map();
-      const nameMap = new Map();
-
-      const pickBetterImage = (aImg, bImg, fallbackName = 'MONSUNO') => {
-        const aIsReal = isValidPhotoDataOrUrl(aImg) && !String(aImg).includes('placehold.co');
-        const bIsReal = isValidPhotoDataOrUrl(bImg) && !String(bImg).includes('placehold.co');
-        if (aIsReal && !bIsReal) return String(aImg).trim();
-        if (bIsReal && !aIsReal) return String(bImg).trim();
-        if (aIsReal && bIsReal) return preferLocal ? String(aImg).trim() : String(bImg).trim();
-        return (isValidPhotoDataOrUrl(aImg) ? String(aImg).trim() : '') ||
-          (isValidPhotoDataOrUrl(bImg) ? String(bImg).trim() : '') ||
-          `https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(fallbackName)}`;
-      };
-
-      const addItem = (item) => {
-        if (!item || !item.id || !item.name) return;
-        const keyByName = String(item.name).trim().toUpperCase();
-        const existing = idMap.get(item.id) || nameMap.get(keyByName);
-        if (!existing) {
-          const fresh = { ...item };
-          idMap.set(fresh.id, fresh);
-          if (keyByName) nameMap.set(keyByName, fresh);
-          return;
-        }
-        const bestImg = pickBetterImage(existing.image, item.image, existing.name || item.name);
-        const mergedItem = preferLocal
-          ? { ...item, ...existing, id: existing.id, image: bestImg }
-          : { ...existing, ...item, id: existing.id, image: bestImg };
-        idMap.set(existing.id, mergedItem);
-        if (item.id !== existing.id) idMap.set(item.id, mergedItem);
-        if (keyByName) nameMap.set(keyByName, mergedItem);
-      };
-
-      const localHasMoreOrEqual = normLocal.length >= normRemote.length;
-      if (preferLocal || localHasMoreOrEqual) {
-        normRemote.forEach(addItem);
-        normLocal.forEach(addItem);
-      } else {
-        normLocal.forEach(addItem);
-        normRemote.forEach(addItem);
-      }
-
-      if (lockedOwnerChars.length > 0) {
-        lockedOwnerChars.forEach(addItem);
-      }
-
-      const uniqueChars = [];
-      const seenObjs = new Set();
-      idMap.forEach((val) => {
-        if (val && val.id && !seenObjs.has(val)) {
-          seenObjs.add(val);
-          uniqueChars.push(val);
-        }
-      });
-
-      return uniqueChars.length > 0 ? uniqueChars : INITIAL_CHARACTERS.map(c => ({ ...c }));
-    }
-
     const initialDismissedQueueIds = loadJSON('mv3_dismissed_queue_ids', []);
     const initialDecisionsMap = loadJSON(STORAGE_KEY_DECISIONS, {});
 
@@ -1252,7 +1166,7 @@
 
     function recordSlotDecision(username, charId, slotKey, status, ts = Date.now()) {
       const key = makeSlotDecisionKey(username, charId, slotKey);
-      if (!key || key === '::::') return;
+      if (!key || key === '::::') return ts;
       if (!state.slotDecisions || typeof state.slotDecisions !== 'object') {
         state.slotDecisions = {};
       }
@@ -1369,6 +1283,8 @@
     let isLiveSyncConnected = false;
     let remotePushTimer = null;
     let isRemotePullInFlight = false;
+    let isSubmittingVerification = false;
+    let isInstantOwnerApproving = false;
     const pendingVerifyFileDrafts = {};
     const pendingVerifyPreviewUrls = {};
 
@@ -2180,9 +2096,6 @@
       reportContent(kind, id, summary);
     }
 
-    let isSubmittingVerification = false;
-    let isInstantOwnerApproving = false;
-
     function getActiveUserCollectionEntry(username, charId) {
       const userKey = String(username || '').trim().toLowerCase();
       const latestDiskCollections = loadJSON('mv3_user_collections', {});
@@ -2698,20 +2611,6 @@
     function setFactionFilter(faction) {
       state.activeFactionFilter = faction;
       saveState(false);
-      document.querySelectorAll('.faction-filter-btn').forEach(btn => {
-        const btnFaction = btn.getAttribute('data-faction');
-        const isActive = btnFaction === faction;
-        if (btnFaction === 'ALL') {
-          btn.className = isActive
-            ? 'faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-core-600 text-white transition'
-            : 'faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition';
-        } else {
-          const style = FACTION_STYLES[btnFaction] || FACTION_STYLES['Core-Tech'];
-          btn.className = isActive
-            ? `faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold ${style.plateBg} ring-2 ring-white/50 transition`
-            : 'faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition';
-        }
-      });
       renderCollection();
     }
 
@@ -2826,6 +2725,12 @@
     function setTickedFilter(filter) {
       state.activeTickedFilter = ['all', 'full', 'partial'].includes(filter) ? filter : 'all';
       saveState(false);
+      renderTickedSection();
+    }
+
+    function renderTickedSection() {
+      const grid = document.getElementById('ticked-grid');
+      if (!grid || !state.user) return;
       ['all', 'full', 'partial'].forEach(f => {
         const btn = document.getElementById(`ticked-filter-${f}`);
         if (!btn) return;
@@ -2841,18 +2746,7 @@
           btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition';
         }
       });
-      renderTickedSection();
-    }
 
-    function renderTickedSection() {
-      const grid = document.getElementById('ticked-grid');
-      if (!grid || !state.user) return;
-      ['all', 'full', 'partial'].forEach(f => {
-        const btn = document.getElementById(`ticked-filter-${f}`);
-        if (!btn) return;
-        const labelKey = f === 'full' ? 'tickedFilterFull' : f === 'partial' ? 'tickedFilterPartial' : 'tickedFilterAll';
-        btn.textContent = t(labelKey);
-      });
       const userCol = state.userCollections[state.user.username.toLowerCase()] || {};
       const searchQuery = (document.getElementById('ticked-search')?.value || '').trim().toLowerCase();
 
