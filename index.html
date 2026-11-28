@@ -1096,7 +1096,6 @@
         if (keyByName) nameMap.set(keyByName, mergedItem);
       };
 
-      // Uzak listede yerel listeden daha az karakter varsa eksik uzak veriyi yerel listeyi ezmek için kullanma
       const remoteHasAtLeastLocal = normRemote.length >= normLocal.length;
       if (preferLocal || !remoteHasAtLeastLocal) {
         normLocal.forEach(addItem);
@@ -1814,7 +1813,6 @@
       if (Array.isArray(snapshot.characters)) {
         const normSnapshotChars = normalizeCharactersArray(snapshot.characters);
         const remoteHasFewerChars = normSnapshotChars.length < state.characters.length;
-        // Uzaktaki liste mevcut karakter sayısından azsa mevcut listeyi koru
         if (!remoteHasFewerChars) {
           const mergedChars = mergeCharactersLists(
             state.characters,
