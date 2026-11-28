@@ -1814,7 +1814,7 @@
       if (Array.isArray(snapshot.characters)) {
         const normSnapshotChars = normalizeCharactersArray(snapshot.characters);
         const remoteHasFewerChars = normSnapshotChars.length < state.characters.length;
-        // Uzaktaki liste mevcut karakter sayısından azsa (örneğin 11) mevcut listeyi koru
+        // Uzaktaki liste mevcut karakter sayısından azsa mevcut listeyi koru
         if (!remoteHasFewerChars) {
           const mergedChars = mergeCharactersLists(
             state.characters,
