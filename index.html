@@ -156,6 +156,12 @@
             class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-core-400">
             <option value="tr">Türkçe</option>
             <option value="en">English</option>
+            <option value="de">Deutsch</option>
+            <option value="ru">Русский</option>
+            <option value="ar">العربية</option>
+            <option value="fr">Français</option>
+            <option value="ja">日本語</option>
+            <option value="zh">中文</option>
           </select>
         </div>
       </div>
@@ -227,6 +233,12 @@
             class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-core-400">
             <option value="tr">TR</option>
             <option value="en">EN</option>
+            <option value="de">DE</option>
+            <option value="ru">RU</option>
+            <option value="ar">AR</option>
+            <option value="fr">FR</option>
+            <option value="ja">JA</option>
+            <option value="zh">ZH</option>
           </select>
           <button type="button" onclick="openProfileModal()"
             class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 transition">
@@ -506,6 +518,14 @@
         <div class="glass-panel rounded-3xl p-4 sm:p-6 border border-slate-800 space-y-4">
           <h2 class="font-display font-extrabold text-lg text-white">GELEN KULLANICI TICKETLARI</h2>
           <div id="admin-tickets-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-4 sm:p-6 border border-rose-500/30 space-y-4">
+          <div>
+            <h2 data-i18n="reportsAdminTitle" class="font-display font-extrabold text-lg text-rose-300">GELEN KULLANICI RAPORLARI</h2>
+            <p data-i18n="reportsAdminSubtitle" class="text-xs text-slate-400">Global Chat, Foto Chat ve Pazar ilanları için gönderilen raporları incele.</p>
+          </div>
+          <div id="admin-reports-list" class="space-y-2.5"></div>
         </div>
       </section>
     </main>
@@ -941,6 +961,660 @@
         supportDesc: 'Reach us via our official Instagram account for password resets, verification, rare item advice and community updates.',
         officialIgLabel: 'Official Instagram Account',
         openIgBtn: 'Open on Instagram (@monsunoglobal)'
+      },
+      de: {
+        loginUsernameLabel: 'Benutzername',
+        loginUsernamePlaceholder: 'Benutzername',
+        loginPasswordLabel: 'Passwort',
+        forgotPasswordLink: 'Passwort vergessen',
+        loginButton: 'Anmelden',
+        registerTab: 'Registrieren',
+        regUsernameLabel: 'Benutzername',
+        regUsernamePlaceholder: 'Benutzername',
+        regDisplayNameLabel: 'Anzeigename',
+        regDisplayNamePlaceholder: 'Anzeigename',
+        regPasswordLabel: 'Passwort',
+        registerNoteWarning: 'Bitte notieren Sie Ihre Daten, Sie können sie später nicht mehr ändern.',
+        registerButton: 'Registrieren & Starten',
+        languageLabel: 'Sprache',
+        headerSub: 'Sammlung • Chat • Markt',
+        navCollection: 'Vitrine',
+        navTicked: 'Meine Sammlung',
+        navChat: 'Globaler Chat',
+        navPhotoChat: 'Foto-Chat',
+        navLeaderboard: 'Bestenliste',
+        navMarket: 'Markt',
+        navTickets: 'Tickets',
+        navSupport: 'Support & Kontakt',
+        navAdmin: 'Admin-Bereich',
+        editProfileBtn: 'Profil bearbeiten',
+        logoutBtn: 'Abmelden',
+        showcaseTitle: 'MONSUNO-VITRINE',
+        showcaseSubtitle: 'Laden Sie Fotos von Figur, Kapsel und Karten zur Admin-Prüfung hoch; genehmigte Teile erscheinen in Meine Sammlung.',
+        completedMonsunoLabel: 'Abgeschlossene Monsunos:',
+        completionLabel: 'Fortschritt:',
+        addShowcaseBtn: '+ Zur Vitrine hinzufügen',
+        editShowcaseBtn: '✏️ Vitrine bearbeiten',
+        searchShowcasePlaceholder: 'In Vitrine suchen (z.B. LOCK)...',
+        filterAll: 'Alle',
+        verifyOrEdit: 'Prüfen / Bearbeiten',
+        slotFigure: 'Figur',
+        slotCapsule: 'Kapsel',
+        slotCards: 'Karten',
+        slotNone: 'KEINE',
+        noCharFound: 'Keine Charaktere gefunden.',
+        tickedTitle: 'MEINE SAMMLUNG (GENEHMIGTE MONSUNOS & TEILE)',
+        tickedSubtitle: 'Hier sehen Sie Ihre abgeschlossenen Monsunos und alle teilweise genehmigten Artikel.',
+        tickedFullMonsunoLabel: 'Abgeschlossene Monsunos:',
+        tickedPartialMonsunoLabel: 'Monsunos in Sammlung:',
+        searchTickedPlaceholder: 'Meine Sammlung durchsuchen...',
+        tickedFilterAll: 'Alle',
+        tickedFilterFull: 'Abgeschlossen (3/3)',
+        tickedFilterPartial: 'Teilweise genehmigt',
+        noTickedFound: 'Noch keine genehmigten Monsunos oder Teile vorhanden.',
+        tickedCompleteBadge: 'ABGESCHLOSSEN',
+        tickedSingleBadge: 'GENEHMIGT',
+        chatTitle: 'GLOBALER SAMMLER-CHAT',
+        chatSubtitle: 'Klicken Sie auf einen Benutzernamen, um dessen Profil und Sammlung anzusehen.',
+        chatInputPlaceholder: 'Nachricht an Sammler schreiben...',
+        sendBtn: 'Senden',
+        noChatMsg: 'Noch keine Nachrichten. Schreib die erste!',
+        deleteBtn: 'Löschen',
+        translateBtn: 'Übersetzen',
+        hideTranslationBtn: 'Übersetzung ausblenden',
+        translatingText: 'Wird übersetzt...',
+        translatedBadge: 'Übersetzung',
+        photoChatTitle: 'GLOBALER FOTO-CHAT',
+        photoChatSubtitle: 'Teile Fotos deiner Figuren, Kapseln und Karten mit der Community.',
+        photoChatPlaceholder: 'Fotobeschreibung...',
+        sharePhotoBtn: 'Foto teilen',
+        noPhotoMsg: 'Noch keine Fotos geteilt.',
+        leaderboardTitle: 'SAMMLER-BESTENLISTE',
+        leaderboardSubtitle: 'Sortiert nach abgeschlossenen Monsunos und Sammlungsfortschritt.',
+        completedSuffix: 'Abgeschlossen',
+        marketTitle: 'TAUSCH- & VERKAUFSMARKT',
+        marketSubtitle: 'Teile Fotos und Kontaktlinks für doppelte oder gesuchte Teile.',
+        marketAll: 'Alle Angebote',
+        marketWanted: 'Gesucht',
+        marketMine: 'Meine Angebote',
+        marketCreateBtn: '+ Angebot erstellen',
+        noMarketMsg: 'Noch keine Angebote in dieser Kategorie.',
+        typeTrade: 'Tausch',
+        typeSale: 'Verkauf',
+        typeWanted: 'Gesucht',
+        createListingTitle: 'NEUES MARKTANGEBOT',
+        listingTitleLabel: 'Titel',
+        listingTypeLabel: 'Typ',
+        listingCurrencyLabel: 'Währung',
+        listingPriceLabel: 'Preis / Notiz',
+        listingLinkLabel: 'Angebots- / Kontaktlink (Optional)',
+        listingPhotoLabel: 'Produktfoto',
+        listingDescLabel: 'Beschreibung',
+        cancelBtn: 'Abbrechen',
+        publishBtn: 'Veröffentlichen',
+        ticketsTitle: 'KONTO- & SUPPORT-TICKETS',
+        ticketsSubtitle: 'Senden Sie Anfragen zur Änderung von Benutzername oder Passwort direkt an den Administrator.',
+        ticketOptUsername: 'Benutzername ändern',
+        ticketOptPassword: 'Passwort ändern',
+        ticketOptOther: 'Sonstige Anfrage',
+        ticketDetailPlaceholder: 'Gewünschte Änderung / Beschreibung...',
+        sendTicketBtn: 'Ticket senden',
+        reportBtn: 'Melden',
+        reportSentToast: 'Meldung wurde an den Administrator gesendet.',
+        reportsAdminTitle: 'EINGEGANGENE BENUTZERMELDUNGEN',
+        reportsAdminSubtitle: 'Prüfen Sie Meldungen für Chat, Foto-Chat und Marktangebote.',
+        noReportMsg: 'Keine offenen Meldungen vorhanden.',
+        dismissReportBtn: 'Meldung schließen',
+        deleteReportedContentBtn: 'Inhalt löschen',
+        supportTitle: 'SUPPORT & KONTAKT',
+        supportDesc: 'Kontaktieren Sie uns über Instagram für Passwort-Resets, Verifizierung und Community-Updates.',
+        officialIgLabel: 'Offizieller Instagram-Account',
+        openIgBtn: 'Auf Instagram öffnen (@monsunoglobal)'
+      },
+      ru: {
+        loginUsernameLabel: 'Имя пользователя',
+        loginUsernamePlaceholder: 'Имя пользователя',
+        loginPasswordLabel: 'Пароль',
+        forgotPasswordLink: 'Забыли пароль',
+        loginButton: 'Войти',
+        registerTab: 'Регистрация',
+        regUsernameLabel: 'Имя пользователя',
+        regUsernamePlaceholder: 'Имя пользователя',
+        regDisplayNameLabel: 'Отображаемое имя',
+        regDisplayNamePlaceholder: 'Отображаемое имя',
+        regPasswordLabel: 'Пароль',
+        registerNoteWarning: 'Пожалуйста, запишите ваши данные, позже изменить их будет невозможно.',
+        registerButton: 'Зарегистрироваться',
+        languageLabel: 'Язык',
+        headerSub: 'Коллекция • Чат • Маркет',
+        navCollection: 'Витрина',
+        navTicked: 'Моя коллекция',
+        navChat: 'Общий чат',
+        navPhotoChat: 'Фото-чат',
+        navLeaderboard: 'Лидеры',
+        navMarket: 'Маркет',
+        navTickets: 'Тикеты',
+        navSupport: 'Поддержка',
+        navAdmin: 'Админ-панель',
+        editProfileBtn: 'Профиль',
+        logoutBtn: 'Выйти',
+        showcaseTitle: 'ВИТРИНА MONSUNO',
+        showcaseSubtitle: 'Загрузите фото фигурки, капсулы и карт на проверку; одобренные предметы появятся в Моей коллекции.',
+        completedMonsunoLabel: 'Собрано Monsuno:',
+        completionLabel: 'Прогресс:',
+        addShowcaseBtn: '+ Добавить в витрину',
+        editShowcaseBtn: '✏️ Редактировать витрину',
+        searchShowcasePlaceholder: 'Поиск в витрине (напр. LOCK)...',
+        filterAll: 'Все',
+        verifyOrEdit: 'Проверить / Изменить',
+        slotFigure: 'Фигурка',
+        slotCapsule: 'Капсула',
+        slotCards: 'Карты',
+        slotNone: 'НЕТ',
+        noCharFound: 'Персонажи не найдены.',
+        tickedTitle: 'МОЯ КОЛЛЕКЦИЯ (ОДОБРЕННЫЕ MONSUNO И ЧАСТИ)',
+        tickedSubtitle: 'Здесь отображаются полностью собранные Monsuno и одобренные детали.',
+        tickedFullMonsunoLabel: 'Собрано Monsuno:',
+        tickedPartialMonsunoLabel: 'Monsuno в коллекции:',
+        searchTickedPlaceholder: 'Поиск в моей коллекции...',
+        tickedFilterAll: 'Все',
+        tickedFilterFull: 'Полные (3/3)',
+        tickedFilterPartial: 'Частично одобренные',
+        noTickedFound: 'У вас пока нет одобренных Monsuno или деталей.',
+        tickedCompleteBadge: 'СОБРАНО (3/3)',
+        tickedSingleBadge: 'ОДОБРЕНО',
+        chatTitle: 'ОБЩИЙ ЧАТ КОЛЛЕКЦИОНЕРОВ',
+        chatSubtitle: 'Нажмите на имя пользователя, чтобы посмотреть его профиль и коллекцию.',
+        chatInputPlaceholder: 'Написать сообщение...',
+        sendBtn: 'Отправить',
+        noChatMsg: 'Сообщений пока нет. Напишите первым!',
+        deleteBtn: 'Удалить',
+        translateBtn: 'Перевести',
+        hideTranslationBtn: 'Скрыть перевод',
+        translatingText: 'Перевод...',
+        translatedBadge: 'Перевод',
+        photoChatTitle: 'ОБЩИЙ ФОТО-ЧАТ',
+        photoChatSubtitle: 'Делитесь фото фигурок, капсул и карт с сообществом.',
+        photoChatPlaceholder: 'Подпись к фото...',
+        sharePhotoBtn: 'Опубликовать фото',
+        noPhotoMsg: 'Фотографий пока нет.',
+        leaderboardTitle: 'ТАБЛИЦА ЛИДЕРОВ',
+        leaderboardSubtitle: 'Рейтинг по количеству собранных Monsuno и проценту коллекции.',
+        completedSuffix: 'Собрано',
+        marketTitle: 'МАРКЕТ ОБМЕНА И ПРОДАЖИ',
+        marketSubtitle: 'Публикуйте фото и ссылки для обмена или продажи.',
+        marketAll: 'Все объявления',
+        marketWanted: 'Ищут',
+        marketMine: 'Мои объявления',
+        marketCreateBtn: '+ Создать объявление',
+        noMarketMsg: 'В этой категории пока нет объявлений.',
+        typeTrade: 'Обмен',
+        typeSale: 'Продажа',
+        typeWanted: 'Ищу',
+        createListingTitle: 'НОВОЕ ОБЪЯВЛЕНИЕ',
+        listingTitleLabel: 'Заголовок',
+        listingTypeLabel: 'Тип',
+        listingCurrencyLabel: 'Валюта',
+        listingPriceLabel: 'Цена / Заметка',
+        listingLinkLabel: 'Ссылка для связи (Необязательно)',
+        listingPhotoLabel: 'Фото товара',
+        listingDescLabel: 'Описание',
+        cancelBtn: 'Отмена',
+        publishBtn: 'Опубликовать',
+        ticketsTitle: 'ТИКЕТЫ ПОДДЕРЖКИ',
+        ticketsSubtitle: 'Отправьте запрос на смену имени или пароля администратору.',
+        ticketOptUsername: 'Смена имени пользователя',
+        ticketOptPassword: 'Смена пароля',
+        ticketOptOther: 'Другой запрос',
+        ticketDetailPlaceholder: 'Опишите ваш запрос...',
+        sendTicketBtn: 'Отправить тикет',
+        reportBtn: 'Пожаловаться',
+        reportSentToast: 'Жалоба отправлена администратору.',
+        reportsAdminTitle: 'ЖАЛОБЫ ПОЛЬЗОВАТЕЛЕЙ',
+        reportsAdminSubtitle: 'Просмотр жалоб из чата, фото-чата и маркета.',
+        noReportMsg: 'Нет активных жалоб.',
+        dismissReportBtn: 'Закрыть жалобу',
+        deleteReportedContentBtn: 'Удалить контент',
+        supportTitle: 'ПОДДЕРЖКА И КОНТАКТЫ',
+        supportDesc: 'Свяжитесь с нами в Instagram для сброса пароля и вопросов по коллекции.',
+        officialIgLabel: 'Официальный Instagram',
+        openIgBtn: 'Открыть в Instagram (@monsunoglobal)'
+      },
+      ar: {
+        loginUsernameLabel: 'اسم المستخدم',
+        loginUsernamePlaceholder: 'اسم المستخدم',
+        loginPasswordLabel: 'كلمة المرور',
+        forgotPasswordLink: 'نسيت كلمة المرور',
+        loginButton: 'تسجيل الدخول',
+        registerTab: 'إنشاء حساب',
+        regUsernameLabel: 'اسم المستخدم',
+        regUsernamePlaceholder: 'اسم المستخدم',
+        regDisplayNameLabel: 'الاسم المعروض',
+        regDisplayNamePlaceholder: 'الاسم المعروض',
+        regPasswordLabel: 'كلمة المرور',
+        registerNoteWarning: 'يرجى تدوين بياناتك، لا يمكنك تغييرها لاحقاً.',
+        registerButton: 'تسجيل والبدء',
+        languageLabel: 'اللغة',
+        headerSub: 'المجموعة • الدردشة • السوق',
+        navCollection: 'الواجهة',
+        navTicked: 'مجموعتي',
+        navChat: 'الدردشة العامة',
+        navPhotoChat: 'دردشة الصور',
+        navLeaderboard: 'المتصدرون',
+        navMarket: 'السوق',
+        navTickets: 'التذاكر',
+        navSupport: 'الدعم والتواصل',
+        navAdmin: 'لوحة الإدارة',
+        editProfileBtn: 'تعديل الملف',
+        logoutBtn: 'خروج',
+        showcaseTitle: 'واجهة MONSUNO',
+        showcaseSubtitle: 'ارفع صور المجسم والكبسولة والبطاقات للموافقة؛ العناصر المقبولة تنتقل إلى مجموعتي.',
+        completedMonsunoLabel: 'مونسونو المكتملة:',
+        completionLabel: 'نسبة الإكمال:',
+        addShowcaseBtn: '+ إضافة للواجهة',
+        editShowcaseBtn: '✏️ تعديل الواجهة',
+        searchShowcasePlaceholder: 'ابحث في الواجهة...',
+        filterAll: 'الكل',
+        verifyOrEdit: 'تحقق / تعديل',
+        slotFigure: 'مجسم',
+        slotCapsule: 'كبسولة',
+        slotCards: 'بطاقات',
+        slotNone: 'لا يوجد',
+        noCharFound: 'لم يتم العثور على شخصيات.',
+        tickedTitle: 'مجموعتي (العناصر المعتمدة)',
+        tickedSubtitle: 'شاهد شخصياتك المكتملة والقطع المعتمدة هنا.',
+        tickedFullMonsunoLabel: 'المكتملة:',
+        tickedPartialMonsunoLabel: 'في المجموعة:',
+        searchTickedPlaceholder: 'ابحث في مجموعتي...',
+        tickedFilterAll: 'الكل',
+        tickedFilterFull: 'مكتمل (3/3)',
+        tickedFilterPartial: 'معتمد جزئياً',
+        noTickedFound: 'لا توجد عناصر معتمدة في مجموعتك بعد.',
+        tickedCompleteBadge: 'مكتمل',
+        tickedSingleBadge: 'قطعة معتمدة',
+        chatTitle: 'دردشة الجامعين العامة',
+        chatSubtitle: 'اضغط على اسم المستخدم لعرض ملفه الشخصي ومجموعته.',
+        chatInputPlaceholder: 'اكتب رسالة...',
+        sendBtn: 'إرسال',
+        noChatMsg: 'لا توجد رسائل بعد.',
+        deleteBtn: 'حذف',
+        translateBtn: 'ترجمة',
+        hideTranslationBtn: 'إخفاء الترجمة',
+        translatingText: 'جاري الترجمة...',
+        translatedBadge: 'ترجمة',
+        photoChatTitle: 'دردشة الصور العامة',
+        photoChatSubtitle: 'شارك صور مجموعتك مع المجتمع.',
+        photoChatPlaceholder: 'وصف الصورة...',
+        sharePhotoBtn: 'مشاركة الصورة',
+        noPhotoMsg: 'لم تتم مشاركة أي صور بعد.',
+        leaderboardTitle: 'لوحة المتصدرين',
+        leaderboardSubtitle: 'الترتيب حسب عدد مونسونو المكتملة.',
+        completedSuffix: 'مكتمل',
+        marketTitle: 'سوق التبادل والبيع',
+        marketSubtitle: 'شارك الصور وروابط التواصل للتبادل أو البيع.',
+        marketAll: 'كل الإعلانات',
+        marketWanted: 'مطلوب',
+        marketMine: 'إعلاناتي',
+        marketCreateBtn: '+ إعلان جديد',
+        noMarketMsg: 'لا توجد إعلانات في هذا القسم.',
+        typeTrade: 'للتبادل',
+        typeSale: 'للبيع',
+        typeWanted: 'مطلوب',
+        createListingTitle: 'إعلان سوق جديد',
+        listingTitleLabel: 'العنوان',
+        listingTypeLabel: 'النوع',
+        listingCurrencyLabel: 'العملة',
+        listingPriceLabel: 'السعر / ملاحظة',
+        listingLinkLabel: 'رابط التواصل (اختياري)',
+        listingPhotoLabel: 'صورة المنتج',
+        listingDescLabel: 'الوصف',
+        cancelBtn: 'إلغاء',
+        publishBtn: 'نشر',
+        ticketsTitle: 'تذاكر الدعم والحساب',
+        ticketsSubtitle: 'أرسل طلبات تغيير الاسم أو كلمة المرور للإدارة.',
+        ticketOptUsername: 'تغيير اسم المستخدم',
+        ticketOptPassword: 'تغيير كلمة المرور',
+        ticketOptOther: 'طلب آخر',
+        ticketDetailPlaceholder: 'اكتب تفاصيل طلبك...',
+        sendTicketBtn: 'إرسال التذكرة',
+        reportBtn: 'إبلاغ',
+        reportSentToast: 'تم إرسال البلاغ إلى الإدارة.',
+        reportsAdminTitle: 'بلاغات المستخدمين',
+        reportsAdminSubtitle: 'مراجعة البلاغات الواردة من الدردشة والسوق.',
+        noReportMsg: 'لا توجد بلاغات حالياً.',
+        dismissReportBtn: 'إغلاق البلاغ',
+        deleteReportedContentBtn: 'حذف المحتوى',
+        supportTitle: 'الدعم والتواصل',
+        supportDesc: 'تواصل معنا عبر حساب إنستغرام الرسمي لاستعادة كلمة المرور والاستفسارات.',
+        officialIgLabel: 'حساب إنستغرام الرسمي',
+        openIgBtn: 'فتح في إنستغرام (@monsunoglobal)'
+      },
+      fr: {
+        loginUsernameLabel: 'Nom d’utilisateur',
+        loginUsernamePlaceholder: 'Nom d’utilisateur',
+        loginPasswordLabel: 'Mot de passe',
+        forgotPasswordLink: 'Mot de passe oublié',
+        loginButton: 'Connexion',
+        registerTab: 'Inscription',
+        regUsernameLabel: 'Nom d’utilisateur',
+        regUsernamePlaceholder: 'Nom d’utilisateur',
+        regDisplayNameLabel: 'Nom affiché',
+        regDisplayNamePlaceholder: 'Nom affiché',
+        regPasswordLabel: 'Mot de passe',
+        registerNoteWarning: 'Veuillez noter vos identifiants, vous ne pourrez plus les modifier.',
+        registerButton: 'S’inscrire',
+        languageLabel: 'Langue',
+        headerSub: 'Collection • Chat • Marché',
+        navCollection: 'Vitrine',
+        navTicked: 'Ma Collection',
+        navChat: 'Chat Global',
+        navPhotoChat: 'Photo Chat',
+        navLeaderboard: 'Classement',
+        navMarket: 'Marché',
+        navTickets: 'Tickets',
+        navSupport: 'Support',
+        navAdmin: 'Admin',
+        editProfileBtn: 'Profil',
+        logoutBtn: 'Déconnexion',
+        showcaseTitle: 'VITRINE MONSUNO',
+        showcaseSubtitle: 'Téléchargez les photos de Figurine, Capsule et Cartes pour validation.',
+        completedMonsunoLabel: 'Monsunos complétés :',
+        completionLabel: 'Progression :',
+        addShowcaseBtn: '+ Ajouter',
+        editShowcaseBtn: '✏️ Modifier vitrine',
+        searchShowcasePlaceholder: 'Rechercher...',
+        filterAll: 'Tous',
+        verifyOrEdit: 'Vérifier / Modifier',
+        slotFigure: 'Figurine',
+        slotCapsule: 'Capsule',
+        slotCards: 'Cartes',
+        slotNone: 'AUCUN',
+        noCharFound: 'Aucun personnage trouvé.',
+        tickedTitle: 'MA COLLECTION (VALIDÉS)',
+        tickedSubtitle: 'Consultez vos Monsunos complétés et pièces validées.',
+        tickedFullMonsunoLabel: 'Complétés :',
+        tickedPartialMonsunoLabel: 'Dans ma collection :',
+        searchTickedPlaceholder: 'Rechercher dans ma collection...',
+        tickedFilterAll: 'Tous',
+        tickedFilterFull: 'Complétés (3/3)',
+        tickedFilterPartial: 'Partiels',
+        noTickedFound: 'Aucun élément validé pour le moment.',
+        tickedCompleteBadge: 'COMPLÉTÉ',
+        tickedSingleBadge: 'VALIDÉ',
+        chatTitle: 'CHAT GLOBAL DES COLLECTIONNEURS',
+        chatSubtitle: 'Cliquez sur un pseudo pour voir son profil.',
+        chatInputPlaceholder: 'Écrire un message...',
+        sendBtn: 'Envoyer',
+        noChatMsg: 'Aucun message.',
+        deleteBtn: 'Supprimer',
+        translateBtn: 'Traduire',
+        hideTranslationBtn: 'Masquer la traduction',
+        translatingText: 'Traduction...',
+        translatedBadge: 'Traduction',
+        photoChatTitle: 'PHOTO CHAT GLOBAL',
+        photoChatSubtitle: 'Partagez les photos de votre collection.',
+        photoChatPlaceholder: 'Légende...',
+        sharePhotoBtn: 'Partager',
+        noPhotoMsg: 'Aucune photo partagée.',
+        leaderboardTitle: 'CLASSEMENT',
+        leaderboardSubtitle: 'Classé par Monsunos complétés.',
+        completedSuffix: 'Complété',
+        marketTitle: 'MARCHÉ D’ÉCHANGE & VENTE',
+        marketSubtitle: 'Partagez vos annonces et liens de contact.',
+        marketAll: 'Toutes',
+        marketWanted: 'Recherchés',
+        marketMine: 'Mes annonces',
+        marketCreateBtn: '+ Nouvelle annonce',
+        noMarketMsg: 'Aucune annonce.',
+        typeTrade: 'Échange',
+        typeSale: 'Vente',
+        typeWanted: 'Recherché',
+        createListingTitle: 'NOUVELLE ANNONCE',
+        listingTitleLabel: 'Titre',
+        listingTypeLabel: 'Type',
+        listingCurrencyLabel: 'Devise',
+        listingPriceLabel: 'Prix / Note',
+        listingLinkLabel: 'Lien de contact (Optionnel)',
+        listingPhotoLabel: 'Photo',
+        listingDescLabel: 'Description',
+        cancelBtn: 'Annuler',
+        publishBtn: 'Publier',
+        ticketsTitle: 'TICKETS SUPPORT',
+        ticketsSubtitle: 'Demandez un changement de pseudo ou mot de passe.',
+        ticketOptUsername: 'Changer de pseudo',
+        ticketOptPassword: 'Changer de mot de passe',
+        ticketOptOther: 'Autre demande',
+        ticketDetailPlaceholder: 'Détails de la demande...',
+        sendTicketBtn: 'Envoyer',
+        reportBtn: 'Signaler',
+        reportSentToast: 'Signalement envoyé à l’administrateur.',
+        reportsAdminTitle: 'SIGNALEMENTS UTILISATEURS',
+        reportsAdminSubtitle: 'Examinez les signalements du chat et du marché.',
+        noReportMsg: 'Aucun signalement.',
+        dismissReportBtn: 'Fermer',
+        deleteReportedContentBtn: 'Supprimer le contenu',
+        supportTitle: 'SUPPORT & CONTACT',
+        supportDesc: 'Contactez-nous sur Instagram pour toute assistance.',
+        officialIgLabel: 'Compte Instagram Officiel',
+        openIgBtn: 'Ouvrir sur Instagram (@monsunoglobal)'
+      },
+      ja: {
+        loginUsernameLabel: 'ユーザー名',
+        loginUsernamePlaceholder: 'ユーザー名',
+        loginPasswordLabel: 'パスワード',
+        forgotPasswordLink: 'パスワードを忘れた場合',
+        loginButton: 'ログイン',
+        registerTab: '新規登録',
+        regUsernameLabel: 'ユーザー名',
+        regUsernamePlaceholder: 'ユーザー名',
+        regDisplayNameLabel: '表示名',
+        regDisplayNamePlaceholder: '表示名',
+        regPasswordLabel: 'パスワード',
+        registerNoteWarning: '登録情報は後から変更できませんので必ずメモしてください。',
+        registerButton: '登録して開始',
+        languageLabel: '言語',
+        headerSub: 'コレクション • チャット • マーケット',
+        navCollection: 'ショーケース',
+        navTicked: 'マイコレクション',
+        navChat: '全体チャット',
+        navPhotoChat: 'フォトチャット',
+        navLeaderboard: 'ランキング',
+        navMarket: 'マーケット',
+        navTickets: 'チケット',
+        navSupport: 'サポート',
+        navAdmin: '管理パネル',
+        editProfileBtn: 'プロフィール編集',
+        logoutBtn: 'ログアウト',
+        showcaseTitle: 'MONSUNO ショーケース',
+        showcaseSubtitle: 'フィギュア・カプセル・カードの写真をアップロードして承認を受けるとマイコレクションに追加されます。',
+        completedMonsunoLabel: 'コンプリート数:',
+        completionLabel: '達成率:',
+        addShowcaseBtn: '+ 追加',
+        editShowcaseBtn: '✏️ ショーケース編集',
+        searchShowcasePlaceholder: '検索 (例: LOCK)...',
+        filterAll: 'すべて',
+        verifyOrEdit: '認証 / 編集',
+        slotFigure: 'フィギュア',
+        slotCapsule: 'カプセル',
+        slotCards: 'カード',
+        slotNone: 'なし',
+        noCharFound: '該当するキャラクターが見つかりません。',
+        tickedTitle: 'マイコレクション（承認済み）',
+        tickedSubtitle: '承認されたMonsunoとパーツの一覧です。',
+        tickedFullMonsunoLabel: 'コンプリート:',
+        tickedPartialMonsunoLabel: '所持Monsuno:',
+        searchTickedPlaceholder: 'マイコレクションを検索...',
+        tickedFilterAll: 'すべて',
+        tickedFilterFull: 'コンプリート (3/3)',
+        tickedFilterPartial: '一部承認済み',
+        noTickedFound: '承認済みのアイテムはまだありません。',
+        tickedCompleteBadge: 'コンプリート',
+        tickedSingleBadge: '承認済み',
+        chatTitle: 'コレクター全体チャット',
+        chatSubtitle: 'ユーザー名をクリックするとプロフィールと達成率を確認できます。',
+        chatInputPlaceholder: 'メッセージを入力...',
+        sendBtn: '送信',
+        noChatMsg: 'メッセージはまだありません。',
+        deleteBtn: '削除',
+        translateBtn: '翻訳',
+        hideTranslationBtn: '翻訳を閉じる',
+        translatingText: '翻訳中...',
+        translatedBadge: '翻訳',
+        photoChatTitle: '全体フォトチャット',
+        photoChatSubtitle: 'コレクションの写真を共有しよう。',
+        photoChatPlaceholder: 'キャプション...',
+        sharePhotoBtn: '写真を投稿',
+        noPhotoMsg: '写真はまだありません。',
+        leaderboardTitle: 'コレクターランキング',
+        leaderboardSubtitle: 'コンプリート数と達成率の順位。',
+        completedSuffix: '達成',
+        marketTitle: 'トレード＆マーケット',
+        marketSubtitle: '交換・販売・探しているアイテムの情報を共有できます。',
+        marketAll: 'すべて',
+        marketWanted: '求む',
+        marketMine: '自分の出品',
+        marketCreateBtn: '+ 出品する',
+        noMarketMsg: '出品はまだありません。',
+        typeTrade: 'トレード',
+        typeSale: '販売',
+        typeWanted: '求む',
+        createListingTitle: '新規出品',
+        listingTitleLabel: 'タイトル',
+        listingTypeLabel: '種類',
+        listingCurrencyLabel: '通貨',
+        listingPriceLabel: '価格 / メモ',
+        listingLinkLabel: '連絡先リンク (任意)',
+        listingPhotoLabel: '商品写真',
+        listingDescLabel: '説明',
+        cancelBtn: 'キャンセル',
+        publishBtn: '公開',
+        ticketsTitle: 'サポートチケット',
+        ticketsSubtitle: 'ユーザー名やパスワード変更の申請を管理者に送信できます。',
+        ticketOptUsername: 'ユーザー名変更',
+        ticketOptPassword: 'パスワード変更',
+        ticketOptOther: 'その他の要望',
+        ticketDetailPlaceholder: '詳細を入力...',
+        sendTicketBtn: '送信',
+        reportBtn: '通報',
+        reportSentToast: '管理者に通報しました。',
+        reportsAdminTitle: 'ユーザー通報一覧',
+        reportsAdminSubtitle: 'チャットやマーケットの通報を確認します。',
+        noReportMsg: '未処理の通報はありません。',
+        dismissReportBtn: '通報を閉じる',
+        deleteReportedContentBtn: 'コンテンツを削除',
+        supportTitle: 'サポート＆お問い合わせ',
+        supportDesc: 'パスワード再設定やお問い合わせは公式Instagramまでご連絡ください。',
+        officialIgLabel: '公式Instagram',
+        openIgBtn: 'Instagramを開く (@monsunoglobal)'
+      },
+      zh: {
+        loginUsernameLabel: '用户名',
+        loginUsernamePlaceholder: '用户名',
+        loginPasswordLabel: '密码',
+        forgotPasswordLink: '忘记密码',
+        loginButton: '登录',
+        registerTab: '注册',
+        regUsernameLabel: '用户名',
+        regUsernamePlaceholder: '用户名',
+        regDisplayNameLabel: '显示名称',
+        regDisplayNamePlaceholder: '显示名称',
+        regPasswordLabel: '密码',
+        registerNoteWarning: '请妥善记录您的账号信息，注册后无法自行修改。',
+        registerButton: '注册并开始',
+        languageLabel: '语言',
+        headerSub: '收藏 • 聊天 • 市场',
+        navCollection: '展示柜',
+        navTicked: '我的收藏',
+        navChat: '全球聊天',
+        navPhotoChat: '图片聊天',
+        navLeaderboard: '排行榜',
+        navMarket: '交易市场',
+        navTickets: '工单',
+        navSupport: '支持与联系',
+        navAdmin: '管理面板',
+        editProfileBtn: '编辑资料',
+        logoutBtn: '退出',
+        showcaseTitle: 'MONSUNO 展示柜',
+        showcaseSubtitle: '上传手办、胶囊和卡牌照片提交审核；通过后将显示在“我的收藏”中。',
+        completedMonsunoLabel: '已完成 Monsuno：',
+        completionLabel: '完成度：',
+        addShowcaseBtn: '+ 添加到展示柜',
+        editShowcaseBtn: '✏️ 编辑展示柜',
+        searchShowcasePlaceholder: '搜索展示柜 (如 LOCK)...',
+        filterAll: '全部',
+        verifyOrEdit: '认证 / 编辑',
+        slotFigure: '手办',
+        slotCapsule: '胶囊',
+        slotCards: '卡牌',
+        slotNone: '无',
+        noCharFound: '未找到匹配的角色。',
+        tickedTitle: '我的收藏（已认证）',
+        tickedSubtitle: '查看您已完成及部分认证的 Monsuno 藏品。',
+        tickedFullMonsunoLabel: '已完成：',
+        tickedPartialMonsunoLabel: '收藏中：',
+        searchTickedPlaceholder: '搜索我的收藏...',
+        tickedFilterAll: '全部',
+        tickedFilterFull: '已完成 (3/3)',
+        tickedFilterPartial: '部分认证',
+        noTickedFound: '暂无已认证的藏品。',
+        tickedCompleteBadge: '已完成',
+        tickedSingleBadge: '已认证',
+        chatTitle: '全球收藏家聊天室',
+        chatSubtitle: '点击用户名可查看对方资料和收藏进度。',
+        chatInputPlaceholder: '发送消息...',
+        sendBtn: '发送',
+        noChatMsg: '暂无消息，快来发言吧！',
+        deleteBtn: '删除',
+        translateBtn: '翻译',
+        hideTranslationBtn: '收起翻译',
+        translatingText: '翻译中...',
+        translatedBadge: '翻译',
+        photoChatTitle: '全球图片分享',
+        photoChatSubtitle: '与社区分享你的手办、胶囊和卡牌照片。',
+        photoChatPlaceholder: '图片描述...',
+        sharePhotoBtn: '分享图片',
+        noPhotoMsg: '暂无分享的图片。',
+        leaderboardTitle: '收藏家排行榜',
+        leaderboardSubtitle: '按已完成 Monsuno 数量和百分比排名。',
+        completedSuffix: '已完成',
+        marketTitle: '交换与出售市场',
+        marketSubtitle: '发布照片和联系方式进行交换或求购。',
+        marketAll: '全部',
+        marketWanted: '求购',
+        marketMine: '我的发布',
+        marketCreateBtn: '+ 发布信息',
+        noMarketMsg: '该分类下暂无信息。',
+        typeTrade: '交换',
+        typeSale: '出售',
+        typeWanted: '求购',
+        createListingTitle: '发布新信息',
+        listingTitleLabel: '标题',
+        listingTypeLabel: '类型',
+        listingCurrencyLabel: '货币',
+        listingPriceLabel: '价格 / 备注',
+        listingLinkLabel: '联系链接 (可选)',
+        listingPhotoLabel: '商品图片',
+        listingDescLabel: '描述',
+        cancelBtn: '取消',
+        publishBtn: '发布',
+        ticketsTitle: '账号与支持工单',
+        ticketsSubtitle: '向管理员提交修改用户名或密码的请求。',
+        ticketOptUsername: '修改用户名',
+        ticketOptPassword: '修改密码',
+        ticketOptOther: '其他请求',
+        ticketDetailPlaceholder: '请填写详细说明...',
+        sendTicketBtn: '提交工单',
+        reportBtn: '举报',
+        reportSentToast: '举报已发送给管理员。',
+        reportsAdminTitle: '用户举报列表',
+        reportsAdminSubtitle: '查看来自聊天室和市场的举报。',
+        noReportMsg: '暂无待处理的举报。',
+        dismissReportBtn: '关闭举报',
+        deleteReportedContentBtn: '删除内容',
+        supportTitle: '支持与联系',
+        supportDesc: '如需重置密码或咨询，请通过官方 Instagram 联系我们。',
+        officialIgLabel: '官方 Instagram 账号',
+        openIgBtn: '在 Instagram 打开 (@monsunoglobal)'
       }
     };
 
@@ -2493,21 +3167,69 @@
         box.innerHTML = `<div class="text-center text-xs text-slate-500 py-8">${escapeHTML(t('noChatMsg'))}</div>`;
         return;
       }
-      box.innerHTML = state.chat.map(msg => `
+      box.innerHTML = state.chat.map(msg => {
+        const cacheKey = `${msg.id}::${state.lang}`;
+        const trState = state.translationsCache[cacheKey];
+        const isTranslatedOpen = Boolean(trState && trState.open);
+        const isTranslating = Boolean(trState && trState.loading);
+        const isMine = msg.username?.toLowerCase() === state.user?.username?.toLowerCase();
+        return `
         <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800/80 flex items-start justify-between gap-2">
-          <div>
+          <div class="flex-1 min-w-0">
             <div class="flex items-center gap-1.5 text-xs font-extrabold text-core-300">
               <button type="button" onclick="openUserInspectModal('${escapeHTML(msg.username)}')" class="hover:underline">${escapeHTML(msg.displayName)}</button>
               ${verifiedBadgeHTML(msg.username)}
               <span class="text-[10px] font-normal text-slate-500">${escapeHTML(msg.time || '')}</span>
             </div>
             <div class="text-xs text-slate-200 mt-1 break-words">${escapeHTML(msg.text)}</div>
+            ${isTranslating ? `<div class="mt-1.5 text-[11px] text-core-400 italic">${escapeHTML(t('translatingText'))}</div>` : ''}
+            ${isTranslatedOpen && trState.text ? `
+              <div class="mt-2 px-3 py-2 rounded-xl bg-core-500/10 border border-core-500/30 text-xs text-core-200">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-core-400 mr-1.5">[${escapeHTML(t('translatedBadge'))}]</span>
+                ${escapeHTML(trState.text)}
+              </div>
+            ` : ''}
           </div>
-          ${(isOwner(state.user?.username) || msg.username?.toLowerCase() === state.user?.username?.toLowerCase()) ? `
-            <button type="button" onclick="deleteChatMessage('${msg.id}')" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold">${escapeHTML(t('deleteBtn'))}</button>
-          ` : ''}
-        </div>`).join('');
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="toggleChatTranslation('${escapeHTML(msg.id)}')" class="text-[11px] text-core-400 hover:text-core-300 font-bold">
+              ${escapeHTML(isTranslatedOpen ? t('hideTranslationBtn') : t('translateBtn'))}
+            </button>
+            ${!isMine ? `
+              <button type="button" onclick="reportContent('chat', '${escapeHTML(msg.id)}', '${escapeHTML(msg.username)}', '${escapeHTML(msg.text)}')" class="text-[11px] text-amber-400 hover:text-amber-300 font-bold">
+                ${escapeHTML(t('reportBtn'))}
+              </button>
+            ` : ''}
+            ${(isOwner(state.user?.username) || isMine) ? `
+              <button type="button" onclick="deleteChatMessage('${escapeHTML(msg.id)}')" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold">${escapeHTML(t('deleteBtn'))}</button>
+            ` : ''}
+          </div>
+        </div>`;
+      }).join('');
       box.scrollTop = box.scrollHeight;
+    }
+
+    async function toggleChatTranslation(msgId) {
+      const msg = state.chat.find(m => String(m.id) === String(msgId));
+      if (!msg || !msg.text) return;
+      const targetLang = TRANSLATIONS[state.lang] ? state.lang : 'tr';
+      const cacheKey = `${msg.id}::${targetLang}`;
+      const existing = state.translationsCache[cacheKey];
+      if (existing && existing.text) {
+        existing.open = !existing.open;
+        renderChat();
+        return;
+      }
+      state.translationsCache[cacheKey] = { loading: true, open: true, text: '' };
+      renderChat();
+      try {
+        const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(msg.text)}`);
+        const data = await res.json();
+        const translated = Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('') : '';
+        state.translationsCache[cacheKey] = { loading: false, open: true, text: translated || msg.text };
+      } catch (e) {
+        state.translationsCache[cacheKey] = { loading: false, open: true, text: msg.text };
+      }
+      renderChat();
     }
 
     function handleSendChat(event) {
@@ -2541,29 +3263,47 @@
         grid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-8">${escapeHTML(t('noPhotoMsg'))}</div>`;
         return;
       }
-      grid.innerHTML = state.photoChat.map(item => `
+      grid.innerHTML = state.photoChat.map(item => {
+        const isMine = item.username?.toLowerCase() === state.user?.username?.toLowerCase();
+        return `
         <div class="glass-panel rounded-3xl p-4 border border-slate-800 space-y-2.5">
           <img src="${escapeHTML(item.photo)}" alt="Foto" class="w-full h-52 object-contain rounded-2xl bg-slate-950" />
-          <div class="flex items-center justify-between text-xs">
+          <div class="flex items-center justify-between gap-2 text-xs">
             <span class="font-extrabold text-white">${escapeHTML(item.displayName)} ${verifiedBadgeHTML(item.username)}</span>
-            ${(isOwner(state.user?.username) || item.username?.toLowerCase() === state.user?.username?.toLowerCase()) ? `
-              <button type="button" onclick="deletePhotoChat('${item.id}')" class="text-rose-400 font-bold">${escapeHTML(t('deleteBtn'))}</button>
-            ` : ''}
+            <div class="flex items-center gap-2">
+              ${!isMine ? `
+                <button type="button" onclick="reportContent('photo-chat', '${escapeHTML(item.id)}', '${escapeHTML(item.username)}', '${escapeHTML(item.caption || 'Fotoğraf paylaşımı')}')" class="text-amber-400 hover:text-amber-300 font-bold">${escapeHTML(t('reportBtn'))}</button>
+              ` : ''}
+              ${(isOwner(state.user?.username) || isMine) ? `
+                <button type="button" onclick="deletePhotoChat('${escapeHTML(item.id)}')" class="text-rose-400 font-bold">${escapeHTML(t('deleteBtn'))}</button>
+              ` : ''}
+            </div>
           </div>
           ${item.caption ? `<p class="text-xs text-slate-300">${escapeHTML(item.caption)}</p>` : ''}
-        </div>`).join('');
+        </div>`;
+      }).join('');
     }
 
     function handleSendPhotoChat(event) {
       event.preventDefault();
       if (!state.user) return;
-      const file = document.getElementById('photo-chat-file')?.files?.[0];
-      const caption = (document.getElementById('photo-chat-caption')?.value || '').trim();
-      if (!file) return;
-      compressImageFile(file, 640, 0.8).then(photo => {
-        if (!photo) return;
-        state.photoChat.unshift({ id: 'pchat-' + Date.now(), username: state.user.username, displayName: state.user.displayName, photo, caption });
-        event.target.reset();
+      const fileInput = document.getElementById('photo-chat-file');
+      const captionInput = document.getElementById('photo-chat-caption');
+      const file = fileInput?.files?.[0];
+      if (!file) return showToast('Lütfen bir fotoğraf seçin.');
+      const caption = (captionInput?.value || '').trim();
+      compressImageFile(file, 720, 0.8).then(photoData => {
+        if (!photoData) return showToast('Fotoğraf okunamadı.');
+        state.photoChat.unshift({
+          id: 'pchat-' + Date.now(),
+          username: state.user.username,
+          displayName: state.user.displayName,
+          photo: photoData,
+          caption,
+          time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+        });
+        if (fileInput) fileInput.value = '';
+        if (captionInput) captionInput.value = '';
         saveState(true, false, true);
         renderPhotoChat();
         showToast('Fotoğraf paylaşıldı!');
@@ -2571,37 +3311,42 @@
     }
 
     function deletePhotoChat(id) {
-      state.photoChat = state.photoChat.filter(p => p.id !== id);
-      saveState(true);
+      state.photoChat = state.photoChat.filter(p => String(p.id) !== String(id));
+      saveState(true, false, true);
       renderPhotoChat();
     }
 
     function renderLeaderboard() {
       const listEl = document.getElementById('leaderboard-list');
       if (!listEl) return;
-      const ranked = state.users
+      const ranked = [...state.users]
         .filter(u => !u.banned)
-        .map(u => ({ ...u, progress: getUserProgress(u.username) }))
-        .sort((a, b) => b.progress.completedMonsunos - a.progress.completedMonsunos || b.progress.percentage - a.progress.percentage);
-      listEl.innerHTML = ranked.map((u, idx) => `
-        <div onclick="openUserInspectModal('${escapeHTML(u.username)}')" class="cursor-pointer p-3.5 rounded-2xl bg-slate-950 border border-slate-800 hover:border-core-500/40 flex items-center justify-between gap-3 transition">
-          <div class="flex items-center gap-3">
-            <span class="w-7 h-7 rounded-xl bg-slate-900 flex items-center justify-center font-display font-black text-xs text-amber-400">#${idx + 1}</span>
-            <img src="${escapeHTML(u.avatar)}" alt="PP" class="w-9 h-9 rounded-full object-cover border border-slate-700" />
-            <div>
-              <div class="text-xs font-extrabold text-white flex items-center gap-1">${escapeHTML(u.displayName)} ${verifiedBadgeHTML(u.username)}</div>
-              <div class="text-[11px] text-slate-400">@${escapeHTML(u.username)}</div>
+        .map(u => ({ user: u, prog: getUserProgress(u.username) }))
+        .sort((a, b) => (b.prog.completedMonsunos - a.prog.completedMonsunos) || (b.prog.percentage - a.prog.percentage));
+      if (!ranked.length) {
+        listEl.innerHTML = `<div class="text-xs text-slate-500 py-6 text-center">Henüz koleksiyoner bulunmuyor.</div>`;
+        return;
+      }
+      listEl.innerHTML = ranked.map((entry, idx) => `
+        <div onclick="openUserInspectModal('${escapeHTML(entry.user.username)}')"
+          class="cursor-pointer p-3.5 rounded-2xl bg-slate-950/90 hover:bg-slate-900 border border-slate-800 flex items-center justify-between gap-3 transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-7 h-7 rounded-xl bg-slate-800 text-xs font-black text-amber-300 flex items-center justify-center shrink-0">#${idx + 1}</div>
+            <img src="${escapeHTML(entry.user.avatar)}" alt="PP" class="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white flex items-center gap-1 truncate">${escapeHTML(entry.user.displayName)} ${verifiedBadgeHTML(entry.user.username)}</div>
+              <div class="text-[11px] text-slate-400 truncate">@${escapeHTML(entry.user.username)}</div>
             </div>
           </div>
-          <div class="text-right">
-            <div class="text-xs font-extrabold text-emerald-400">${u.progress.completedMonsunos} / ${u.progress.totalChars} Monsuno</div>
-            <div class="text-[11px] text-core-400 font-bold">%${u.progress.percentage} ${escapeHTML(t('completedSuffix'))}</div>
+          <div class="text-right shrink-0">
+            <div class="text-xs font-extrabold text-emerald-400">${entry.prog.completedMonsunos} / ${entry.prog.totalChars} ${escapeHTML(t('completedSuffix'))}</div>
+            <div class="text-[11px] text-core-400 font-bold">%${entry.prog.percentage}</div>
           </div>
         </div>`).join('');
     }
 
     function setMarketFilter(filter) {
-      state.activeMarketFilter = filter;
+      state.activeMarketFilter = ['all', 'wanted', 'mine'].includes(filter) ? filter : 'all';
       saveState(false);
       renderMarket();
     }
@@ -2609,57 +3354,78 @@
     function renderMarket() {
       const grid = document.getElementById('market-grid');
       if (!grid || !state.user) return;
-      ['all', 'wanted', 'mine'].forEach(f => {
-        const btn = document.getElementById(`market-tab-${f}`);
+      ['all', 'wanted', 'mine'].forEach(key => {
+        const btn = document.getElementById(`market-tab-${key}`);
         if (!btn) return;
-        btn.className = state.activeMarketFilter === f
+        btn.className = state.activeMarketFilter === key
           ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-core-600 text-white transition'
           : 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition';
       });
-      const list = state.market.filter(item => {
+      const me = state.user.username.toLowerCase();
+      const filtered = state.market.filter(item => {
         if (state.activeMarketFilter === 'wanted') return item.type === 'Aranıyor';
-        if (state.activeMarketFilter === 'mine') return item.ownerUsername?.toLowerCase() === state.user.username.toLowerCase();
+        if (state.activeMarketFilter === 'mine') return (item.ownerUsername || '').toLowerCase() === me;
         return true;
       });
-      if (!list.length) {
+      if (!filtered.length) {
         grid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-8">${escapeHTML(t('noMarketMsg'))}</div>`;
         return;
       }
-      grid.innerHTML = list.map(item => `
-        <div class="glass-panel rounded-3xl p-4 border border-slate-800 space-y-3 flex flex-col justify-between">
-          <div class="space-y-2.5">
-            ${item.photo ? `<img src="${escapeHTML(item.photo)}" alt="${escapeHTML(item.title)}" class="w-full h-44 object-contain rounded-2xl bg-slate-950" />` : ''}
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-0.5 rounded-lg bg-core-600/20 text-core-300 text-[11px] font-extrabold">${escapeHTML(item.type)}</span>
-              <span class="text-xs font-black text-emerald-400">${escapeHTML(CURRENCY_SYMBOLS[item.currency] || '')}${escapeHTML(item.price)}</span>
+      grid.innerHTML = filtered.map(item => {
+        const sym = CURRENCY_SYMBOLS[item.currency] || '';
+        const typeLabel = item.type === 'Takaslık' ? t('typeTrade') : (item.type === 'Satılık' ? t('typeSale') : t('typeWanted'));
+        const isMine = (item.ownerUsername || '').toLowerCase() === me;
+        return `
+          <div class="glass-panel rounded-3xl p-4 border border-slate-800 space-y-3 flex flex-col justify-between">
+            <div class="space-y-2.5">
+              ${item.photo ? `<img src="${escapeHTML(item.photo)}" alt="${escapeHTML(item.title)}" class="w-full h-44 object-contain rounded-2xl bg-slate-950" />` : ''}
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-xl bg-core-500/15 text-core-300 text-[11px] font-extrabold">${escapeHTML(typeLabel)}</span>
+                <span class="text-xs font-extrabold text-emerald-400">${escapeHTML(item.price)} ${escapeHTML(sym)}</span>
+              </div>
+              <h3 class="text-sm font-extrabold text-white">${escapeHTML(item.title)}</h3>
+              ${item.desc ? `<p class="text-xs text-slate-300 break-words">${escapeHTML(item.desc)}</p>` : ''}
             </div>
-            <h3 class="text-sm font-extrabold text-white">${escapeHTML(item.title)}</h3>
-            ${item.desc ? `<p class="text-xs text-slate-400">${escapeHTML(item.desc)}</p>` : ''}
-          </div>
-          <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
-            <span class="text-slate-400">@${escapeHTML(item.ownerUsername)}</span>
-            <div class="flex items-center gap-2">
-              ${item.link ? `<a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer" class="text-core-400 font-bold hover:underline">Link ↗</a>` : ''}
-              ${(isOwner(state.user.username) || item.ownerUsername?.toLowerCase() === state.user.username.toLowerCase()) ? `
-                <button type="button" onclick="deleteListing('${item.id}')" class="text-rose-400 font-bold">${escapeHTML(t('deleteBtn'))}</button>
-              ` : ''}
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-400">@${escapeHTML(item.ownerUsername)}</span>
+              <div class="flex items-center gap-2">
+                ${item.link ? `<a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer" class="text-core-400 font-bold hover:underline">Link ↗</a>` : ''}
+                ${!isMine ? `
+                  <button type="button" onclick="reportContent('market', '${escapeHTML(item.id)}', '${escapeHTML(item.ownerUsername)}', '${escapeHTML(item.title)}')" class="text-amber-400 font-bold">${escapeHTML(t('reportBtn'))}</button>
+                ` : ''}
+                ${(isOwner(state.user.username) || isMine) ? `
+                  <button type="button" onclick="deleteListing('${escapeHTML(item.id)}')" class="text-rose-400 font-bold">${escapeHTML(t('deleteBtn'))}</button>
+                ` : ''}
+              </div>
             </div>
-          </div>
-        </div>`).join('');
+          </div>`;
+      }).join('');
     }
 
     function handleCreateListing(event) {
       event.preventDefault();
       if (!state.user) return;
-      const title = document.getElementById('listing-title').value.trim();
-      const type = document.getElementById('listing-type').value;
-      const currency = document.getElementById('listing-currency').value;
-      const price = document.getElementById('listing-price').value.trim();
-      const link = document.getElementById('listing-link').value.trim();
-      const desc = document.getElementById('listing-desc').value.trim();
-      const file = document.getElementById('listing-photo')?.files?.[0];
-      const saveListing = (photo = '') => {
-        state.market.unshift({ id: 'lst-' + Date.now(), ownerUsername: state.user.username, title, type, currency, price, link, desc, photo });
+      const title = (document.getElementById('listing-title')?.value || '').trim();
+      if (!title) return;
+      const type = document.getElementById('listing-type')?.value || 'Takaslık';
+      const currency = document.getElementById('listing-currency')?.value || 'TL';
+      const price = (document.getElementById('listing-price')?.value || '').trim();
+      const link = (document.getElementById('listing-link')?.value || '').trim();
+      const desc = (document.getElementById('listing-desc')?.value || '').trim();
+      const fileInput = document.getElementById('listing-photo');
+      const finish = (photoData = '') => {
+        state.market.unshift({
+          id: 'mkt-' + Date.now(),
+          title,
+          type,
+          currency,
+          price,
+          link,
+          desc,
+          photo: photoData || '',
+          ownerUsername: state.user.username,
+          ownerDisplayName: state.user.displayName
+        });
         saveState(true, false, true);
         updateStats();
         renderMarket();
@@ -2667,49 +3433,57 @@
         event.target.reset();
         showToast('İlan yayınlandı!');
       };
-      if (file) compressImageFile(file, 640, 0.8).then(saveListing);
-      else saveListing('');
+      if (fileInput?.files?.[0]) compressImageFile(fileInput.files[0], 640, 0.8).then(finish);
+      else finish('');
     }
 
     function deleteListing(id) {
-      const item = state.market.find(l => l.id === id);
-      if (!item || !state.user) return;
-      if (!isOwner(state.user.username) && item.ownerUsername.toLowerCase() !== state.user.username.toLowerCase()) return;
-      state.market = state.market.filter(l => l.id !== id);
-      saveState(true);
+      state.market = state.market.filter(m => String(m.id) !== String(id));
+      saveState(true, false, true);
       updateStats();
       renderMarket();
       showToast('İlan silindi.');
     }
 
-    function renderTickets() {
-      const listEl = document.getElementById('tickets-list');
-      if (!listEl || !state.user) return;
-      const visible = isOwner(state.user.username)
-        ? state.tickets
-        : state.tickets.filter(tkt => tkt.username?.toLowerCase() === state.user.username.toLowerCase());
-      listEl.innerHTML = visible.map(tkt => `
-        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-xs font-extrabold text-white">${escapeHTML(tkt.type)}</div>
-            <div class="text-xs text-slate-400 mt-0.5">${escapeHTML(tkt.detail)}</div>
-          </div>
-          <span class="text-xs font-bold ${tkt.status === 'Çözüldü' ? 'text-emerald-400' : 'text-amber-400'}">${escapeHTML(tkt.status)}</span>
-        </div>`).join('');
-    }
-
     function handleCreateTicket(event) {
       event.preventDefault();
       if (!state.user) return;
-      const type = document.getElementById('ticket-type').value;
-      const detail = document.getElementById('ticket-detail').value.trim();
+      const type = document.getElementById('ticket-type')?.value || 'Diğer Talep';
+      const detail = (document.getElementById('ticket-detail')?.value || '').trim();
       if (!detail) return;
-      state.tickets.unshift({ id: 'tkt-' + Date.now(), username: state.user.username, displayName: state.user.displayName, type, detail, status: 'Açık' });
-      document.getElementById('ticket-detail').value = '';
-      saveState(true);
+      state.tickets.unshift({
+        id: 'tkt-' + Date.now(),
+        username: state.user.username,
+        displayName: state.user.displayName,
+        type,
+        detail,
+        status: 'Açık',
+        createdAt: new Date().toLocaleString('tr-TR')
+      });
+      const detailEl = document.getElementById('ticket-detail');
+      if (detailEl) detailEl.value = '';
+      saveState(true, false, true);
       updateStats();
       renderTickets();
-      showToast('Ticket talebiniz iletildi.');
+      showToast('Ticket gönderildi!');
+    }
+
+    function renderTickets() {
+      const listEl = document.getElementById('tickets-list');
+      if (!listEl || !state.user) return;
+      const mine = state.tickets.filter(tkt => tkt.username?.toLowerCase() === state.user.username.toLowerCase());
+      if (!mine.length) {
+        listEl.innerHTML = `<div class="text-xs text-slate-500">Henüz gönderilmiş ticket bulunmuyor.</div>`;
+        return;
+      }
+      listEl.innerHTML = mine.map(tkt => `
+        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-white">${escapeHTML(tkt.type)} <span class="text-[11px] font-normal text-slate-500">• ${escapeHTML(tkt.createdAt || '')}</span></div>
+            <div class="text-xs text-slate-300 mt-0.5">${escapeHTML(tkt.detail)}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl text-xs font-bold ${tkt.status === 'Çözüldü' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${escapeHTML(tkt.status)}</span>
+        </div>`).join('');
     }
 
     function closeTicket(id) {
@@ -2717,9 +3491,62 @@
       const tkt = state.tickets.find(t => t.id === id);
       if (!tkt) return;
       tkt.status = 'Çözüldü';
-      saveState(true);
+      saveState(true, false, true);
       updateStats();
       renderAdmin();
+    }
+
+    function reportContent(targetType, targetId, targetOwner, snippet) {
+      if (!state.user) return;
+      const alreadyReported = (state.reports || []).some(r =>
+        r.targetType === targetType &&
+        String(r.targetId) === String(targetId) &&
+        String(r.reporterUsername || '').toLowerCase() === state.user.username.toLowerCase()
+      );
+      if (alreadyReported) {
+        showToast(t('reportSentToast'));
+        return;
+      }
+      state.reports.unshift({
+        id: 'rep-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        targetType,
+        targetId: String(targetId),
+        targetOwner: String(targetOwner || ''),
+        snippet: String(snippet || '').slice(0, 180),
+        reporterUsername: state.user.username,
+        reporterDisplayName: state.user.displayName,
+        createdAt: new Date().toLocaleString('tr-TR')
+      });
+      saveState(true, false, true);
+      if (isOwner(state.user.username) && state.activeSection === 'admin') renderAdmin();
+      showToast(t('reportSentToast'));
+    }
+
+    function dismissReport(reportId) {
+      if (!isOwner(state.user?.username)) return;
+      state.reports = state.reports.filter(r => String(r.id) !== String(reportId));
+      saveState(true, false, true);
+      renderAdmin();
+      showToast('Rapor kapatıldı.');
+    }
+
+    function deleteReportedContent(reportId) {
+      if (!isOwner(state.user?.username)) return;
+      const rep = state.reports.find(r => String(r.id) === String(reportId));
+      if (rep) {
+        if (rep.targetType === 'chat') {
+          state.chat = state.chat.filter(m => String(m.id) !== String(rep.targetId));
+        } else if (rep.targetType === 'photo-chat') {
+          state.photoChat = state.photoChat.filter(p => String(p.id) !== String(rep.targetId));
+        } else if (rep.targetType === 'market') {
+          state.market = state.market.filter(l => String(l.id) !== String(rep.targetId));
+        }
+      }
+      state.reports = state.reports.filter(r => String(r.id) !== String(reportId));
+      saveState(true, false, true);
+      updateStats();
+      renderAdmin();
+      showToast('Raporlanan içerik silindi.');
     }
 
     function renderAdminUsersList() {
@@ -2739,7 +3566,12 @@
                 <div class="text-[11px] text-slate-400 truncate">@${escapeHTML(u.username)} • ${prog.completedMonsunos} Monsuno (%${prog.percentage})</div>
               </div>
             </div>
-            ${!ownerAcc ? `<button type="button" onclick="toggleUserBan('${escapeHTML(u.username)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${u.banned ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${u.banned ? 'Ban Kaldır' : 'Banla'}</button>` : ''}
+            ${!ownerAcc ? `
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="toggleUserBan('${escapeHTML(u.username)}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold ${u.banned ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${u.banned ? 'Ban Kaldır' : 'Banla'}</button>
+                <button type="button" onclick="deleteUserAccount('${escapeHTML(u.username)}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300">Hesabı Sil</button>
+              </div>
+            ` : ''}
           </div>`;
       }).join('');
     }
@@ -2767,6 +3599,46 @@
             </div>`).join('');
       }
       renderAdminUsersList();
+
+      const adminTicketsEl = document.getElementById('admin-tickets-list');
+      if (adminTicketsEl) {
+        adminTicketsEl.innerHTML = !state.tickets.length
+          ? `<div class="text-xs text-slate-500">Gelen ticket bulunmuyor.</div>`
+          : state.tickets.map(tkt => `
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-extrabold text-white">${escapeHTML(tkt.type)} <span class="text-slate-400 font-normal">(@${escapeHTML(tkt.username)})</span></div>
+                <div class="text-xs text-slate-300 mt-0.5">${escapeHTML(tkt.detail)}</div>
+              </div>
+              ${tkt.status === 'Açık'
+                ? `<button type="button" onclick="closeTicket('${escapeHTML(tkt.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold">Çözüldü İşaretle</button>`
+                : `<span class="text-xs font-bold text-emerald-400">Çözüldü</span>`}
+            </div>`).join('');
+      }
+
+      const reportsEl = document.getElementById('admin-reports-list');
+      if (reportsEl) {
+        reportsEl.innerHTML = !state.reports.length
+          ? `<div class="text-xs text-slate-500">${escapeHTML(t('noReportMsg'))}</div>`
+          : state.reports.map(rep => `
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-rose-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="text-xs font-extrabold text-rose-300">
+                  [${escapeHTML(rep.targetType)}] @${escapeHTML(rep.targetOwner)}
+                  <span class="text-slate-400 font-normal">• Raporlayan: @${escapeHTML(rep.reporterUsername)} (${escapeHTML(rep.createdAt || '')})</span>
+                </div>
+                <div class="text-xs text-slate-200 break-words">"${escapeHTML(rep.snippet)}"</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="deleteReportedContent('${escapeHTML(rep.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold">
+                  ${escapeHTML(t('deleteReportedContentBtn'))}
+                </button>
+                <button type="button" onclick="dismissReport('${escapeHTML(rep.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">
+                  ${escapeHTML(t('dismissReportBtn'))}
+                </button>
+              </div>
+            </div>`).join('');
+      }
     }
 
     function approveQueueItem(reqId) {
@@ -2806,8 +3678,37 @@
       const target = state.users.find(u => u.username.toLowerCase() === username.toLowerCase());
       if (!target || isOwner(target.username)) return;
       target.banned = !target.banned;
-      saveState(true);
+      saveState(true, false, true);
       renderAdmin();
+      showToast(target.banned ? `@${target.username} banlandı.` : `@${target.username} banı kaldırıldı.`);
+    }
+
+    function deleteUserAccount(username) {
+      if (!isOwner(state.user?.username)) return;
+      const cleanUser = String(username || '').trim().toLowerCase();
+      if (!cleanUser || isOwner(cleanUser)) return;
+      state.users = state.users.filter(u => u.username.toLowerCase() !== cleanUser);
+      delete state.userCollections[cleanUser];
+      state.queue = state.queue.filter(q => String(q.username || '').toLowerCase() !== cleanUser);
+      state.market = state.market.filter(m => String(m.ownerUsername || '').toLowerCase() !== cleanUser);
+      state.tickets = state.tickets.filter(tkt => String(tkt.username || '').toLowerCase() !== cleanUser);
+      saveState(true, true, true);
+      updateStats();
+      renderAdmin();
+      showToast(`@${cleanUser} hesabı ve verileri tamamen silindi.`);
+    }
+
+    function adminRevokeUserSlot(username, charId, slotKey) {
+      if (!isOwner(state.user?.username)) return;
+      const uKey = String(username || '').trim().toLowerCase();
+      if (!state.userCollections[uKey]) state.userCollections[uKey] = {};
+      if (!state.userCollections[uKey][charId]) state.userCollections[uKey][charId] = {};
+      const revokedAt = recordSlotDecision(uKey, charId, slotKey, 'revoked', Date.now());
+      state.userCollections[uKey][charId][slotKey] = { status: 'revoked', revokedAt };
+      saveState(true, true, true);
+      updateStats();
+      openUserInspectModal(username);
+      showToast('Kullanıcının parça tiki kaldırıldı.');
     }
 
     function openUserInspectModal(username) {
@@ -2815,6 +3716,7 @@
       if (!target) return;
       const prog = getUserProgress(target.username);
       const userCol = state.userCollections[target.username.toLowerCase()] || {};
+      const adminViewing = isOwner(state.user?.username);
       document.getElementById('inspect-modal-header').innerHTML = `
         <img src="${escapeHTML(target.avatar)}" alt="PP" class="w-11 h-11 rounded-full object-cover border border-slate-700" />
         <div>
@@ -2828,7 +3730,13 @@
           <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-extrabold text-white">${escapeHTML(char.name)}</div>
             <div class="flex flex-wrap items-center gap-2">
-              ${slots.map(s => `<span class="px-2.5 py-1 rounded-xl ${entry[s.key]?.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-900 text-slate-500'} text-xs font-bold">${s.label}: ${entry[s.key]?.status === 'approved' ? '✓' : '—'}</span>`).join('')}
+              ${slots.map(s => {
+                const isApproved = entry[s.key]?.status === 'approved';
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl ${isApproved ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-900 text-slate-500'} text-xs font-bold">
+                  ${s.label}: ${isApproved ? '✓' : '—'}
+                  ${adminViewing && isApproved ? `<button type="button" onclick="adminRevokeUserSlot('${escapeHTML(target.username)}', '${escapeHTML(char.id)}', '${s.key}')" title="Tiki Kaldır" class="ml-1 text-rose-400 hover:text-rose-300 font-black">✕</button>` : ''}
+                </span>`;
+              }).join('')}
             </div>
           </div>`;
       }).join('');
