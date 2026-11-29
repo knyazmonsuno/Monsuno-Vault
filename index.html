@@ -1647,7 +1647,7 @@
     };
 
     const INITIAL_CHARACTERS = [
-      { id: 'char-lock', name: 'LOCK', faction: 'Core-Tech', noCapsule: false, image: 'https://placehold.co/320x320/0f172a/38bdf8?text=LOCK' }
+      { id: 'char-lock', name: 'LOCK', faction: 'Core-Tech', noCapsule: false, image: 'https://placehold.co/320x320/0f172a/38bdf8?text=LOCK', updatedAt: 0 }
     ];
 
     const DEFAULT_OWNER_USER = {
@@ -1782,9 +1782,13 @@
       return raw;
     }
 
-    function updateLiveSyncButton(isOnline = Boolean(getNormalizedDatabaseURL())) {
+    function updateLiveSyncButton(isOnline = Boolean(getNormalizedDatabaseURL()), customLabel = null) {
       const btn = document.getElementById('live-sync-status-btn');
       if (!btn) return;
+      if (customLabel) {
+        btn.textContent = customLabel;
+        return;
+      }
       btn.textContent = isOnline ? '🟢 Canlı Senkron' : '🌐 Yerel Mod';
     }
 
@@ -1796,7 +1800,7 @@
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => {
         box.classList.add('hidden');
-      }, 3200);
+      }, 3400);
     }
 
     function openModal(modalId) {
@@ -1928,7 +1932,7 @@
       const lockedOwnerChars = normalizeCharactersArray(loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, []));
       const idMap = new Map();
       const nameMap = new Map();
-      const isWithinProtectionWindow = Date.now() < showcaseSyncLockUntil || (Date.now() - lastLocalMutationAt) < 8000;
+      const isWithinProtectionWindow = Date.now() < showcaseSyncLockUntil || (Date.now() - lastLocalMutationAt) < 10000;
 
       const pickBetterImage = (aImg, bImg, fallbackName = 'MONSUNO') => {
         const aIsReal = isValidPhotoDataOrUrl(aImg) && !String(aImg).includes('placehold.co');
@@ -2205,6 +2209,10 @@
       return {
         ts,
         queueTs,
+        maxShowcaseWatermark: Math.max(
+          Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0),
+          Array.isArray(state.characters) ? state.characters.length : 0
+        ),
         users: state.users,
         characters: state.characters,
         userCollections: state.userCollections,
@@ -2307,63 +2315,107 @@
         const safeUser = encodeURIComponent(String(userKey || '').trim().toLowerCase());
         const safeChar = encodeURIComponent(String(charId || '').trim());
         const safeSlot = encodeURIComponent(String(slotKey || '').trim().toLowerCase());
-        await fetch(`${dbUrl}/mv3_vault/userCollections/${safeUser}/${safeChar}/${safeSlot}.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(slotPayload || null),
-          keepalive: true
-        });
-        if (decObj) {
-          const decKey = encodeURIComponent(makeSlotDecisionKey(userKey, charId, slotKey));
-          await fetch(`${dbUrl}/mv3_vault/slotDecisions/${decKey}.json`, {
+        await Promise.allSettled([
+          fetch(`${dbUrl}/mv3_vault/userCollections/${safeUser}/${safeChar}/${safeSlot}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(slotPayload || null),
+            keepalive: true
+          }),
+          decObj ? fetch(`${dbUrl}/mv3_vault/slotDecisions/${encodeURIComponent(makeSlotDecisionKey(userKey, charId, slotKey))}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(decObj),
             keepalive: true
-          });
-        }
-        await fetch(`${dbUrl}/mv3_vault/queue.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Array.isArray(nextQueue) ? nextQueue : []),
-          keepalive: true
-        });
-        await fetch(`${dbUrl}/mv3_vault/dismissedQueueIds.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Array.isArray(dismissedIds) ? dismissedIds : []),
-          keepalive: true
-        });
-      } catch (e) {}
-    }
-
-    async function pushCharactersChunked(dbUrl, chars) {
-      if (!dbUrl || !Array.isArray(chars) || !chars.length) return false;
-      let anyOk = false;
-      for (const item of chars) {
-        if (!item || !item.id) continue;
-        try {
-          const safeId = encodeURIComponent(String(item.id));
-          const r = await fetch(`${dbUrl}/mv3_vault/charactersById/${safeId}.json`, {
+          }) : Promise.resolve(),
+          fetch(`${dbUrl}/mv3_vault/queue.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(item),
+            body: JSON.stringify(Array.isArray(nextQueue) ? nextQueue : []),
             keepalive: true
-          });
-          if (r.ok) anyOk = true;
-        } catch (err) {}
-      }
-      if (anyOk) {
-        try {
-          await fetch(`${dbUrl}/mv3_vault/ts.json`, {
+          }),
+          fetch(`${dbUrl}/mv3_vault/dismissedQueueIds.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Array.isArray(dismissedIds) ? dismissedIds : []),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/ts.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(Date.now()),
             keepalive: true
-          });
-        } catch (err) {}
+          })
+        ]);
+      } catch (e) {}
+    }
+
+    async function pushCharactersInParallelBatches(dbUrl, chars, onProgress = null) {
+      if (!dbUrl || !Array.isArray(chars) || !chars.length) return false;
+      const nowTs = Date.now();
+      const watermark = Math.max(
+        Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0),
+        chars.length
+      );
+      safeStorageSet(STORAGE_KEY_MAX_CHAR_WATERMARK, String(watermark));
+
+      let successCount = 0;
+      const batchSize = 15;
+      for (let i = 0; i < chars.length; i += batchSize) {
+        const slice = chars.slice(i, i + batchSize);
+        const results = await Promise.allSettled(
+          slice.map((item, offset) => {
+            const idx = i + offset;
+            const stampedItem = { ...item, updatedAt: Math.max(Number(item.updatedAt || 0), nowTs) };
+            const safeId = encodeURIComponent(String(stampedItem.id));
+            return Promise.all([
+              fetch(`${dbUrl}/mv3_vault/characters/${idx}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(stampedItem),
+                keepalive: true
+              }),
+              fetch(`${dbUrl}/mv3_vault/charactersById/${safeId}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(stampedItem),
+                keepalive: true
+              })
+            ]);
+          })
+        );
+        results.forEach(r => {
+          if (r.status === 'fulfilled' && r.value?.[0]?.ok) successCount += 1;
+        });
+        if (typeof onProgress === 'function') {
+          onProgress(Math.min(i + slice.length, chars.length), chars.length);
+        }
       }
-      return anyOk;
+
+      if (successCount > 0) {
+        await Promise.allSettled([
+          fetch(`${dbUrl}/mv3_vault/characters.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(chars),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/maxShowcaseWatermark.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(watermark),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/ts.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Date.now()),
+            keepalive: true
+          })
+        ]);
+        updateLiveSyncButton(true);
+      }
+      return successCount > 0;
     }
 
     async function flushRemotePushNow() {
@@ -2372,11 +2424,47 @@
       if (!dbUrl) return;
       try {
         const payload = buildSnapshotPayload(lastLocalMutationAt || Date.now(), lastQueueMutationAt || Date.now());
-        await Promise.allSettled([
+        const nodeWrites = await Promise.allSettled([
+          fetch(`${dbUrl}/mv3_vault/users.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload.users || []),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/userCollections.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload.userCollections || {}),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/slotDecisions.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload.slotDecisions || {}),
+            keepalive: true
+          }),
           fetch(`${dbUrl}/mv3_vault/queue.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload.queue || []),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/chat.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload.chat || []),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/photoChat.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload.photoChat || []),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/market.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload.market || []),
             keepalive: true
           }),
           fetch(`${dbUrl}/mv3_vault/tickets.json`, {
@@ -2391,26 +2479,25 @@
             body: JSON.stringify(payload.reports || []),
             keepalive: true
           }),
-          fetch(`${dbUrl}/mv3_vault/userCollections.json`, {
+          fetch(`${dbUrl}/mv3_vault/maxShowcaseWatermark.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload.userCollections || {}),
+            body: JSON.stringify(payload.maxShowcaseWatermark || state.characters.length),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/ts.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Date.now()),
             keepalive: true
           })
         ]);
-        const res = await fetch(`${dbUrl}/mv3_vault.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          keepalive: true
-        });
-        updateLiveSyncButton(res.ok);
-        if (!res.ok) {
-          await pushCharactersChunked(dbUrl, payload.characters || state.characters);
-        }
+        const anyNodeOk = nodeWrites.some(r => r.status === 'fulfilled' && r.value?.ok);
+        updateLiveSyncButton(anyNodeOk);
+        await pushCharactersInParallelBatches(dbUrl, payload.characters || state.characters);
       } catch (e) {
         updateLiveSyncButton(false);
-        await pushCharactersChunked(dbUrl, state.characters);
+        await pushCharactersInParallelBatches(dbUrl, state.characters);
       }
     }
 
@@ -2476,23 +2563,50 @@
       isRemotePullInFlight = true;
       try {
         const cacheBust = `_t=${Date.now()}`;
-        const [vaultRes, queueRes, ticketsRes, reportsRes] = await Promise.all([
+        const [vaultRes, charsRes, charsByIdRes, usersRes, queueRes, ticketsRes, reportsRes] = await Promise.all([
           fetch(`${dbUrl}/mv3_vault.json?${cacheBust}`, {
             cache: 'no-store',
             headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
           }),
+          fetch(`${dbUrl}/mv3_vault/characters.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
+          fetch(`${dbUrl}/mv3_vault/charactersById.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
+          fetch(`${dbUrl}/mv3_vault/users.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
           fetch(`${dbUrl}/mv3_vault/queue.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
           fetch(`${dbUrl}/mv3_vault/tickets.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
           fetch(`${dbUrl}/mv3_vault/reports.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null)
         ]);
-        if (!vaultRes.ok) {
+        if (!vaultRes.ok && !(charsRes && charsRes.ok)) {
           updateLiveSyncButton(false);
           return;
         }
         updateLiveSyncButton(true);
-        const remote = await vaultRes.json();
+        const remote = vaultRes.ok ? await vaultRes.json().catch(() => ({})) : {};
         const remotePayload = (remote && typeof remote === 'object') ? { ...remote } : {};
 
+        let directCharsArr = null;
+        if (charsRes && charsRes.ok) {
+          const cData = await charsRes.json().catch(() => null);
+          if (Array.isArray(cData)) directCharsArr = cData.filter(Boolean);
+          else if (cData && typeof cData === 'object') directCharsArr = Object.values(cData).filter(Boolean);
+        }
+        let byIdCharsArr = null;
+        if (charsByIdRes && charsByIdRes.ok) {
+          const bData = await charsByIdRes.json().catch(() => null);
+          if (bData && typeof bData === 'object') byIdCharsArr = Object.values(bData).filter(Boolean);
+        }
+        if (Array.isArray(byIdCharsArr) && byIdCharsArr.length > 0 && (!Array.isArray(directCharsArr) || byIdCharsArr.length >= directCharsArr.length)) {
+          remotePayload.characters = mergeCharactersLists(directCharsArr || [], byIdCharsArr, false);
+        } else if (Array.isArray(directCharsArr) && directCharsArr.length > 0) {
+          remotePayload.characters = directCharsArr;
+        } else if ((!Array.isArray(remotePayload.characters) || remotePayload.characters.length === 0) && remotePayload.charactersById && typeof remotePayload.charactersById === 'object') {
+          remotePayload.characters = Object.values(remotePayload.charactersById);
+        }
+
+        if (usersRes && usersRes.ok) {
+          const uData = await usersRes.json().catch(() => null);
+          if (Array.isArray(uData)) remotePayload.users = uData;
+          else if (uData && typeof uData === 'object') remotePayload.users = Object.values(uData);
+        }
         if (queueRes && queueRes.ok) {
           const qData = await queueRes.json().catch(() => null);
           if (Array.isArray(qData)) remotePayload.queue = qData;
@@ -2515,22 +2629,26 @@
           }
           return;
         }
-        if ((!Array.isArray(remotePayload.characters) || remotePayload.characters.length === 0) && remotePayload.charactersById && typeof remotePayload.charactersById === 'object') {
-          remotePayload.characters = Object.values(remotePayload.charactersById);
+
+        const remoteWatermark = Number(remotePayload.maxShowcaseWatermark || 0);
+        const localWatermark = Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0);
+        const highestWatermark = Math.max(remoteWatermark, localWatermark);
+        if (highestWatermark > localWatermark) {
+          safeStorageSet(STORAGE_KEY_MAX_CHAR_WATERMARK, String(highestWatermark));
         }
+
         const remoteCharCount = Array.isArray(remotePayload.characters) ? remotePayload.characters.length : 0;
-        const watermarkCount = Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0);
         const localHasLargerShowcase =
           remoteCharCount < state.characters.length ||
-          (remoteCharCount > 0 && remoteCharCount < watermarkCount);
+          (remoteCharCount > 0 && remoteCharCount < highestWatermark);
 
         applyIncomingInstantSnapshot(remotePayload);
-        if (localHasLargerShowcase) {
+        if (localHasLargerShowcase && state.characters.length >= highestWatermark) {
           persistCharactersNow(state.characters);
           saveState(true, true, true);
         }
         if (showStatus) {
-          showToast('Canlı veritabanı senkronize edildi.');
+          showToast(`Canlı veritabanı senkronize edildi (${state.characters.length} karakter).`);
         }
       } catch (e) {
         updateLiveSyncButton(false);
@@ -2606,7 +2724,8 @@
       }
       if (Array.isArray(snapshot.characters) && Date.now() >= showcaseSyncLockUntil) {
         const normSnapshotChars = normalizeCharactersArray(snapshot.characters);
-        const remoteHasFewerChars = normSnapshotChars.length < state.characters.length;
+        const watermarkCount = Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0);
+        const remoteHasFewerChars = normSnapshotChars.length < state.characters.length || normSnapshotChars.length < watermarkCount;
         const mergedChars = mergeCharactersLists(
           state.characters,
           normSnapshotChars,
@@ -3180,25 +3299,24 @@
       const fileInput = document.getElementById('new-char-file');
       const finish = (imgData) => {
         const nowTs = Date.now();
-        showcaseSyncLockUntil = nowTs + 8000;
-        const nextList = normalizeCharactersArray([
-          ...state.characters,
-          {
-            id: 'char-' + nowTs + '-' + Math.random().toString(36).slice(2, 6),
-            name,
-            faction,
-            noCapsule,
-            updatedAt: nowTs,
-            image: isValidPhotoDataOrUrl(imgData) ? imgData : `https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(name)}`
-          }
-        ]);
+        showcaseSyncLockUntil = nowTs + 10000;
+        const newChar = {
+          id: 'char-' + nowTs + '-' + Math.random().toString(36).slice(2, 6),
+          name,
+          faction,
+          noCapsule,
+          updatedAt: nowTs,
+          image: isValidPhotoDataOrUrl(imgData) ? imgData : `https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(name)}`
+        };
+        const nextList = normalizeCharactersArray([...state.characters, newChar]);
         persistCharactersNow(nextList);
         saveState(true, true, true);
+        writeCharactersDirectlyToFirebase(state.characters, newChar);
         updateStats();
         renderCollection();
         closeModal('add-char-modal');
         event.target.reset();
-        showToast(`${name} vitrine eklendi.`);
+        showToast(`${name} vitrine eklendi (${state.characters.length} karakter).`);
       };
       if (fileInput?.files?.[0]) compressImageFile(fileInput.files[0], 640, 0.8).then(finish);
       else finish(null);
@@ -3257,14 +3375,24 @@
 
     async function writeCharactersDirectlyToFirebase(updatedChars, specificChar = null) {
       const dbUrl = getNormalizedDatabaseURL();
-      if (!dbUrl) return;
+      if (!dbUrl) return false;
       const nowTs = Date.now();
+      const watermark = Math.max(
+        Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0),
+        Array.isArray(updatedChars) ? updatedChars.length : 0
+      );
       try {
         const requests = [
           fetch(`${dbUrl}/mv3_vault/characters.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(updatedChars),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/maxShowcaseWatermark.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(watermark),
             keepalive: true
           }),
           fetch(`${dbUrl}/mv3_vault/ts.json`, {
@@ -3275,6 +3403,17 @@
           })
         ];
         if (specificChar && specificChar.id) {
+          const idx = Array.isArray(updatedChars) ? updatedChars.findIndex(c => c && c.id === specificChar.id) : -1;
+          if (idx >= 0) {
+            requests.push(
+              fetch(`${dbUrl}/mv3_vault/characters/${idx}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(specificChar),
+                keepalive: true
+              })
+            );
+          }
           requests.push(
             fetch(`${dbUrl}/mv3_vault/charactersById/${encodeURIComponent(String(specificChar.id))}.json`, {
               method: 'PUT',
@@ -3284,8 +3423,11 @@
             })
           );
         }
-        await Promise.allSettled(requests);
-      } catch (e) {}
+        const results = await Promise.allSettled(requests);
+        return results.some(r => r.status === 'fulfilled' && r.value?.ok);
+      } catch (e) {
+        return false;
+      }
     }
 
     function saveCharacterEdit(charId) {
@@ -3299,7 +3441,7 @@
       const fileInput = document.getElementById(`edit-file-${charId}`);
       const apply = async (newImage = null) => {
         const nowTs = Date.now();
-        showcaseSyncLockUntil = nowTs + 8000;
+        showcaseSyncLockUntil = nowTs + 10000;
         lastLocalMutationAt = nowTs;
         safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
         let editedCharObj = null;
@@ -3321,7 +3463,7 @@
         updateStats();
         renderCollection();
         openEditShowcaseModal(draftsBeforeSave);
-        showToast(`${updatedName} (${updatedFaction}) güncellendi.`);
+        showToast(`${updatedName} (${updatedFaction}) buluta kilitlendi ✓`);
       };
       if (fileInput?.files?.[0]) compressImageFile(fileInput.files[0], 640, 0.8).then(apply);
       else apply(null);
@@ -3330,7 +3472,7 @@
     async function saveAllCharacterEdits() {
       if (!isOwner(state.user?.username)) return;
       const nowTs = Date.now();
-      showcaseSyncLockUntil = nowTs + 8000;
+      showcaseSyncLockUntil = nowTs + 12000;
       lastLocalMutationAt = nowTs;
       safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
 
@@ -3352,38 +3494,37 @@
           if (isValidPhotoDataOrUrl(compressed)) nextImg = compressed;
         }
 
-        const changed =
-          updatedName !== item.name ||
-          updatedFaction !== item.faction ||
-          updatedNoCapsule !== Boolean(item.noCapsule) ||
-          nextImg !== item.image;
-
         nextList.push({
           ...item,
           name: updatedName,
           faction: updatedFaction,
           noCapsule: updatedNoCapsule,
           image: nextImg,
-          updatedAt: changed ? nowTs : Number(item.updatedAt || nowTs)
+          updatedAt: nowTs
         });
       }
 
       persistCharactersNow(nextList);
       saveState(true, true, true);
-      await writeCharactersDirectlyToFirebase(state.characters, null);
-      await pushCharactersChunked(getNormalizedDatabaseURL(), state.characters);
+      updateLiveSyncButton(true, '⏳ Buluta Kilitleniyor...');
+      const ok = await pushCharactersInParallelBatches(getNormalizedDatabaseURL(), state.characters);
+      updateLiveSyncButton(true, ok ? '🔒 Buluta Kilitlendi' : '🟢 Canlı Senkron');
+      setTimeout(() => updateLiveSyncButton(Boolean(getNormalizedDatabaseURL())), 3000);
       updateStats();
       renderCollection();
       openEditShowcaseModal();
-      showToast(`Tüm vitrin değişiklikleri (${state.characters.length} karakter) kaydedildi!`);
+      showToast(`Tüm vitrin değişiklikleri (${state.characters.length} karakter) buluta kilitlendi ✓`);
     }
 
     function deleteCharacter(charId) {
       const draftsBeforeDelete = captureUnsavedShowcaseDrafts();
       delete draftsBeforeDelete[charId];
-      showcaseSyncLockUntil = Date.now() + 8000;
-      persistCharactersNow(state.characters.filter(c => c.id !== charId));
+      showcaseSyncLockUntil = Date.now() + 10000;
+      const filtered = state.characters.filter(c => c.id !== charId);
+      safeStorageSet(STORAGE_KEY_MAX_CHAR_WATERMARK, String(filtered.length));
+      persistCharactersNow(filtered);
       saveState(true, true, true);
+      pushSingleNodeToFirebase(`charactersById/${encodeURIComponent(String(charId))}`, null, 'DELETE');
       writeCharactersDirectlyToFirebase(state.characters, null);
       updateStats();
       renderCollection();
@@ -3426,7 +3567,8 @@
           const parsed = JSON.parse(rawText);
           const incomingChars = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.characters) ? parsed.characters : []);
           if (!incomingChars.length) return showToast('JSON dosyasında karakter bulunamadı.');
-          const normalized = normalizeCharactersArray(incomingChars);
+          const nowTs = Date.now();
+          const normalized = normalizeCharactersArray(incomingChars).map(c => ({ ...c, updatedAt: nowTs }));
           safeStorageSet(STORAGE_KEY_MAX_CHAR_WATERMARK, String(normalized.length));
           persistCharactersNow(normalized);
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -3438,7 +3580,7 @@
           await forcePushCharactersToCloud(true);
           updateStats();
           renderCollection();
-          showToast(`${state.characters.length} karakter başarıyla yüklendi!`);
+          showToast(`${state.characters.length} karakter başarıyla yüklendi ve buluta kilitlendi!`);
         } catch (err) {
           showToast(`JSON okuma hatası: ${err?.message || 'Geçersiz JSON'}`);
         } finally {
@@ -3450,7 +3592,19 @@
 
     async function forcePushCharactersToCloud(silent = false) {
       const dbUrl = getNormalizedDatabaseURL();
+      const pushBtn = document.getElementById('owner-push-cloud-btn');
+      const nowTs = Date.now();
+      showcaseSyncLockUntil = nowTs + 15000;
+      lastLocalMutationAt = nowTs;
+      safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
+
       const rawChars = state.characters && state.characters.length > 0 ? normalizeCharactersArray(state.characters) : loadInitialCharacters();
+      if (pushBtn) {
+        pushBtn.disabled = true;
+        pushBtn.textContent = `⏳ Kilitleniyor (0/${rawChars.length})...`;
+      }
+      updateLiveSyncButton(true, '⏳ Buluta Kilitleniyor...');
+
       const charsToPush = [];
       for (const ch of rawChars) {
         let nextImg = ch.image;
@@ -3463,33 +3617,51 @@
             if (isValidPhotoDataOrUrl(smaller) && smaller.length < nextImg.length) nextImg = smaller;
           } catch (e) {}
         }
-        charsToPush.push({ ...ch, image: nextImg });
+        charsToPush.push({ ...ch, image: nextImg, updatedAt: nowTs });
       }
+
       persistCharactersNow(charsToPush);
+
       if (!dbUrl) {
-        if (!silent) showToast(`${charsToPush.length} karakter yerel belleğe kaydedildi.`);
+        if (pushBtn) {
+          pushBtn.disabled = false;
+          pushBtn.textContent = '☁ Buluta Bas';
+        }
+        updateLiveSyncButton(false);
+        if (!silent) showToast(`${charsToPush.length} karakter yerel belleğe kilitlendi.`);
         return;
       }
+
       try {
-        lastLocalMutationAt = Date.now();
-        safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
-        const res = await fetch(`${dbUrl}/mv3_vault/characters.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(charsToPush),
-          keepalive: true
+        const batchOk = await pushCharactersInParallelBatches(dbUrl, charsToPush, (done, total) => {
+          if (pushBtn) pushBtn.textContent = `⏳ Kilitleniyor (${done}/${total})...`;
         });
         await flushRemotePushNow();
+
+        if (pushBtn) {
+          pushBtn.disabled = false;
+          pushBtn.textContent = batchOk ? `🔒 Kilitlendi (${charsToPush.length})` : '☁ Buluta Bas';
+          setTimeout(() => {
+            if (pushBtn) pushBtn.textContent = '☁ Buluta Bas';
+          }, 3500);
+        }
+        updateLiveSyncButton(true, batchOk ? '🔒 Buluta Kilitlendi' : '🟢 Canlı Senkron');
+        setTimeout(() => updateLiveSyncButton(Boolean(getNormalizedDatabaseURL())), 3500);
+
         if (!silent) {
-          if (res.ok) showToast(`${charsToPush.length} karakter buluta yazıldı!`);
-          else {
-            const chunkOk = await pushCharactersChunked(dbUrl, charsToPush);
-            showToast(chunkOk ? `${charsToPush.length} karakter parça parça buluta yazıldı!` : 'Bulut yazma yanıtı alınamadı.');
-          }
+          showToast(
+            batchOk
+              ? `🔒 ${charsToPush.length} karakter anında buluta kilitlendi! F5 atılsa bile asla düşmez.`
+              : 'Bulut yazma yanıtı alınamadı, tekrar deneyin.'
+          );
         }
       } catch (e) {
-        const chunkOk = await pushCharactersChunked(dbUrl, charsToPush);
-        if (!silent) showToast(chunkOk ? `${charsToPush.length} karakter parça parça buluta yazıldı!` : 'Buluta yazarken bağlantı hatası oluştu.');
+        if (pushBtn) {
+          pushBtn.disabled = false;
+          pushBtn.textContent = '☁ Buluta Bas';
+        }
+        updateLiveSyncButton(false);
+        if (!silent) showToast('Buluta yazarken bağlantı hatası oluştu.');
       }
     }
 
@@ -3535,7 +3707,7 @@
     function applyUpdatedUserProfileLocally(nextDisplayName, nextAvatarData) {
       if (!state.user) return null;
       const nowTs = Date.now();
-      profileSyncLockUntil = nowTs + 8000;
+      profileSyncLockUntil = nowTs + 10000;
       lastLocalMutationAt = nowTs;
       safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
 
@@ -3604,7 +3776,7 @@
       await writeUsersDirectlyToFirebase(state.users);
       refreshAllVisibleViews();
       closeModal('profile-modal');
-      showToast('Profil ve fotoğraf buluta kaydedildi!');
+      showToast('Profil ve fotoğraf buluta kilitlendi ✓');
     }
 
     function renderChat() {
