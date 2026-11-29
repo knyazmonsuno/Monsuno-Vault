@@ -734,12 +734,15 @@
     const IDB_STORE = 'vault_kv';
     const IDB_KEY_CHARACTERS = 'characters_full_list';
     const IDB_KEY_SNAPSHOT = 'full_vault_snapshot';
-    const STORAGE_KEY_CHARACTERS = 'mv3_characters_v2';
+    const LEGACY_CHAR_STORAGE_KEYS = [
+      'mv3_characters_v2',
+      'mv3_characters',
+      'mv3_owner_characters_lock_v1',
+      'mv3_char_images_map_v1'
+    ];
     const STORAGE_KEY_MUTATION_TS = 'mv3_last_mutation_at';
     const STORAGE_KEY_QUEUE_TS = 'mv3_queue_mutation_at';
     const STORAGE_KEY_DECISIONS = 'mv3_slot_decisions_v1';
-    const STORAGE_KEY_OWNER_CHAR_SNAPSHOT = 'mv3_owner_characters_lock_v1';
-    const STORAGE_KEY_CHAR_IMAGES = 'mv3_char_images_map_v1';
     const STORAGE_KEY_MAX_CHAR_WATERMARK = 'mv3_max_showcase_count_v1';
     const STORAGE_KEY_DISMISSED_REPORTS = 'mv3_dismissed_report_ids_v1';
     const STORAGE_KEY_DELETED_CHAT = 'mv3_deleted_chat_ids_v1';
@@ -1720,21 +1723,102 @@
     };
 
     function safeStorageSet(key, valueStr) {
-      const protectedCharacterKeys = new Set([
-        STORAGE_KEY_CHARACTERS,
-        'mv3_characters',
-        STORAGE_KEY_OWNER_CHAR_SNAPSHOT,
-        STORAGE_KEY_CHAR_IMAGES,
-        STORAGE_KEY_MAX_CHAR_WATERMARK
-      ]);
+      if (LEGACY_CHAR_STORAGE_KEYS.includes(key)) {
+        return false;
+      }
       try {
         localStorage.setItem(key, valueStr);
         return true;
       } catch (err) {
-        if (protectedCharacterKeys.has(key) && Array.isArray(state?.characters) && state.characters.length > 0) {
-          // 5MB sınırında bile bellekteki ve IndexedDB'deki karakter listelerini asla silme
+        try {
+          localStorage.removeItem('mv3_photo_chat');
+          localStorage.removeItem('mv3_market');
+          localStorage.removeItem('mv3_dismissed_queue_ids');
+          localStorage.setItem(key, valueStr);
+          return true;
+        } catch (err2) {
+          if (key === 'mv3_users' || key === 'mv3_current_user') {
+            try {
+              localStorage.removeItem('mv3_queue');
+              localStorage.removeItem('mv3_chat');
+              localStorage.setItem(key, valueStr);
+              return true;
+            } catch (err3) {
+              return false;
+            }
+          }
           return false;
         }
+      }
+    }
+
+    function purgeLegacyCharacterStorageKeys() {
+      LEGACY_CHAR_STORAGE_KEYS.forEach(k => {
+        try { localStorage.removeItem(k); } catch (e) {}
+      });
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function isValidPhotoDataOrUrl(val) {
+      if (typeof val !== 'string') return false;
+      const s = val.trim();
+      if (!s) return false;
+      if (s.startsWith('data:image/')) return s.length > 64;
+      if (s.startsWith('blob:')) return s.length > 10;
+      if (/^https?:\/\//i.test(s)) return true;
+      return false;
+    }
+
+    function normalizeCharactersArray(list) {
+      if (!Array.isArray(list) || list.length === 0) {
+        return INITIAL_CHARACTERS.map(c => ({ ...c }));
+      }
+      return list
+        .filter(item => item && typeof item === 'object' && item.id && item.name)
+        .map(item => {
+          const idStr = String(item.id);
+          const upperName = String(item.name).trim().toUpperCase();
+          const defaultPlaceholder = `https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(upperName)}`;
+          const rawImg = typeof item.image === 'string' ? item.image.trim() : '';
+          const resolvedImg = isValidPhotoDataOrUrl(rawImg) ? rawImg : defaultPlaceholder;
+          return {
+            id: idStr,
+            name: upperName,
+            faction: FACTION_STYLES[item.faction] ? item.faction : 'Core-Tech',
+            noCapsule: Boolean(item.noCapsule),
+            image: resolvedImg,
+            updatedAt: Number(item.updatedAt || 0),
+            locked: Boolean(item.locked)
+          };
+        });
+    }
+
+    function updateShowcaseWatermark(charList) {
+      try {
+        const count = Array.isArray(charList) ? charList.length : 0;
+        const prev = Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0);
+        if (count > prev) {
+          safeStorageSet(STORAGE_KEY_MAX_CHAR_WATERMARK, String(count));
+        }
+      } catch (e) {}
+    }
+
+    function persistCharactersNow(nextList) {
+      state.characters = normalizeCharactersArray(nextList);
+      updateShowcaseWatermark(state.characters);
+      purgeLegacyCharacterStorageKeys();
+      // Karakterler yalnızca sınırsız IndexedDB deposunda tutulur (5MB localStorage sınırına asla takılmaz)
+      idbSet(IDB_KEY_CHARACTERS, state.characters);
+      idbSet(IDB_KEY_SNAPSHOT, buildSnapshotPayload(lastLocalMutationAt || Date.now(), lastQueueMutationAt || Date.now()));
+    }
         try {
           localStorage.removeItem('mv3_photo_chat');
           localStorage.removeItem('mv3_market');
@@ -2002,10 +2086,9 @@
     function mergeCharactersLists(localList, remoteList, preferLocal = false) {
       const normLocal = normalizeCharactersArray(localList);
       const normRemote = normalizeCharactersArray(remoteList);
-      const lockedOwnerChars = normalizeCharactersArray(loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, []));
       const idMap = new Map();
       const nameMap = new Map();
-      const isWithinProtectionWindow = Date.now() < showcaseSyncLockUntil || (Date.now() - lastLocalMutationAt) < 10000;
+      const isWithinProtectionWindow = Date.now() < showcaseSyncLockUntil || (Date.now() - lastLocalMutationAt) < 8000;
 
       const pickBetterImage = (aImg, bImg, fallbackName = 'MONSUNO') => {
         const aIsReal = isValidPhotoDataOrUrl(aImg) && !String(aImg).includes('placehold.co');
@@ -2028,6 +2111,111 @@
           if (keyByName) nameMap.set(keyByName, fresh);
           return;
         }
+        const bestImg = pickBetterImage(existing.image, item.image, existing.name || item.name);
+        const existingTs = Number(existing.updatedAt || 0);
+        const incomingTs = Number(item.updatedAt || 0);
+
+        let keepExisting = true;
+        if (existing._fromLocal && !sourceIsLocal) {
+          if (preferLocal || isWithinProtectionWindow) {
+            keepExisting = true;
+          } else if (existing.locked && !item.locked && existingTs >= incomingTs) {
+            keepExisting = true;
+          } else if (existingTs > incomingTs) {
+            keepExisting = true;
+          } else if (incomingTs > existingTs) {
+            keepExisting = false;
+          } else {
+            keepExisting = true;
+          }
+        } else if (incomingTs > existingTs) {
+          keepExisting = false;
+        } else if (existingTs > incomingTs) {
+          keepExisting = true;
+        } else {
+          keepExisting = Boolean(preferLocal || isWithinProtectionWindow || existing._fromLocal || existing.locked);
+        }
+
+        const winner = keepExisting ? existing : item;
+        const mergedItem = {
+          ...existing,
+          ...item,
+          id: existing.id,
+          name: winner.name,
+          faction: winner.faction,
+          noCapsule: winner.noCapsule,
+          locked: Boolean(existing.locked || item.locked),
+          updatedAt: Math.max(existingTs, incomingTs),
+          image: bestImg,
+          _fromLocal: existing._fromLocal || sourceIsLocal
+        };
+        idMap.set(existing.id, mergedItem);
+        if (item.id !== existing.id) idMap.set(item.id, mergedItem);
+        if (keyByName) nameMap.set(keyByName, mergedItem);
+      };
+
+      normLocal.forEach(item => addItem(item, true));
+      if (!isWithinProtectionWindow) {
+        normRemote.forEach(item => addItem(item, false));
+      }
+
+      const uniqueChars = [];
+      const seenObjs = new Set();
+      idMap.forEach((val) => {
+        if (val && val.id && !seenObjs.has(val)) {
+          seenObjs.add(val);
+          const { _fromLocal, ...cleanChar } = val;
+          uniqueChars.push(cleanChar);
+        }
+      });
+
+      return uniqueChars.length > 0 ? uniqueChars : INITIAL_CHARACTERS.map(c => ({ ...c }));
+    }
+
+    async function readCharactersFromIndexedDB() {
+      const idbChars = await idbGet(IDB_KEY_CHARACTERS);
+      const idbSnap = await idbGet(IDB_KEY_SNAPSHOT);
+      const candidates = [idbChars, idbSnap?.characters]
+        .filter(arr => Array.isArray(arr) && arr.length > 0)
+        .map(arr => normalizeCharactersArray(arr));
+      if (!candidates.length) return [];
+      candidates.sort((a, b) => b.length - a.length);
+      let base = candidates[0];
+      for (let i = 1; i < candidates.length; i++) {
+        base = mergeCharactersLists(base, candidates[i], true);
+      }
+      updateShowcaseWatermark(base);
+      return base;
+    }
+
+    async function fetchCharactersDirectlyFromFirebase() {
+      const dbUrl = getNormalizedDatabaseURL();
+      if (!dbUrl) return [];
+      try {
+        const cacheBust = `_t=${Date.now()}`;
+        const [charsRes, byIdRes] = await Promise.all([
+          fetch(`${dbUrl}/mv3_vault/characters.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
+          fetch(`${dbUrl}/mv3_vault/charactersById.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null)
+        ]);
+        let directArr = [];
+        if (charsRes && charsRes.ok) {
+          const cData = await charsRes.json().catch(() => null);
+          if (Array.isArray(cData)) directArr = cData.filter(Boolean);
+          else if (cData && typeof cData === 'object') directArr = Object.values(cData).filter(Boolean);
+        }
+        let byIdArr = [];
+        if (byIdRes && byIdRes.ok) {
+          const bData = await byIdRes.json().catch(() => null);
+          if (bData && typeof bData === 'object') byIdArr = Object.values(bData).filter(Boolean);
+        }
+        if (byIdArr.length > 0 && directArr.length > 0) {
+          return mergeCharactersLists(byIdArr, directArr, false);
+        }
+        if (byIdArr.length > 0) return normalizeCharactersArray(byIdArr);
+        if (directArr.length > 0) return normalizeCharactersArray(directArr);
+      } catch (e) {}
+      return [];
+    }
         const bestImg = pickBetterImage(existing.image, item.image, existing.name || item.name);
         const existingTs = Number(existing.updatedAt || 0);
         const incomingTs = Number(item.updatedAt || 0);
@@ -2266,7 +2454,7 @@
       liveDbUrl: DEFAULT_LIVE_DB_URL,
       user: loadJSON('mv3_current_user', null),
       users: storedUsers,
-      characters: loadInitialCharacters(),
+      characters: INITIAL_CHARACTERS.map(c => ({ ...c })),
       userCollections: loadJSON('mv3_user_collections', {}),
       slotDecisions: initialDecisionsMap,
       queue: deduplicateQueueItems(loadJSON('mv3_queue', []), initialDismissedQueueIds, initialDecisionsMap),
@@ -2317,6 +2505,7 @@
 
     function saveState(isMutation = true, queueMutation = false, immediateRemote = false) {
       try {
+        purgeLegacyCharacterStorageKeys();
         safeStorageSet('mv3_lang', state.lang);
         safeStorageSet('mv3_active_section', JSON.stringify(state.activeSection));
         safeStorageSet('mv3_faction_filter', JSON.stringify(state.activeFactionFilter));
@@ -2330,14 +2519,8 @@
         }
 
         safeStorageSet('mv3_users', JSON.stringify(state.users));
-        syncCharImagesMap(state.characters);
         updateShowcaseWatermark(state.characters);
         idbSet(IDB_KEY_CHARACTERS, state.characters);
-        safeStorageSet(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
-        safeStorageSet('mv3_characters', JSON.stringify(state.characters));
-        if (state.characters.length > 1) {
-          safeStorageSet(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
-        }
         safeStorageSet('mv3_user_collections', JSON.stringify(state.userCollections));
         safeStorageSet(STORAGE_KEY_DECISIONS, JSON.stringify(state.slotDecisions));
         safeStorageSet('mv3_dismissed_queue_ids', JSON.stringify(state.dismissedQueueIds || []));
@@ -2868,9 +3051,6 @@
       else if (event.key === STORAGE_KEY_DECISIONS) { state.slotDecisions = loadJSON(STORAGE_KEY_DECISIONS, {}); applyRecordedDecisionsToCollections(); state.queue = deduplicateQueueItems(state.queue, state.dismissedQueueIds, state.slotDecisions); }
       else if (event.key === 'mv3_queue') { state.queue = deduplicateQueueItems(loadJSON('mv3_queue', []), state.dismissedQueueIds, state.slotDecisions); }
       else if (event.key === 'mv3_users') { state.users = normalizeUsersArray(loadJSON('mv3_users', state.users)); }
-      else if (event.key === STORAGE_KEY_CHARACTERS || event.key === STORAGE_KEY_CHAR_IMAGES || event.key === STORAGE_KEY_OWNER_CHAR_SNAPSHOT) {
-        state.characters = mergeCharactersLists(state.characters, loadInitialCharacters(), true);
-      }
       else if (event.key === 'mv3_chat') { state.chat = loadJSON('mv3_chat', []); }
       else if (event.key === 'mv3_photo_chat') { state.photoChat = loadJSON('mv3_photo_chat', []); }
       else if (event.key === 'mv3_market') { state.market = loadJSON('mv3_market', []); }
@@ -3381,7 +3561,7 @@
       const fileInput = document.getElementById('new-char-file');
       const finish = (imgData) => {
         const nowTs = Date.now();
-        showcaseSyncLockUntil = nowTs + 10000;
+        showcaseSyncLockUntil = nowTs + 8000;
         const newChar = {
           id: 'char-' + nowTs + '-' + Math.random().toString(36).slice(2, 6),
           name,
@@ -3529,7 +3709,7 @@
       const fileInput = document.getElementById(`edit-file-${charId}`);
       const apply = async (newImage = null) => {
         const nowTs = Date.now();
-        showcaseSyncLockUntil = nowTs + 10000;
+        showcaseSyncLockUntil = nowTs + 8000;
         lastLocalMutationAt = nowTs;
         safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
         let editedCharObj = null;
@@ -3561,7 +3741,7 @@
     async function saveAllCharacterEdits() {
       if (!isOwner(state.user?.username)) return;
       const nowTs = Date.now();
-      showcaseSyncLockUntil = nowTs + 10000;
+      showcaseSyncLockUntil = nowTs + 8000;
       lastLocalMutationAt = nowTs;
       safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
 
@@ -3609,7 +3789,7 @@
     function deleteCharacter(charId) {
       const draftsBeforeDelete = captureUnsavedShowcaseDrafts();
       delete draftsBeforeDelete[charId];
-      showcaseSyncLockUntil = Date.now() + 10000;
+      showcaseSyncLockUntil = Date.now() + 8000;
       const filtered = state.characters.filter(c => c.id !== charId);
       safeStorageSet(STORAGE_KEY_MAX_CHAR_WATERMARK, String(filtered.length));
       persistCharactersNow(filtered);
@@ -3620,6 +3800,16 @@
       renderCollection();
       openEditShowcaseModal(draftsBeforeDelete);
       showToast('Karakter silindi.');
+    }
+
+    async function collectAllFullCharacterSources() {
+      const idbChars = await readCharactersFromIndexedDB();
+      const liveChars = Array.isArray(state?.characters) ? state.characters : [];
+      if (idbChars.length > 0 && liveChars.length > 0) {
+        return mergeCharactersLists(idbChars, liveChars, true);
+      }
+      if (idbChars.length > 0) return idbChars;
+      return normalizeCharactersArray(liveChars);
     }
 
     async function collectAllFullCharacterSources() {
@@ -3825,7 +4015,7 @@
     function applyUpdatedUserProfileLocally(nextDisplayName, nextAvatarData) {
       if (!state.user) return null;
       const nowTs = Date.now();
-      profileSyncLockUntil = nowTs + 10000;
+      profileSyncLockUntil = nowTs + 8000;
       lastLocalMutationAt = nowTs;
       safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
 
@@ -4575,14 +4765,23 @@
     }
 
     async function initApp() {
+      // 5MB sınırına takılıp 11 karakterlik kesik liste tutan eski localStorage anahtarlarını temizle
+      purgeLegacyCharacterStorageKeys();
       applyRecordedDecisionsToCollections();
       state.queue = deduplicateQueueItems(state.queue, state.dismissedQueueIds, state.slotDecisions);
-      state.characters = loadInitialCharacters();
+
+      // Vitrin veya sayaçlar çizilmeden önce sınırsız IndexedDB deposunu tam olarak bekle
+      let bootChars = await readCharactersFromIndexedDB();
+      if (!bootChars.length && getNormalizedDatabaseURL()) {
+        bootChars = await fetchCharactersDirectlyFromFirebase();
+      }
+      state.characters = bootChars.length > 0 ? bootChars : INITIAL_CHARACTERS.map(c => ({ ...c }));
       persistCharactersNow(state.characters);
+
       applyLanguage();
       updateLiveSyncButton(Boolean(getNormalizedDatabaseURL()));
       if (state.user) bootAuthenticatedApp();
-      await hydrateFromIndexedDBOnBoot();
+
       if (getNormalizedDatabaseURL()) {
         pullRemoteSharedState(false, true);
         setInterval(() => pullRemoteSharedState(false, false), 1500);
