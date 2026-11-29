@@ -745,6 +745,7 @@
     let lastLocalMutationAt = Number(localStorage.getItem(STORAGE_KEY_MUTATION_TS) || 0);
     let lastQueueMutationAt = Number(localStorage.getItem(STORAGE_KEY_QUEUE_TS) || 0);
     let showcaseSyncLockUntil = 0;
+    let profileSyncLockUntil = 0;
     let remotePushTimer = null;
     let isRemotePullInFlight = false;
     let chatUserScrolledUp = false;
@@ -1654,6 +1655,8 @@
       displayName: 'Knyaz Monsuno',
       password: OWNER_PASSWORD,
       avatar: 'https://placehold.co/96x96/facc15/0f172a?text=KM',
+      avatarUpdatedAt: 0,
+      profileUpdatedAt: 0,
       banned: false
     };
 
@@ -1666,9 +1669,20 @@
           localStorage.removeItem(STORAGE_KEY_CHAR_IMAGES);
           localStorage.removeItem('mv3_photo_chat');
           localStorage.removeItem('mv3_market');
+          localStorage.removeItem('mv3_dismissed_queue_ids');
           localStorage.setItem(key, valueStr);
           return true;
         } catch (err2) {
+          if (key === 'mv3_users' || key === 'mv3_current_user') {
+            try {
+              localStorage.removeItem('mv3_queue');
+              localStorage.removeItem('mv3_chat');
+              localStorage.setItem(key, valueStr);
+              return true;
+            } catch (err3) {
+              return false;
+            }
+          }
           return false;
         }
       }
@@ -2019,11 +2033,63 @@
           displayName: existingOwner.displayName || DEFAULT_OWNER_USER.displayName,
           password: OWNER_PASSWORD,
           avatar: isValidPhotoDataOrUrl(existingOwner.avatar) ? existingOwner.avatar : DEFAULT_OWNER_USER.avatar,
+          avatarUpdatedAt: Number(existingOwner.avatarUpdatedAt || 0),
+          profileUpdatedAt: Number(existingOwner.profileUpdatedAt || 0),
           banned: false
         };
         return list;
       }
       return [{ ...DEFAULT_OWNER_USER }, ...list];
+    }
+
+    function mergeUsersByAvatarTimestamp(localUsers, remoteUsers) {
+      const normLocal = normalizeUsersArray(localUsers);
+      const normRemote = normalizeUsersArray(remoteUsers);
+      const isProfileLocked = Date.now() < profileSyncLockUntil;
+      const activeUsername = (state.user?.username || '').trim().toLowerCase();
+      const userMap = new Map();
+
+      normLocal.forEach(u => {
+        userMap.set(u.username.trim().toLowerCase(), { ...u });
+      });
+
+      normRemote.forEach(remU => {
+        const key = remU.username.trim().toLowerCase();
+        const locU = userMap.get(key);
+        if (!locU) {
+          userMap.set(key, { ...remU });
+          return;
+        }
+        if (isProfileLocked && key === activeUsername) {
+          userMap.set(key, { ...locU });
+          return;
+        }
+        const locAvTs = Number(locU.avatarUpdatedAt || locU.profileUpdatedAt || 0);
+        const remAvTs = Number(remU.avatarUpdatedAt || remU.profileUpdatedAt || 0);
+        const locProfTs = Number(locU.profileUpdatedAt || locAvTs);
+        const remProfTs = Number(remU.profileUpdatedAt || remAvTs);
+
+        const chosenAvatar = remAvTs > locAvTs && isValidPhotoDataOrUrl(remU.avatar)
+          ? remU.avatar
+          : (isValidPhotoDataOrUrl(locU.avatar) ? locU.avatar : remU.avatar);
+        const chosenDisplayName = remProfTs > locProfTs && remU.displayName
+          ? remU.displayName
+          : (locU.displayName || remU.displayName);
+
+        userMap.set(key, {
+          ...locU,
+          ...remU,
+          username: isOwner(key) ? OWNER_USERNAME : (locU.username || remU.username),
+          password: isOwner(key) ? OWNER_PASSWORD : (remProfTs > locProfTs ? (remU.password || locU.password) : (locU.password || remU.password)),
+          displayName: chosenDisplayName,
+          avatar: chosenAvatar,
+          avatarUpdatedAt: Math.max(locAvTs, remAvTs),
+          profileUpdatedAt: Math.max(locProfTs, remProfTs),
+          banned: isOwner(key) ? false : Boolean(remProfTs >= locProfTs ? remU.banned : locU.banned)
+        });
+      });
+
+      return normalizeUsersArray(Array.from(userMap.values()));
     }
 
     const initialDismissedQueueIds = loadJSON('mv3_dismissed_queue_ids', []);
@@ -2403,7 +2469,7 @@
         updateLiveSyncButton(false);
         return;
       }
-      if (!showStatus && !isInitialBoot && Date.now() < showcaseSyncLockUntil) {
+      if (!showStatus && !isInitialBoot && (Date.now() < showcaseSyncLockUntil || Date.now() < profileSyncLockUntil)) {
         return;
       }
       if (isRemotePullInFlight && !isInitialBoot) return;
@@ -2480,12 +2546,7 @@
       let changed = false;
 
       if (Array.isArray(snapshot.users) && snapshot.users.length > 0) {
-        const mergedUsers = normalizeUsersArray(snapshot.users);
-        state.users.forEach(localU => {
-          if (!mergedUsers.some(u => u.username.toLowerCase() === localU.username.toLowerCase())) {
-            mergedUsers.push(localU);
-          }
-        });
+        const mergedUsers = mergeUsersByAvatarTimestamp(state.users, snapshot.users);
         if (JSON.stringify(mergedUsers) !== JSON.stringify(state.users)) {
           state.users = mergedUsers;
           safeStorageSet('mv3_users', JSON.stringify(state.users));
@@ -2733,6 +2794,8 @@
         displayName,
         password,
         avatar: `https://placehold.co/96x96/1e293b/38bdf8?text=${encodeURIComponent(displayName.slice(0, 2).toUpperCase())}`,
+        avatarUpdatedAt: Date.now(),
+        profileUpdatedAt: Date.now(),
         banned: false
       };
       state.users.push(newUser);
@@ -3433,34 +3496,115 @@
     function openProfileModal() {
       if (!state.user) return;
       state.pendingProfileAvatar = null;
+      const fileInput = document.querySelector('#profile-modal input[type="file"]');
+      if (fileInput) fileInput.value = '';
       document.getElementById('profile-preview-avatar').src = state.user.avatar || 'https://placehold.co/96x96/1e293b/38bdf8?text=U';
       document.getElementById('profile-displayname-input').value = state.user.displayName || '';
       openModal('profile-modal');
     }
 
+    async function writeUsersDirectlyToFirebase(updatedUsers) {
+      const dbUrl = getNormalizedDatabaseURL();
+      if (!dbUrl) return false;
+      const nowTs = Date.now();
+      try {
+        const [usersRes, tsRes] = await Promise.all([
+          fetch(`${dbUrl}/mv3_vault/users.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedUsers),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/ts.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(nowTs),
+            keepalive: true
+          })
+        ]);
+        if (usersRes.ok && tsRes.ok) {
+          updateLiveSyncButton(true);
+          return true;
+        }
+        return false;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function applyUpdatedUserProfileLocally(nextDisplayName, nextAvatarData) {
+      if (!state.user) return null;
+      const nowTs = Date.now();
+      profileSyncLockUntil = nowTs + 8000;
+      lastLocalMutationAt = nowTs;
+      safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
+
+      const updatedUser = {
+        ...state.user,
+        displayName: nextDisplayName || state.user.displayName,
+        avatar: isValidPhotoDataOrUrl(nextAvatarData) ? nextAvatarData : state.user.avatar,
+        avatarUpdatedAt: isValidPhotoDataOrUrl(nextAvatarData) ? nowTs : Number(state.user.avatarUpdatedAt || 0),
+        profileUpdatedAt: nowTs
+      };
+
+      state.user = updatedUser;
+      state.users = normalizeUsersArray(
+        state.users.map(u => u.username.toLowerCase() === updatedUser.username.toLowerCase() ? { ...updatedUser } : u)
+      );
+
+      safeStorageSet('mv3_current_user', JSON.stringify(state.user));
+      safeStorageSet('mv3_users', JSON.stringify(state.users));
+
+      const headerAvatarEl = document.getElementById('header-user-avatar');
+      const previewAvatarEl = document.getElementById('profile-preview-avatar');
+      const headerLabelEl = document.getElementById('header-user-label');
+      if (headerAvatarEl && state.user.avatar) headerAvatarEl.src = state.user.avatar;
+      if (previewAvatarEl && state.user.avatar) previewAvatarEl.src = state.user.avatar;
+      if (headerLabelEl) {
+        headerLabelEl.innerHTML = `${escapeHTML(state.user.displayName)} ${verifiedBadgeHTML(state.user.username)}`;
+      }
+      return updatedUser;
+    }
+
     function handleProfilePhotoChange(event) {
       const file = event?.target?.files?.[0];
-      if (!file) return;
-      compressImageFile(file, 256, 0.82).then(img => {
-        if (img) {
-          state.pendingProfileAvatar = img;
-          document.getElementById('profile-preview-avatar').src = img;
+      if (!file || !state.user) return;
+      compressImageFile(file, 160, 0.78).then(async (img) => {
+        if (!img || !isValidPhotoDataOrUrl(img)) {
+          showToast('Profil fotoğrafı okunamadı.');
+          return;
         }
+        state.pendingProfileAvatar = img;
+        applyUpdatedUserProfileLocally(state.user.displayName, img);
+        saveState(true, false, true);
+        await writeUsersDirectlyToFirebase(state.users);
+        showToast('Profil fotoğrafı güncellendi.');
       });
     }
 
-    function handleSaveProfile(event) {
+    async function handleSaveProfile(event) {
       event.preventDefault();
       if (!state.user) return;
       const nextName = (document.getElementById('profile-displayname-input')?.value || '').trim();
       if (!nextName) return;
-      state.user.displayName = nextName;
-      if (state.pendingProfileAvatar) state.user.avatar = state.pendingProfileAvatar;
-      state.users = state.users.map(u => u.username.toLowerCase() === state.user.username.toLowerCase() ? { ...state.user } : u);
+
+      const fileInput = document.querySelector('#profile-modal input[type="file"]');
+      let avatarToSave = state.pendingProfileAvatar || state.user.avatar;
+
+      if (!state.pendingProfileAvatar && fileInput?.files?.[0]) {
+        const compressed = await compressImageFile(fileInput.files[0], 160, 0.78);
+        if (isValidPhotoDataOrUrl(compressed)) {
+          avatarToSave = compressed;
+        }
+      }
+
+      applyUpdatedUserProfileLocally(nextName, avatarToSave);
+      state.pendingProfileAvatar = null;
       saveState(true, false, true);
-      bootAuthenticatedApp();
+      await writeUsersDirectlyToFirebase(state.users);
+      refreshAllVisibleViews();
       closeModal('profile-modal');
-      showToast('Profil güncellendi.');
+      showToast('Profil ve fotoğraf buluta kaydedildi!');
     }
 
     function renderChat() {
