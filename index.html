@@ -585,11 +585,22 @@
   <!-- Vitrin Düzenleme / Silme Modalı (Sadece Admin) -->
   <div id="edit-showcase-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-panel w-full max-w-xl rounded-3xl p-5 sm:p-6 border border-slate-700 space-y-4 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <h3 class="font-display font-black text-base text-white">VİTRİN KARAKTERLERİNİ DÜZENLE / SİL</h3>
-        <button type="button" onclick="closeModal('edit-showcase-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">✕</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="saveAllCharacterEdits()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-extrabold text-slate-950 transition">
+            ✓ Tüm Değişiklikleri Kaydet
+          </button>
+          <button type="button" onclick="closeModal('edit-showcase-modal')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">✕</button>
+        </div>
       </div>
       <div id="edit-showcase-list" class="space-y-4"></div>
+      <div class="pt-3 border-t border-slate-800 flex justify-end gap-2">
+        <button type="button" onclick="closeModal('edit-showcase-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Kapat</button>
+        <button type="button" onclick="saveAllCharacterEdits()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-extrabold text-slate-950 transition">
+          ✓ Tüm Değişiklikleri Kaydet
+        </button>
+      </div>
     </div>
   </div>
 
@@ -602,20 +613,20 @@
       </div>
       <form onsubmit="handleSaveProfile(event)" class="space-y-4">
         <div class="flex items-center gap-4">
-          <img id="profile-preview-avatar" src="" alt="Önizleme"
+          <img id="profile-preview-avatar" src="https://placehold.co/96x96/1e293b/38bdf8?text=U" alt="PP"
+            onerror="this.src='https://placehold.co/96x96/1e293b/38bdf8?text=U'"
             class="w-16 h-16 rounded-full object-cover border-2 border-core-400" />
           <div class="flex-1">
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Profil Fotoğrafı (PP)</label>
-            <input id="profile-avatar-file" type="file" accept="image/*" onchange="handleProfilePhotoChange(event)"
-              class="block w-full text-xs text-slate-400" />
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Profil Fotoğrafı</label>
+            <input type="file" accept="image/*" onchange="handleProfilePhotoChange(event)" class="text-xs text-slate-400 w-full" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Görünen Ad</label>
+          <label for="profile-displayname-input" class="block text-xs font-semibold text-slate-300 mb-1">Görünen Ad</label>
           <input id="profile-displayname-input" type="text" required
             class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
         </div>
-        <div class="flex justify-end gap-2">
+        <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('profile-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">İptal</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-core-600 hover:bg-core-500 text-xs font-extrabold text-white">Kaydet</button>
         </div>
@@ -623,41 +634,30 @@
     </div>
   </div>
 
-  <!-- Kullanıcı Koleksiyonu & Admin İnceleme Modalı -->
-  <div id="user-inspect-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel w-full max-w-2xl rounded-3xl p-5 sm:p-6 border border-slate-700 space-y-4 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div id="inspect-modal-header" class="flex items-center gap-3"></div>
-        <button type="button" onclick="closeModal('user-inspect-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">✕</button>
-      </div>
-      <div id="inspect-modal-body" class="space-y-4"></div>
-    </div>
-  </div>
-
-  <!-- Pazar Yeni İlan Modalı -->
+  <!-- Yeni Pazar İlanı Modalı -->
   <div id="create-listing-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel w-full max-w-md rounded-3xl p-5 sm:p-6 border border-slate-700 space-y-4">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-5 sm:p-6 border border-slate-700 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 data-i18n="createListingTitle" class="font-display font-black text-base text-white">YENİ PAZAR İLANI</h3>
         <button type="button" onclick="closeModal('create-listing-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">✕</button>
       </div>
-      <form onsubmit="handleCreateListing(event)" class="space-y-3.5">
+      <form onsubmit="handleCreateListing(event)" class="space-y-3">
         <div>
-          <label for="listing-title" data-i18n="listingTitleLabel" class="block text-xs font-semibold text-slate-300 mb-1">Başlık</label>
-          <input id="listing-title" type="text" required placeholder="Lock / Evo..."
-            class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+          <label data-i18n="listingTitleLabel" class="block text-xs font-semibold text-slate-300 mb-1">Başlık</label>
+          <input id="listing-title" type="text" required placeholder="Örn: Lock Figür + Kapsül"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 gap-2">
           <div>
-            <label for="listing-type" data-i18n="listingTypeLabel" class="block text-xs font-semibold text-slate-300 mb-1">Tür</label>
+            <label data-i18n="listingTypeLabel" class="block text-xs font-semibold text-slate-300 mb-1">Tür</label>
             <select id="listing-type" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
-              <option value="Takaslık">Takaslık</option>
-              <option value="Satılık">Satılık</option>
-              <option value="Aranıyor">Aranıyor</option>
+              <option value="Takaslık" data-i18n="typeTrade">Takaslık</option>
+              <option value="Satılık" data-i18n="typeSale">Satılık</option>
+              <option value="Aranıyor" data-i18n="typeWanted">Aranıyor</option>
             </select>
           </div>
           <div>
-            <label for="listing-currency" data-i18n="listingCurrencyLabel" class="block text-xs font-semibold text-slate-300 mb-1">Para Birimi</label>
+            <label data-i18n="listingCurrencyLabel" class="block text-xs font-semibold text-slate-300 mb-1">Para Birimi</label>
             <select id="listing-currency" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
               <option value="TL">TL (₺)</option>
               <option value="Dolar">Dolar ($)</option>
@@ -665,24 +665,24 @@
               <option value="Rupi">Rupi (₹)</option>
             </select>
           </div>
-          <div>
-            <label for="listing-price" data-i18n="listingPriceLabel" class="block text-xs font-semibold text-slate-300 mb-1">Fiyat / Not</label>
-            <input id="listing-price" type="text" required placeholder="450"
-              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
-          </div>
         </div>
         <div>
-          <label for="listing-link" data-i18n="listingLinkLabel" class="block text-xs font-semibold text-slate-300 mb-1">İlan / İletişim Linki (Opsiyonel)</label>
+          <label data-i18n="listingPriceLabel" class="block text-xs font-semibold text-slate-300 mb-1">Fiyat / Not</label>
+          <input id="listing-price" type="text" placeholder="Örn: 500 veya Takas"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+        </div>
+        <div>
+          <label data-i18n="listingLinkLabel" class="block text-xs font-semibold text-slate-300 mb-1">İlan / İletişim Linki (Opsiyonel)</label>
           <input id="listing-link" type="url" placeholder="https://..."
             class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
         </div>
         <div>
-          <label for="listing-photo" data-i18n="listingPhotoLabel" class="block text-xs font-semibold text-slate-300 mb-1">Ürün Fotoğrafı</label>
-          <input id="listing-photo" type="file" accept="image/*" class="block w-full text-xs text-slate-400" />
+          <label data-i18n="listingPhotoLabel" class="block text-xs font-semibold text-slate-300 mb-1">Ürün Fotoğrafı</label>
+          <input id="listing-photo" type="file" accept="image/*" class="text-xs text-slate-400 w-full" />
         </div>
         <div>
-          <label for="listing-desc" data-i18n="listingDescLabel" class="block text-xs font-semibold text-slate-300 mb-1">Açıklama</label>
-          <textarea id="listing-desc" rows="2" placeholder="..."
+          <label data-i18n="listingDescLabel" class="block text-xs font-semibold text-slate-300 mb-1">Açıklama</label>
+          <textarea id="listing-desc" rows="2" placeholder="Durum ve detaylar..."
             class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -693,33 +693,38 @@
     </div>
   </div>
 
-  <!-- Toast Bildirim Kutusu -->
-  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-[60] glass-panel px-4 py-3 rounded-2xl border border-core-400/50 text-xs font-bold text-white shadow-2xl"></div>
+  <!-- Kullanıcı Profil & Koleksiyon İnceleme Modalı -->
+  <div id="user-inspect-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 border border-slate-700 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div id="inspect-modal-header" class="flex items-center gap-3"></div>
+        <button type="button" onclick="closeModal('user-inspect-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">✕</button>
+      </div>
+      <div id="inspect-modal-body" class="space-y-2.5"></div>
+    </div>
+  </div>
 
-  <!-- Doğrulama Fotoğrafı Büyük Görüntüleme Modalı -->
-  <div id="photo-lightbox-modal" onclick="if(event.target===this)closePhotoLightbox()" class="hidden fixed inset-0 z-[70] bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
-    <div class="glass-panel w-full max-w-4xl rounded-3xl p-4 sm:p-6 border border-slate-700 space-y-4 max-h-[92vh] flex flex-col">
-      <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-3">
+  <!-- Fotoğraf Büyütme (Lightbox) Modalı -->
+  <div id="photo-lightbox-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl p-5 border border-slate-700 space-y-3">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
-          <h3 id="lightbox-title" class="font-display font-black text-sm sm:text-base text-white">DOĞRULAMA FOTOĞRAFI</h3>
+          <h3 id="lightbox-title" class="font-display font-black text-sm text-white">FOTOĞRAF İNCELEME</h3>
           <p id="lightbox-subtitle" class="text-xs text-slate-400"></p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="lightbox-zoom-toggle" onclick="toggleLightboxZoom()"
-            class="px-3 py-1.5 rounded-xl bg-core-600/20 hover:bg-core-600/30 text-core-300 border border-core-500/40 text-xs font-extrabold transition">
-            🔍 1.5x Yakınlaştır
-          </button>
-          <button type="button" onclick="closePhotoLightbox()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-white">
-            ✕ Kapat
-          </button>
+          <button id="lightbox-zoom-toggle" type="button" onclick="toggleLightboxZoom()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-core-300">🔍 1.5x Yakınlaştır</button>
+          <button type="button" onclick="closePhotoLightbox()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">✕</button>
         </div>
       </div>
-      <div class="flex-1 min-h-0 flex items-center justify-center bg-slate-950/90 rounded-2xl p-2 sm:p-4 border border-slate-800/80 overflow-auto">
-        <img id="lightbox-image" src="" alt="Büyük Doğrulama Fotoğrafı" onclick="toggleLightboxZoom()"
-          class="max-w-full max-h-[70vh] w-auto h-auto object-contain rounded-xl shadow-2xl select-none cursor-zoom-in transition-transform duration-200" />
+      <div class="w-full h-[55vh] bg-slate-950 rounded-2xl overflow-auto flex items-center justify-center p-3">
+        <img id="lightbox-image" src="" alt="Önizleme" class="max-w-full max-h-full object-contain transition-transform duration-200" />
       </div>
     </div>
   </div>
+
+  <!-- Bildirim Toast Kutusu -->
+  <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900/95 border border-core-400/50 text-xs font-extrabold text-white shadow-2xl"></div>
 
   <script>
     const OWNER_USERNAME = 'knyazmonsuno';
@@ -739,6 +744,7 @@
 
     let lastLocalMutationAt = Number(localStorage.getItem(STORAGE_KEY_MUTATION_TS) || 0);
     let lastQueueMutationAt = Number(localStorage.getItem(STORAGE_KEY_QUEUE_TS) || 0);
+    let showcaseSyncLockUntil = 0;
     let remotePushTimer = null;
     let isRemotePullInFlight = false;
     let chatUserScrolledUp = false;
@@ -1712,7 +1718,8 @@
             name: upperName,
             faction: FACTION_STYLES[item.faction] ? item.faction : 'Core-Tech',
             noCapsule: Boolean(item.noCapsule),
-            image: resolvedImg
+            image: resolvedImg,
+            updatedAt: Number(item.updatedAt || 0)
           };
         });
     }
@@ -1907,47 +1914,74 @@
       const lockedOwnerChars = normalizeCharactersArray(loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, []));
       const idMap = new Map();
       const nameMap = new Map();
+      const isWithinProtectionWindow = Date.now() < showcaseSyncLockUntil || (Date.now() - lastLocalMutationAt) < 8000;
 
       const pickBetterImage = (aImg, bImg, fallbackName = 'MONSUNO') => {
         const aIsReal = isValidPhotoDataOrUrl(aImg) && !String(aImg).includes('placehold.co');
         const bIsReal = isValidPhotoDataOrUrl(bImg) && !String(bImg).includes('placehold.co');
         if (aIsReal && !bIsReal) return String(aImg).trim();
         if (bIsReal && !aIsReal) return String(bImg).trim();
-        if (aIsReal && bIsReal) return preferLocal ? String(aImg).trim() : String(bImg).trim();
+        if (aIsReal && bIsReal) return (preferLocal || isWithinProtectionWindow) ? String(aImg).trim() : String(bImg).trim();
         return (isValidPhotoDataOrUrl(aImg) ? String(aImg).trim() : '') ||
           (isValidPhotoDataOrUrl(bImg) ? String(bImg).trim() : '') ||
           `https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(fallbackName)}`;
       };
 
-      const addItem = (item) => {
+      const addItem = (item, sourceIsLocal = false) => {
         if (!item || !item.id || !item.name) return;
         const keyByName = String(item.name).trim().toUpperCase();
         const existing = idMap.get(item.id) || nameMap.get(keyByName);
         if (!existing) {
-          const fresh = { ...item };
+          const fresh = { ...item, _fromLocal: sourceIsLocal };
           idMap.set(fresh.id, fresh);
           if (keyByName) nameMap.set(keyByName, fresh);
           return;
         }
         const bestImg = pickBetterImage(existing.image, item.image, existing.name || item.name);
-        const mergedItem = preferLocal
-          ? { ...item, ...existing, id: existing.id, image: bestImg }
-          : { ...existing, ...item, id: existing.id, image: bestImg };
+        const existingTs = Number(existing.updatedAt || 0);
+        const incomingTs = Number(item.updatedAt || 0);
+
+        let keepExisting = true;
+        if (existing._fromLocal && !sourceIsLocal && (preferLocal || isWithinProtectionWindow)) {
+          keepExisting = true;
+        } else if (incomingTs > existingTs) {
+          keepExisting = false;
+        } else if (existingTs > incomingTs) {
+          keepExisting = true;
+        } else {
+          keepExisting = Boolean(preferLocal || isWithinProtectionWindow || existing._fromLocal);
+        }
+
+        const winner = keepExisting ? existing : item;
+        const mergedItem = {
+          ...existing,
+          ...item,
+          id: existing.id,
+          name: winner.name,
+          faction: winner.faction,
+          noCapsule: winner.noCapsule,
+          updatedAt: Math.max(existingTs, incomingTs),
+          image: bestImg,
+          _fromLocal: existing._fromLocal || sourceIsLocal
+        };
         idMap.set(existing.id, mergedItem);
         if (item.id !== existing.id) idMap.set(item.id, mergedItem);
         if (keyByName) nameMap.set(keyByName, mergedItem);
       };
 
-      normLocal.forEach(addItem);
-      if (lockedOwnerChars.length >= normLocal.length) lockedOwnerChars.forEach(addItem);
-      if (normRemote.length >= normLocal.length) normRemote.forEach(addItem);
+      normLocal.forEach(item => addItem(item, true));
+      if (lockedOwnerChars.length > normLocal.length) lockedOwnerChars.forEach(item => addItem(item, true));
+      if (!isWithinProtectionWindow && normRemote.length >= normLocal.length) {
+        normRemote.forEach(item => addItem(item, false));
+      }
 
       const uniqueChars = [];
       const seenObjs = new Set();
       idMap.forEach((val) => {
         if (val && val.id && !seenObjs.has(val)) {
           seenObjs.add(val);
-          uniqueChars.push(val);
+          const { _fromLocal, ...cleanChar } = val;
+          uniqueChars.push(cleanChar);
         }
       });
 
@@ -2369,6 +2403,9 @@
         updateLiveSyncButton(false);
         return;
       }
+      if (!showStatus && !isInitialBoot && Date.now() < showcaseSyncLockUntil) {
+        return;
+      }
       if (isRemotePullInFlight && !isInitialBoot) return;
       isRemotePullInFlight = true;
       try {
@@ -2427,7 +2464,7 @@
           saveState(true, true, true);
         }
         if (showStatus) {
-          showToast('Canlı veriler güncellendi.');
+          showToast('Canlı veritabanı senkronize edildi.');
         }
       } catch (e) {
         updateLiveSyncButton(false);
@@ -2439,13 +2476,19 @@
     function applyIncomingInstantSnapshot(snapshot) {
       if (!snapshot || typeof snapshot !== 'object') return;
       const incomingTs = Number(snapshot.ts || 0);
-      const incomingQueueTs = Number(snapshot.queueTs || 0);
+      const incomingQueueTs = Number(snapshot.queueTs || incomingTs || 0);
       let changed = false;
 
-      if (Array.isArray(snapshot.users) && (incomingTs >= lastLocalMutationAt || !state.users.length)) {
-        const normalizedRemoteUsers = normalizeUsersArray(snapshot.users);
-        if (JSON.stringify(normalizedRemoteUsers) !== JSON.stringify(state.users)) {
-          state.users = normalizedRemoteUsers;
+      if (Array.isArray(snapshot.users) && snapshot.users.length > 0) {
+        const mergedUsers = normalizeUsersArray(snapshot.users);
+        state.users.forEach(localU => {
+          if (!mergedUsers.some(u => u.username.toLowerCase() === localU.username.toLowerCase())) {
+            mergedUsers.push(localU);
+          }
+        });
+        if (JSON.stringify(mergedUsers) !== JSON.stringify(state.users)) {
+          state.users = mergedUsers;
+          safeStorageSet('mv3_users', JSON.stringify(state.users));
           changed = true;
         }
       }
@@ -2500,7 +2543,7 @@
           changed = true;
         }
       }
-      if (Array.isArray(snapshot.characters)) {
+      if (Array.isArray(snapshot.characters) && Date.now() >= showcaseSyncLockUntil) {
         const normSnapshotChars = normalizeCharactersArray(snapshot.characters);
         const remoteHasFewerChars = normSnapshotChars.length < state.characters.length;
         const mergedChars = mergeCharactersLists(
@@ -3073,13 +3116,16 @@
       const noCapsule = Boolean(document.getElementById('new-char-nocapsule')?.checked);
       const fileInput = document.getElementById('new-char-file');
       const finish = (imgData) => {
+        const nowTs = Date.now();
+        showcaseSyncLockUntil = nowTs + 8000;
         const nextList = normalizeCharactersArray([
           ...state.characters,
           {
-            id: 'char-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            id: 'char-' + nowTs + '-' + Math.random().toString(36).slice(2, 6),
             name,
             faction,
             noCapsule,
+            updatedAt: nowTs,
             image: isValidPhotoDataOrUrl(imgData) ? imgData : `https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(name)}`
           }
         ]);
@@ -3095,62 +3141,190 @@
       else finish(null);
     }
 
-    function openEditShowcaseModal() {
+    function captureUnsavedShowcaseDrafts() {
+      const drafts = {};
+      state.characters.forEach(char => {
+        const nameEl = document.getElementById(`edit-name-${char.id}`);
+        const factionEl = document.getElementById(`edit-faction-${char.id}`);
+        const noCapEl = document.getElementById(`edit-nocapsule-${char.id}`);
+        if (nameEl || factionEl || noCapEl) {
+          drafts[char.id] = {
+            name: nameEl ? nameEl.value : char.name,
+            faction: factionEl ? factionEl.value : char.faction,
+            noCapsule: noCapEl ? Boolean(noCapEl.checked) : Boolean(char.noCapsule)
+          };
+        }
+      });
+      return drafts;
+    }
+
+    function openEditShowcaseModal(preservedDrafts = null) {
       if (!isOwner(state.user?.username)) return;
       const container = document.getElementById('edit-showcase-list');
-      container.innerHTML = state.characters.map(char => `
+      const drafts = preservedDrafts || {};
+      container.innerHTML = state.characters.map(char => {
+        const draft = drafts[char.id] || {};
+        const displayName = draft.name !== undefined ? draft.name : char.name;
+        const selectedFaction = draft.faction !== undefined ? draft.faction : char.faction;
+        const isNoCapsule = draft.noCapsule !== undefined ? draft.noCapsule : Boolean(char.noCapsule);
+        return `
         <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-display font-bold text-xs text-amber-300">${escapeHTML(char.name)}</span>
+            <span class="font-display font-bold text-xs text-amber-300">${escapeHTML(displayName || char.name)}</span>
             <button type="button" onclick="deleteCharacter('${char.id}')" class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">Vitrinden Sil</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="edit-name-${char.id}" type="text" value="${escapeHTML(char.name)}" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            <input id="edit-name-${char.id}" type="text" value="${escapeHTML(displayName)}" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
             <select id="edit-faction-${char.id}" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
-              ${['Core-Tech', 'Eklipse', 'S.T.O.R.M.', 'Forge Resistance', 'Shape Shifter', 'Shadow'].map(f => `<option value="${f}" ${char.faction === f ? 'selected' : ''}>${f}</option>`).join('')}
+              ${['Core-Tech', 'Eklipse', 'S.T.O.R.M.', 'Forge Resistance', 'Shape Shifter', 'Shadow'].map(f => `<option value="${f}" ${selectedFaction === f ? 'selected' : ''}>${f}</option>`).join('')}
             </select>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="flex items-center gap-2 text-xs text-slate-300">
-              <input id="edit-nocapsule-${char.id}" type="checkbox" ${char.noCapsule ? 'checked' : ''} />
+              <input id="edit-nocapsule-${char.id}" type="checkbox" ${isNoCapsule ? 'checked' : ''} />
               <span>Kapsülü Üretilmedi (Yok)</span>
             </label>
             <input id="edit-file-${char.id}" type="file" accept="image/*" class="text-xs text-slate-400" />
           </div>
-          <button type="button" onclick="saveCharacterEdit('${char.id}')" class="w-full py-2 rounded-xl bg-core-600 text-xs font-extrabold text-white">Kaydet</button>
-        </div>`).join('');
+          <button type="button" onclick="saveCharacterEdit('${char.id}')" class="w-full py-2 rounded-xl bg-core-600 hover:bg-core-500 text-xs font-extrabold text-white transition">Kaydet</button>
+        </div>`;
+      }).join('');
       openModal('edit-showcase-modal');
+    }
+
+    async function writeCharactersDirectlyToFirebase(updatedChars, specificChar = null) {
+      const dbUrl = getNormalizedDatabaseURL();
+      if (!dbUrl) return;
+      const nowTs = Date.now();
+      try {
+        const requests = [
+          fetch(`${dbUrl}/mv3_vault/characters.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedChars),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/ts.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(nowTs),
+            keepalive: true
+          })
+        ];
+        if (specificChar && specificChar.id) {
+          requests.push(
+            fetch(`${dbUrl}/mv3_vault/charactersById/${encodeURIComponent(String(specificChar.id))}.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(specificChar),
+              keepalive: true
+            })
+          );
+        }
+        await Promise.allSettled(requests);
+      } catch (e) {}
     }
 
     function saveCharacterEdit(charId) {
       const char = state.characters.find(c => c.id === charId);
       if (!char) return;
+      const draftsBeforeSave = captureUnsavedShowcaseDrafts();
+      delete draftsBeforeSave[charId];
       const updatedName = (document.getElementById(`edit-name-${charId}`)?.value || '').trim().toUpperCase() || char.name;
       const updatedFaction = document.getElementById(`edit-faction-${charId}`)?.value || char.faction;
       const updatedNoCapsule = Boolean(document.getElementById(`edit-nocapsule-${charId}`)?.checked);
       const fileInput = document.getElementById(`edit-file-${charId}`);
-      const apply = (newImage = null) => {
-        const nextList = state.characters.map(item => item.id === charId ? {
-          ...item, name: updatedName, faction: updatedFaction, noCapsule: updatedNoCapsule,
-          image: isValidPhotoDataOrUrl(newImage) ? newImage : item.image
-        } : item);
+      const apply = async (newImage = null) => {
+        const nowTs = Date.now();
+        showcaseSyncLockUntil = nowTs + 8000;
+        lastLocalMutationAt = nowTs;
+        safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
+        let editedCharObj = null;
+        const nextList = state.characters.map(item => {
+          if (item.id !== charId) return item;
+          editedCharObj = {
+            ...item,
+            name: updatedName,
+            faction: FACTION_STYLES[updatedFaction] ? updatedFaction : item.faction,
+            noCapsule: updatedNoCapsule,
+            updatedAt: nowTs,
+            image: isValidPhotoDataOrUrl(newImage) ? newImage : item.image
+          };
+          return editedCharObj;
+        });
         persistCharactersNow(nextList);
         saveState(true, true, true);
+        await writeCharactersDirectlyToFirebase(state.characters, editedCharObj);
         updateStats();
         renderCollection();
-        openEditShowcaseModal();
-        showToast(`${updatedName} güncellendi.`);
+        openEditShowcaseModal(draftsBeforeSave);
+        showToast(`${updatedName} (${updatedFaction}) güncellendi.`);
       };
       if (fileInput?.files?.[0]) compressImageFile(fileInput.files[0], 640, 0.8).then(apply);
       else apply(null);
     }
 
-    function deleteCharacter(charId) {
-      persistCharactersNow(state.characters.filter(c => c.id !== charId));
+    async function saveAllCharacterEdits() {
+      if (!isOwner(state.user?.username)) return;
+      const nowTs = Date.now();
+      showcaseSyncLockUntil = nowTs + 8000;
+      lastLocalMutationAt = nowTs;
+      safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
+
+      const nextList = [];
+      for (const item of state.characters) {
+        const nameEl = document.getElementById(`edit-name-${item.id}`);
+        const factionEl = document.getElementById(`edit-faction-${item.id}`);
+        const noCapEl = document.getElementById(`edit-nocapsule-${item.id}`);
+        const fileEl = document.getElementById(`edit-file-${item.id}`);
+
+        const updatedName = (nameEl?.value || '').trim().toUpperCase() || item.name;
+        const rawFaction = factionEl?.value || item.faction;
+        const updatedFaction = FACTION_STYLES[rawFaction] ? rawFaction : item.faction;
+        const updatedNoCapsule = noCapEl ? Boolean(noCapEl.checked) : Boolean(item.noCapsule);
+
+        let nextImg = item.image;
+        if (fileEl?.files?.[0]) {
+          const compressed = await compressImageFile(fileEl.files[0], 640, 0.8);
+          if (isValidPhotoDataOrUrl(compressed)) nextImg = compressed;
+        }
+
+        const changed =
+          updatedName !== item.name ||
+          updatedFaction !== item.faction ||
+          updatedNoCapsule !== Boolean(item.noCapsule) ||
+          nextImg !== item.image;
+
+        nextList.push({
+          ...item,
+          name: updatedName,
+          faction: updatedFaction,
+          noCapsule: updatedNoCapsule,
+          image: nextImg,
+          updatedAt: changed ? nowTs : Number(item.updatedAt || nowTs)
+        });
+      }
+
+      persistCharactersNow(nextList);
       saveState(true, true, true);
+      await writeCharactersDirectlyToFirebase(state.characters, null);
+      await pushCharactersChunked(getNormalizedDatabaseURL(), state.characters);
       updateStats();
       renderCollection();
       openEditShowcaseModal();
+      showToast(`Tüm vitrin değişiklikleri (${state.characters.length} karakter) kaydedildi!`);
+    }
+
+    function deleteCharacter(charId) {
+      const draftsBeforeDelete = captureUnsavedShowcaseDrafts();
+      delete draftsBeforeDelete[charId];
+      showcaseSyncLockUntil = Date.now() + 8000;
+      persistCharactersNow(state.characters.filter(c => c.id !== charId));
+      saveState(true, true, true);
+      writeCharactersDirectlyToFirebase(state.characters, null);
+      updateStats();
+      renderCollection();
+      openEditShowcaseModal(draftsBeforeDelete);
       showToast('Karakter silindi.');
     }
 
