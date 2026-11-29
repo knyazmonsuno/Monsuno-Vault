@@ -2912,10 +2912,10 @@
       }
       if (Array.isArray(snapshot.chat)) {
         const deletedSet = new Set((state.deletedChatIds || []).map(String));
-        const mergedChat = mergeArrayByIdKeepNewest(state.chat, snapshot.chat, 200)
-          .filter((m) => m && m.id && !deletedSet.has(String(m.id)));
-        if (JSON.stringify(mergedChat) !== JSON.stringify(state.chat)) {
-          state.chat = mergedChat;
+        // Firebase'den geleni direkt al, silinmişleri filtrele
+        const cleanChat = snapshot.chat.filter((m) => m && m.id && !deletedSet.has(String(m.id)));
+        if (JSON.stringify(cleanChat) !== JSON.stringify(state.chat)) {
+          state.chat = cleanChat;
           safeStorageSet('mv3_chat', JSON.stringify(state.chat));
           changed = true;
         }
@@ -2940,26 +2940,31 @@
       }
       if (Array.isArray(snapshot.reports)) {
         const dismissedSet = new Set((state.dismissedReportIds || []).map(String));
-        const mergedReports = mergeArrayByIdKeepNewest(state.reports, snapshot.reports, 200)
-          .filter((r) => r && r.id && !dismissedSet.has(String(r.id)));
-        if (JSON.stringify(mergedReports) !== JSON.stringify(state.reports)) {
-          state.reports = mergedReports;
+        // Firebase'den geleni direkt al
+        const cleanReports = snapshot.reports.filter((r) => r && r.id && !dismissedSet.has(String(r.id)));
+        if (JSON.stringify(cleanReports) !== JSON.stringify(state.reports)) {
+          state.reports = cleanReports;
           safeStorageSet('mv3_reports', JSON.stringify(state.reports));
           changed = true;
         }
       }
-      if (Array.isArray(snapshot.characters) && Date.now() >= showcaseSyncLockUntil) {
-        const normSnapshotChars = normalizeCharactersArray(snapshot.characters);
-        const watermarkCount = Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0);
-        const remoteHasFewerChars = normSnapshotChars.length < state.characters.length || normSnapshotChars.length < watermarkCount;
-        const mergedChars = mergeCharactersLists(
-          state.characters,
-          normSnapshotChars,
-          incomingTs < lastLocalMutationAt || remoteHasFewerChars
-        );
-        if (mergedChars.length >= state.characters.length && JSON.stringify(mergedChars) !== JSON.stringify(state.characters)) {
-          persistCharactersNow(mergedChars);
-          changed = true;
+      if (Array.isArray(snapshot.characters) && snapshot.characters.length > 0 && Date.now() >= showcaseSyncLockUntil) {
+        const normSnapshotChars = normalizeCharactersArray(snapshot.characters).filter(Boolean);
+        // Son 5sn içinde local değişiklik yapıldıysa local'i koru, yoksa Firebase'i direkt al
+        const localJustChanged = (Date.now() - lastLocalMutationAt) < 5000;
+        if (localJustChanged) {
+          // Sadece merge et ama local kazansın
+          const mergedChars = mergeCharactersLists(state.characters, normSnapshotChars, true);
+          if (JSON.stringify(mergedChars) !== JSON.stringify(state.characters)) {
+            persistCharactersNow(mergedChars);
+            changed = true;
+          }
+        } else {
+          // Firebase'den gelen direkt kazansın
+          if (JSON.stringify(normSnapshotChars) !== JSON.stringify(state.characters)) {
+            persistCharactersNow(normSnapshotChars);
+            changed = true;
+          }
         }
       }
       if (snapshot.userCollections && typeof snapshot.userCollections === 'object') {
@@ -4835,7 +4840,7 @@
 
       if (getNormalizedDatabaseURL()) {
         pullRemoteSharedState(false, true);
-        setInterval(smartPoll, 3000);
+        setInterval(smartPoll, 1500);
       }
     }
 
