@@ -2637,12 +2637,7 @@
             body: JSON.stringify(payload.queue || []),
             keepalive: true
           }),
-          fetch(`${dbUrl}/mv3_vault/chat.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload.chat || []),
-            keepalive: true
-          }),
+          // chat ayrı pushSingleNodeToFirebase ile yönetiliyor — burada yazmıyoruz
           fetch(`${dbUrl}/mv3_vault/photoChat.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
@@ -2661,12 +2656,7 @@
             body: JSON.stringify(payload.tickets || []),
             keepalive: true
           }),
-          fetch(`${dbUrl}/mv3_vault/reports.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload.reports || []),
-            keepalive: true
-          }),
+          // reports ayrı pushSingleNodeToFirebase ile yönetiliyor — burada yazmıyoruz
           fetch(`${dbUrl}/mv3_vault/maxShowcaseWatermark.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
@@ -2751,7 +2741,7 @@
       isRemotePullInFlight = true;
       try {
         const cacheBust = `_t=${Date.now()}`;
-        const [vaultRes, charsRes, charsByIdRes, usersRes, queueRes, ticketsRes, reportsRes] = await Promise.all([
+        const [vaultRes, charsRes, charsByIdRes, usersRes, queueRes, ticketsRes, reportsRes, chatRes] = await Promise.all([
           fetch(`${dbUrl}/mv3_vault.json?${cacheBust}`, {
             cache: 'no-store',
             headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
@@ -2761,7 +2751,8 @@
           fetch(`${dbUrl}/mv3_vault/users.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
           fetch(`${dbUrl}/mv3_vault/queue.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
           fetch(`${dbUrl}/mv3_vault/tickets.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
-          fetch(`${dbUrl}/mv3_vault/reports.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null)
+          fetch(`${dbUrl}/mv3_vault/reports.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
+          fetch(`${dbUrl}/mv3_vault/chat.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null)
         ]);
         if (!vaultRes.ok && !(charsRes && charsRes.ok)) {
           updateLiveSyncButton(false);
@@ -2809,6 +2800,17 @@
           const rData = await reportsRes.json().catch(() => null);
           if (Array.isArray(rData)) remotePayload.reports = rData;
           else if (rData && typeof rData === 'object') remotePayload.reports = Object.values(rData);
+        }
+
+        if (chatRes && chatRes.ok) {
+          const cData = await chatRes.json().catch(() => null);
+          let chatArr = null;
+          if (Array.isArray(cData)) chatArr = cData;
+          else if (cData && typeof cData === 'object') chatArr = Object.values(cData);
+          if (chatArr) {
+            const deletedSet = new Set((state.deletedChatIds || []).map(String));
+            remotePayload.chat = chatArr.filter((m) => m && m.id && !deletedSet.has(String(m.id)));
+          }
         }
 
         if (!remote || typeof remote !== 'object') {
@@ -4161,17 +4163,20 @@
       if (!text) return;
       chatMsgSequence += 1;
       const uniqueId = `msg-${Date.now()}-${chatMsgSequence}-${Math.random().toString(36).slice(2, 7)}`;
-      state.chat.push({
+      const newMsg = {
         id: uniqueId,
         username: state.user.username,
         displayName: state.user.displayName,
         text,
         time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-      });
+      };
+      state.chat.push(newMsg);
+      // Her mesajı ayrı path'e yaz — saveState'in üzerine yazmasını önle
+      pushSingleNodeToFirebase(`chat/${encodeURIComponent(uniqueId)}`, newMsg, 'PUT');
       input.value = '';
       forceChatScrollBottomOnce = true;
       chatUserScrolledUp = false;
-      saveState(true, false, true);
+      saveState(true, false, false); // remote push yok, zaten yukarıda yazdık
       renderChat();
     }
 
@@ -4180,6 +4185,9 @@
       if (!targetId) return;
       state.deletedChatIds = Array.from(new Set([...(state.deletedChatIds || []).map(String), targetId])).slice(-500);
       state.chat = state.chat.filter((m) => String(m.id) !== targetId);
+      // Firebase'den de sil — tüm cihazlarda silinsin
+      pushSingleNodeToFirebase(`chat/${encodeURIComponent(targetId)}`, null, 'DELETE');
+      pushSingleNodeToFirebase(`deletedChatIds/${encodeURIComponent(targetId)}`, true, 'PUT');
       saveState(true, false, true);
       renderChat();
     }
