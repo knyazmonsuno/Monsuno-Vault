@@ -2406,19 +2406,20 @@
     }
 
     async function readCharactersFromIndexedDB() {
-      const idbChars = await idbGet(IDB_KEY_CHARACTERS);
-      const idbSnap = await idbGet(IDB_KEY_SNAPSHOT);
-      const candidates = [idbChars, idbSnap?.characters]
-        .filter((arr) => Array.isArray(arr) && arr.length > 0)
-        .map((arr) => normalizeCharactersArray(arr));
-      if (!candidates.length) return [];
-      candidates.sort((a, b) => b.length - a.length);
-      let base = candidates[0];
-      for (let i = 1; i < candidates.length; i++) {
-        base = mergeCharactersLists(base, candidates[i], true);
+      // Önce Firebase'den çek — varsa o kazanır
+      const firebaseChars = await fetchCharactersDirectlyFromFirebase();
+      if (Array.isArray(firebaseChars) && firebaseChars.length > 0) {
+        // Firebase'den gelen temiz veri — watermark'ı da sıfırla
+        safeStorageSet(STORAGE_KEY_MAX_CHAR_WATERMARK, String(firebaseChars.length));
+        idbSet(IDB_KEY_CHARACTERS, firebaseChars);
+        return firebaseChars;
       }
-      updateShowcaseWatermark(base);
-      return base;
+      // Firebase yoksa (offline) IDB'den oku
+      const idbChars = await idbGet(IDB_KEY_CHARACTERS);
+      if (Array.isArray(idbChars) && idbChars.length > 0) {
+        return normalizeCharactersArray(idbChars);
+      }
+      return [];
     }
 
     async function fetchCharactersDirectlyFromFirebase() {
@@ -2441,10 +2442,11 @@
           const bData = await byIdRes.json().catch(() => null);
           if (bData && typeof bData === 'object') byIdArr = Object.values(bData).filter(Boolean);
         }
-        if (byIdArr.length > 0 && directArr.length > 0) {
-          return mergeCharactersLists(directArr, byIdArr, false);
+        // charactersById her zaman kazanır — order alanına göre sırala
+        if (byIdArr.length > 0) {
+          byIdArr.sort((a, b) => Number(a.order ?? 999) - Number(b.order ?? 999));
+          return normalizeCharactersArray(byIdArr);
         }
-        if (byIdArr.length > 0) return normalizeCharactersArray(byIdArr);
         if (directArr.length > 0) return normalizeCharactersArray(directArr);
       } catch (e) {}
       return [];
@@ -2498,7 +2500,8 @@
             const stampedItem = {
               ...item,
               updatedAt: Math.max(Number(item.updatedAt || 0), nowTs),
-              locked: true
+              locked: true,
+              order: idx  // sıra bilgisi
             };
             const safeId = encodeURIComponent(String(stampedItem.id));
             return Promise.all([
@@ -2949,6 +2952,8 @@
         }
       }
       if (Array.isArray(snapshot.characters) && snapshot.characters.length > 0 && Date.now() >= showcaseSyncLockUntil) {
+        // order alanına göre sırala
+        snapshot.characters.sort((a, b) => Number(a.order ?? 999) - Number(b.order ?? 999));
         const normSnapshotChars = normalizeCharactersArray(snapshot.characters).filter(Boolean);
         // Son 5sn içinde local değişiklik yapıldıysa local'i koru, yoksa Firebase'i direkt al
         const localJustChanged = (Date.now() - lastLocalMutationAt) < 5000;
