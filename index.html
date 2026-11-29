@@ -730,6 +730,10 @@
     const OWNER_USERNAME = 'knyazmonsuno';
     const OWNER_PASSWORD = 'knyazsuno58';
     const DEFAULT_LIVE_DB_URL = 'https://monsuno-vault-default-rtdb.firebaseio.com';
+    const IDB_NAME = 'mv3_indexed_vault';
+    const IDB_STORE = 'vault_kv';
+    const IDB_KEY_CHARACTERS = 'characters_full_list';
+    const IDB_KEY_SNAPSHOT = 'full_vault_snapshot';
     const STORAGE_KEY_CHARACTERS = 'mv3_characters_v2';
     const STORAGE_KEY_MUTATION_TS = 'mv3_last_mutation_at';
     const STORAGE_KEY_QUEUE_TS = 'mv3_queue_mutation_at';
@@ -752,6 +756,61 @@
     let forceChatScrollBottomOnce = true;
     let chatMsgSequence = 0;
     let activeVerifyModalCharId = null;
+
+    // Sınırsız Yerel Depolama (IndexedDB 'mv3_indexed_vault' -> 'vault_kv')
+    let idbHandlePromise = null;
+    function openVaultIDB() {
+      if (idbHandlePromise) return idbHandlePromise;
+      idbHandlePromise = new Promise((resolve) => {
+        try {
+          if (typeof indexedDB === 'undefined') return resolve(null);
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = (ev) => resolve(ev.target.result);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+      return idbHandlePromise;
+    }
+
+    async function idbGet(key) {
+      const db = await openVaultIDB();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result !== undefined ? req.result : null);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function idbSet(key, val) {
+      const db = await openVaultIDB();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.put(val, key);
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => resolve(false);
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
 
     const instantChannel = (() => {
       try {
@@ -1647,7 +1706,7 @@
     };
 
     const INITIAL_CHARACTERS = [
-      { id: 'char-lock', name: 'LOCK', faction: 'Core-Tech', noCapsule: false, image: 'https://placehold.co/320x320/0f172a/38bdf8?text=LOCK', updatedAt: 0 }
+      { id: 'char-lock', name: 'LOCK', faction: 'Core-Tech', noCapsule: false, image: 'https://placehold.co/320x320/0f172a/38bdf8?text=LOCK', updatedAt: 0, locked: false }
     ];
 
     const DEFAULT_OWNER_USER = {
@@ -1673,11 +1732,10 @@
         return true;
       } catch (err) {
         if (protectedCharacterKeys.has(key) && Array.isArray(state?.characters) && state.characters.length > 0) {
-          // Karakter listelerini asla silmeden bellektekileri güncel tut
+          // 5MB sınırında bile bellekteki ve IndexedDB'deki karakter listelerini asla silme
           return false;
         }
         try {
-          // Önce karakter listelerine veya görsellerine dokunmadan ikincil önbellekleri temizle
           localStorage.removeItem('mv3_photo_chat');
           localStorage.removeItem('mv3_market');
           localStorage.removeItem('mv3_dismissed_queue_ids');
@@ -1744,7 +1802,8 @@
             faction: FACTION_STYLES[item.faction] ? item.faction : 'Core-Tech',
             noCapsule: Boolean(item.noCapsule),
             image: resolvedImg,
-            updatedAt: Number(item.updatedAt || 0)
+            updatedAt: Number(item.updatedAt || 0),
+            locked: Boolean(item.locked)
           };
         });
     }
@@ -1780,6 +1839,9 @@
       state.characters = normalizeCharactersArray(nextList);
       syncCharImagesMap(state.characters);
       updateShowcaseWatermark(state.characters);
+      // Sınırsız IndexedDB deposuna tam listeyi anında yaz (5MB localStorage sınırını aşar)
+      idbSet(IDB_KEY_CHARACTERS, state.characters);
+      // Yedek amaçlı localStorage yazımı (dolsa bile IndexedDB ve bellek korunur)
       safeStorageSet(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
       safeStorageSet('mv3_characters', JSON.stringify(state.characters));
       if (isOwner(state.user?.username) || state.characters.length > 1) {
@@ -1970,15 +2032,26 @@
         const existingTs = Number(existing.updatedAt || 0);
         const incomingTs = Number(item.updatedAt || 0);
 
+        // Yerel karakter kilitli veya daha yeni ise uzak verinin Core-Tech üzerine yazmasını engelle
         let keepExisting = true;
-        if (existing._fromLocal && !sourceIsLocal && (preferLocal || isWithinProtectionWindow)) {
-          keepExisting = true;
+        if (existing._fromLocal && !sourceIsLocal) {
+          if (preferLocal || isWithinProtectionWindow) {
+            keepExisting = true;
+          } else if (existing.locked && !item.locked && existingTs >= incomingTs) {
+            keepExisting = true;
+          } else if (existingTs > incomingTs) {
+            keepExisting = true;
+          } else if (incomingTs > existingTs) {
+            keepExisting = false;
+          } else {
+            keepExisting = true;
+          }
         } else if (incomingTs > existingTs) {
           keepExisting = false;
         } else if (existingTs > incomingTs) {
           keepExisting = true;
         } else {
-          keepExisting = Boolean(preferLocal || isWithinProtectionWindow || existing._fromLocal);
+          keepExisting = Boolean(preferLocal || isWithinProtectionWindow || existing._fromLocal || existing.locked);
         }
 
         const winner = keepExisting ? existing : item;
@@ -1989,6 +2062,7 @@
           name: winner.name,
           faction: winner.faction,
           noCapsule: winner.noCapsule,
+          locked: Boolean(existing.locked || item.locked),
           updatedAt: Math.max(existingTs, incomingTs),
           image: bestImg,
           _fromLocal: existing._fromLocal || sourceIsLocal
@@ -2000,7 +2074,7 @@
 
       normLocal.forEach(item => addItem(item, true));
       if (lockedOwnerChars.length > normLocal.length) lockedOwnerChars.forEach(item => addItem(item, true));
-      if (!isWithinProtectionWindow && normRemote.length >= normLocal.length) {
+      if (!isWithinProtectionWindow) {
         normRemote.forEach(item => addItem(item, false));
       }
 
@@ -2258,6 +2332,7 @@
         safeStorageSet('mv3_users', JSON.stringify(state.users));
         syncCharImagesMap(state.characters);
         updateShowcaseWatermark(state.characters);
+        idbSet(IDB_KEY_CHARACTERS, state.characters);
         safeStorageSet(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
         safeStorageSet('mv3_characters', JSON.stringify(state.characters));
         if (state.characters.length > 1) {
@@ -2286,6 +2361,7 @@
         }
 
         const snapshot = buildSnapshotPayload(lastLocalMutationAt, lastQueueMutationAt);
+        idbSet(IDB_KEY_SNAPSHOT, snapshot);
         if (instantChannel && isMutation) {
           try { instantChannel.postMessage(snapshot); } catch (e) {}
         }
@@ -2377,7 +2453,7 @@
         const results = await Promise.allSettled(
           slice.map((item, offset) => {
             const idx = i + offset;
-            const stampedItem = { ...item, updatedAt: Math.max(Number(item.updatedAt || 0), nowTs) };
+            const stampedItem = { ...item, updatedAt: Math.max(Number(item.updatedAt || 0), nowTs), locked: true };
             const safeId = encodeURIComponent(String(stampedItem.id));
             return Promise.all([
               fetch(`${dbUrl}/mv3_vault/characters/${idx}.json`, {
@@ -2396,7 +2472,7 @@
           })
         );
         results.forEach(r => {
-          if (r.status === 'fulfilled' && r.value?.[0]?.ok) successCount += 1;
+          if (r.status === 'fulfilled' && r.value?.[0]?.ok && r.value?.[1]?.ok) successCount += 1;
         });
         if (typeof onProgress === 'function') {
           onProgress(Math.min(i + slice.length, chars.length), chars.length);
@@ -2743,14 +2819,7 @@
           incomingTs < lastLocalMutationAt || remoteHasFewerChars
         );
         if (mergedChars.length >= state.characters.length && JSON.stringify(mergedChars) !== JSON.stringify(state.characters)) {
-          state.characters = mergedChars;
-          syncCharImagesMap(state.characters);
-          updateShowcaseWatermark(state.characters);
-          safeStorageSet(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
-          safeStorageSet('mv3_characters', JSON.stringify(state.characters));
-          if (state.characters.length > 1) {
-            safeStorageSet(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
-          }
+          persistCharactersNow(mergedChars);
           changed = true;
         }
       }
@@ -2799,7 +2868,9 @@
       else if (event.key === STORAGE_KEY_DECISIONS) { state.slotDecisions = loadJSON(STORAGE_KEY_DECISIONS, {}); applyRecordedDecisionsToCollections(); state.queue = deduplicateQueueItems(state.queue, state.dismissedQueueIds, state.slotDecisions); }
       else if (event.key === 'mv3_queue') { state.queue = deduplicateQueueItems(loadJSON('mv3_queue', []), state.dismissedQueueIds, state.slotDecisions); }
       else if (event.key === 'mv3_users') { state.users = normalizeUsersArray(loadJSON('mv3_users', state.users)); }
-      else if (event.key === STORAGE_KEY_CHARACTERS || event.key === STORAGE_KEY_CHAR_IMAGES || event.key === STORAGE_KEY_OWNER_CHAR_SNAPSHOT) { state.characters = loadInitialCharacters(); }
+      else if (event.key === STORAGE_KEY_CHARACTERS || event.key === STORAGE_KEY_CHAR_IMAGES || event.key === STORAGE_KEY_OWNER_CHAR_SNAPSHOT) {
+        state.characters = mergeCharactersLists(state.characters, loadInitialCharacters(), true);
+      }
       else if (event.key === 'mv3_chat') { state.chat = loadJSON('mv3_chat', []); }
       else if (event.key === 'mv3_photo_chat') { state.photoChat = loadJSON('mv3_photo_chat', []); }
       else if (event.key === 'mv3_market') { state.market = loadJSON('mv3_market', []); }
@@ -3317,6 +3388,7 @@
           faction,
           noCapsule,
           updatedAt: nowTs,
+          locked: true,
           image: isValidPhotoDataOrUrl(imgData) ? imgData : `https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(name)}`
         };
         const nextList = normalizeCharactersArray([...state.characters, newChar]);
@@ -3414,22 +3486,27 @@
           })
         ];
         if (specificChar && specificChar.id) {
-          const idx = Array.isArray(updatedChars) ? updatedChars.findIndex(c => c && c.id === specificChar.id) : -1;
+          const stampedChar = {
+            ...specificChar,
+            updatedAt: Math.max(Number(specificChar.updatedAt || 0), nowTs),
+            locked: true
+          };
+          const idx = Array.isArray(updatedChars) ? updatedChars.findIndex(c => c && c.id === stampedChar.id) : -1;
           if (idx >= 0) {
             requests.push(
               fetch(`${dbUrl}/mv3_vault/characters/${idx}.json`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(specificChar),
+                body: JSON.stringify(stampedChar),
                 keepalive: true
               })
             );
           }
           requests.push(
-            fetch(`${dbUrl}/mv3_vault/charactersById/${encodeURIComponent(String(specificChar.id))}.json`, {
+            fetch(`${dbUrl}/mv3_vault/charactersById/${encodeURIComponent(String(stampedChar.id))}.json`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(specificChar),
+              body: JSON.stringify(stampedChar),
               keepalive: true
             })
           );
@@ -3464,6 +3541,7 @@
             faction: FACTION_STYLES[updatedFaction] ? updatedFaction : item.faction,
             noCapsule: updatedNoCapsule,
             updatedAt: nowTs,
+            locked: true,
             image: isValidPhotoDataOrUrl(newImage) ? newImage : item.image
           };
           return editedCharObj;
@@ -3483,7 +3561,7 @@
     async function saveAllCharacterEdits() {
       if (!isOwner(state.user?.username)) return;
       const nowTs = Date.now();
-      showcaseSyncLockUntil = nowTs + 12000;
+      showcaseSyncLockUntil = nowTs + 10000;
       lastLocalMutationAt = nowTs;
       safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
 
@@ -3511,7 +3589,8 @@
           faction: updatedFaction,
           noCapsule: updatedNoCapsule,
           image: nextImg,
-          updatedAt: nowTs
+          updatedAt: nowTs,
+          locked: true
         });
       }
 
@@ -3543,23 +3622,27 @@
       showToast('Karakter silindi.');
     }
 
-    function exportVaultBackupJSON() {
+    async function collectAllFullCharacterSources() {
+      const idbChars = await idbGet(IDB_KEY_CHARACTERS);
+      const idbSnap = await idbGet(IDB_KEY_SNAPSHOT);
+      const v2 = loadJSON(STORAGE_KEY_CHARACTERS, []);
+      const v1 = loadJSON('mv3_characters', []);
+      const locked = loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, []);
+      const initialMerged = loadInitialCharacters();
+      const liveChars = Array.isArray(state?.characters) ? state.characters : [];
+
+      let fullChars = normalizeCharactersArray(liveChars);
+      [idbChars, idbSnap?.characters, initialMerged, v2, v1, locked].forEach(candidate => {
+        if (Array.isArray(candidate) && candidate.length > 0) {
+          fullChars = mergeCharactersLists(fullChars, candidate, true);
+        }
+      });
+      return normalizeCharactersArray(fullChars);
+    }
+
+    async function exportVaultBackupJSON() {
       try {
-        // Canlı state.characters, loadInitialCharacters ve tüm yerel kilitli anlık görüntüleri birleştir
-        const v2 = loadJSON(STORAGE_KEY_CHARACTERS, []);
-        const v1 = loadJSON('mv3_characters', []);
-        const locked = loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, []);
-        const initialMerged = loadInitialCharacters();
-        const liveChars = Array.isArray(state?.characters) ? state.characters : [];
-
-        let fullChars = normalizeCharactersArray(liveChars);
-        [initialMerged, v2, v1, locked].forEach(candidate => {
-          if (Array.isArray(candidate) && candidate.length > 0) {
-            fullChars = mergeCharactersLists(fullChars, candidate, true);
-          }
-        });
-        fullChars = normalizeCharactersArray(fullChars);
-
+        const fullChars = await collectAllFullCharacterSources();
         if (fullChars.length > (state?.characters?.length || 0)) {
           state.characters = fullChars;
           persistCharactersNow(fullChars);
@@ -3598,7 +3681,7 @@
           const incomingChars = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.characters) ? parsed.characters : []);
           if (!incomingChars.length) return showToast('JSON dosyasında karakter bulunamadı.');
           const nowTs = Date.now();
-          const normalized = normalizeCharactersArray(incomingChars).map(c => ({ ...c, updatedAt: nowTs }));
+          const normalized = normalizeCharactersArray(incomingChars).map(c => ({ ...c, updatedAt: nowTs, locked: true }));
           safeStorageSet(STORAGE_KEY_MAX_CHAR_WATERMARK, String(normalized.length));
           persistCharactersNow(normalized);
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -3628,20 +3711,7 @@
       lastLocalMutationAt = nowTs;
       safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
 
-      // Tüm kaynaklardaki karakterleri eksiksiz birleştirerek hiçbir karakterin düşmemesini sağla
-      let combinedChars = normalizeCharactersArray(state.characters || []);
-      const fallbackSources = [
-        loadInitialCharacters(),
-        loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, []),
-        loadJSON(STORAGE_KEY_CHARACTERS, []),
-        loadJSON('mv3_characters', [])
-      ];
-      fallbackSources.forEach(src => {
-        if (Array.isArray(src) && src.length > 0) {
-          combinedChars = mergeCharactersLists(combinedChars, src, true);
-        }
-      });
-      const rawChars = normalizeCharactersArray(combinedChars);
+      const rawChars = await collectAllFullCharacterSources();
       state.characters = rawChars;
 
       if (pushBtn) {
@@ -3662,10 +3732,9 @@
             if (isValidPhotoDataOrUrl(smaller) && smaller.length < nextImg.length) nextImg = smaller;
           } catch (e) {}
         }
-        charsToPush.push({ ...ch, image: nextImg, updatedAt: nowTs });
+        charsToPush.push({ ...ch, image: nextImg, updatedAt: nowTs, locked: true });
       }
 
-      // Kısmi veya başarısız yazımlarda bile bellek ve depolamadaki tam listeyi koru
       const safeFullList = charsToPush.length >= rawChars.length ? charsToPush : rawChars;
       persistCharactersNow(safeFullList);
 
@@ -4495,18 +4564,29 @@
       openModal('user-inspect-modal');
     }
 
-    function initApp() {
+    async function hydrateFromIndexedDBOnBoot() {
+      try {
+        const fullChars = await collectAllFullCharacterSources();
+        if (fullChars.length > state.characters.length) {
+          persistCharactersNow(fullChars);
+          refreshAllVisibleViews();
+        }
+      } catch (e) {}
+    }
+
+    async function initApp() {
       applyRecordedDecisionsToCollections();
       state.queue = deduplicateQueueItems(state.queue, state.dismissedQueueIds, state.slotDecisions);
       state.characters = loadInitialCharacters();
       persistCharactersNow(state.characters);
       applyLanguage();
       updateLiveSyncButton(Boolean(getNormalizedDatabaseURL()));
+      if (state.user) bootAuthenticatedApp();
+      await hydrateFromIndexedDBOnBoot();
       if (getNormalizedDatabaseURL()) {
         pullRemoteSharedState(false, true);
         setInterval(() => pullRemoteSharedState(false, false), 1500);
       }
-      if (state.user) bootAuthenticatedApp();
     }
 
     initApp();
