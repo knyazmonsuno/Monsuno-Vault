@@ -2725,134 +2725,31 @@
       return out;
     }
 
-    // ── FİREBASE GERÇEK ZAMANLI LİSTENER (SSE) ───────────────────────
-    // Polling yerine Firebase'in kendi SSE sistemi kullanılıyor.
-    // Sadece değişiklik olunca veri gelir — trafik %99 azalır.
+    // ── AKILLI POLLİNG ─────────────────────────────────────────────────
+    // Her 3sn'de sadece 'ts' değeri çekilir (birkaç byte).
+    // ts değişmişse tam veri çekilir. Değişmemişse hiç veri gelmez.
+    let _lastKnownTs = 0;
+    let _lastKnownQueueTs = 0;
+    let _lastKnownChatTs = 0;
+    let _lastKnownReportTs = 0;
 
-    const _sseConnections = {};
-
-    function startFirebaseListeners() {
+    async function smartPoll() {
       const dbUrl = getNormalizedDatabaseURL();
-      if (!dbUrl) return;
-
-      // Her path için SSE bağlantısı aç
-      const paths = [
-        'mv3_vault/chat',
-        'mv3_vault/reports',
-        'mv3_vault/queue',
-        'mv3_vault/deletedChatIds',
-        'mv3_vault/users',
-        'mv3_vault/characters',
-        'mv3_vault/charactersById',
-        'mv3_vault/userCollections',
-        'mv3_vault/slotDecisions',
-        'mv3_vault/tickets',
-        'mv3_vault/market',
-        'mv3_vault/photoChat',
-      ];
-
-      paths.forEach((path) => {
-        if (_sseConnections[path]) {
-          _sseConnections[path].close();
+      if (!dbUrl || isRemotePullInFlight) return;
+      try {
+        // Sadece ts değerini çek
+        const res = await fetch(`${dbUrl}/mv3_vault/ts.json?_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) { updateLiveSyncButton(false); return; }
+        const ts = await res.json().catch(() => null);
+        const remoteTs = Number(ts || 0);
+        if (remoteTs && remoteTs !== _lastKnownTs) {
+          _lastKnownTs = remoteTs;
+          // Değişiklik var — tam veri çek
+          await pullRemoteSharedState(false, false);
         }
-        const url = `${dbUrl}/${path}.json`;
-        const es = new EventSource(url);
-        _sseConnections[path] = es;
-
-        es.addEventListener('put', (e) => {
-          try {
-            const msg = JSON.parse(e.data);
-            if (!msg || msg.path === undefined) return;
-            const data = msg.data;
-            handleFirebaseChange(path, data);
-          } catch (_) {}
-        });
-
-        es.addEventListener('patch', (e) => {
-          try {
-            const msg = JSON.parse(e.data);
-            if (!msg || !msg.data) return;
-            handleFirebaseChange(path, msg.data);
-          } catch (_) {}
-        });
-
-        es.onerror = () => {
-          // Bağlantı kopunca 5sn sonra yeniden bağlan
-          es.close();
-          delete _sseConnections[path];
-          setTimeout(() => {
-            if (getNormalizedDatabaseURL()) startFirebaseListenerForPath(path);
-          }, 5000);
-        };
-      });
-    }
-
-    function startFirebaseListenerForPath(path) {
-      const dbUrl = getNormalizedDatabaseURL();
-      if (!dbUrl) return;
-      const url = `${dbUrl}/${path}.json`;
-      const es = new EventSource(url);
-      _sseConnections[path] = es;
-      es.addEventListener('put', (e) => {
-        try {
-          const msg = JSON.parse(e.data);
-          if (!msg || msg.path === undefined) return;
-          handleFirebaseChange(path, msg.data);
-        } catch (_) {}
-      });
-      es.onerror = () => {
-        es.close();
-        delete _sseConnections[path];
-        setTimeout(() => startFirebaseListenerForPath(path), 5000);
-      };
-    }
-
-    function handleFirebaseChange(path, data) {
-      if (data === null || data === undefined) return;
-      const key = path.replace('mv3_vault/', '');
-      const patch = {};
-
-      if (key === 'chat') {
-        const deletedSet = new Set((state.deletedChatIds || []).map(String));
-        let arr = Array.isArray(data) ? data : (data && typeof data === 'object' ? Object.values(data) : []);
-        patch.chat = arr.filter((m) => m && m.id && !deletedSet.has(String(m.id)));
-      } else if (key === 'deletedChatIds') {
-        const remoteDeleted = typeof data === 'object' && !Array.isArray(data) ? Object.keys(data) : [];
-        state.deletedChatIds = Array.from(new Set([...(state.deletedChatIds || []).map(String), ...remoteDeleted])).slice(-500);
-        // Silinmiş mesajları chat'ten temizle
-        const deletedSet = new Set(state.deletedChatIds);
-        const cleanedChat = (state.chat || []).filter((m) => !deletedSet.has(String(m.id)));
-        if (cleanedChat.length !== (state.chat || []).length) {
-          patch.chat = cleanedChat;
-        }
-      } else if (key === 'reports') {
-        patch.reports = Array.isArray(data) ? data : (data && typeof data === 'object' ? Object.values(data) : []);
-      } else if (key === 'queue') {
-        patch.queue = Array.isArray(data) ? data : (data && typeof data === 'object' ? Object.values(data) : []);
-      } else if (key === 'users') {
-        patch.users = Array.isArray(data) ? data : (data && typeof data === 'object' ? Object.values(data) : []);
-      } else if (key === 'characters') {
-        patch.characters = Array.isArray(data) ? data.filter(Boolean) : (data && typeof data === 'object' ? Object.values(data).filter(Boolean) : []);
-      } else if (key === 'charactersById') {
-        if (data && typeof data === 'object') {
-          const byId = Object.values(data).filter(Boolean);
-          if (byId.length > (state.characters || []).length) patch.characters = byId;
-        }
-      } else if (key === 'userCollections') {
-        if (data && typeof data === 'object') patch.userCollections = data;
-      } else if (key === 'slotDecisions') {
-        if (data && typeof data === 'object') patch.slotDecisions = data;
-      } else if (key === 'tickets') {
-        patch.tickets = Array.isArray(data) ? data : (data && typeof data === 'object' ? Object.values(data) : []);
-      } else if (key === 'market') {
-        patch.market = Array.isArray(data) ? data : (data && typeof data === 'object' ? Object.values(data) : []);
-      } else if (key === 'photoChat') {
-        patch.photoChat = Array.isArray(data) ? data : (data && typeof data === 'object' ? Object.values(data) : []);
-      }
-
-      if (Object.keys(patch).length > 0) {
-        applyIncomingInstantSnapshot(patch);
         updateLiveSyncButton(true);
+      } catch(e) {
+        updateLiveSyncButton(false);
       }
     }
     // ──────────────────────────────────────────────────────────────────
@@ -2903,12 +2800,11 @@
           const bData = await charsByIdRes.json().catch(() => null);
           if (bData && typeof bData === 'object') byIdCharsArr = Object.values(bData).filter(Boolean);
         }
-        if (Array.isArray(byIdCharsArr) && byIdCharsArr.length > 0 && (!Array.isArray(directCharsArr) || byIdCharsArr.length >= directCharsArr.length)) {
-          remotePayload.characters = mergeCharactersLists(directCharsArr || [], byIdCharsArr, false);
+        // charactersById öncelikli — en güvenilir kaynak
+        if (Array.isArray(byIdCharsArr) && byIdCharsArr.length > 0) {
+          remotePayload.characters = byIdCharsArr;
         } else if (Array.isArray(directCharsArr) && directCharsArr.length > 0) {
           remotePayload.characters = directCharsArr;
-        } else if ((!Array.isArray(remotePayload.characters) || remotePayload.characters.length === 0) && remotePayload.charactersById && typeof remotePayload.charactersById === 'object') {
-          remotePayload.characters = Object.values(remotePayload.charactersById);
         }
 
         if (usersRes && usersRes.ok) {
@@ -4313,6 +4209,7 @@
       state.chat.push(newMsg);
       // Her mesajı ayrı path'e yaz — saveState'in üzerine yazmasını önle
       pushSingleNodeToFirebase(`chat/${encodeURIComponent(uniqueId)}`, newMsg, 'PUT');
+      pushSingleNodeToFirebase('ts', Date.now(), 'PUT');
       input.value = '';
       forceChatScrollBottomOnce = true;
       chatUserScrolledUp = false;
@@ -4328,6 +4225,7 @@
       // Firebase'den de sil — tüm cihazlarda silinsin
       pushSingleNodeToFirebase(`chat/${encodeURIComponent(targetId)}`, null, 'DELETE');
       pushSingleNodeToFirebase(`deletedChatIds/${encodeURIComponent(targetId)}`, true, 'PUT');
+      pushSingleNodeToFirebase('ts', Date.now(), 'PUT');
       saveState(true, false, true);
       renderChat();
     }
@@ -4606,6 +4504,7 @@
       };
       state.reports.unshift(newReport);
       pushSingleNodeToFirebase(`reports/${encodeURIComponent(newReport.id)}`, newReport, 'PUT');
+      pushSingleNodeToFirebase('ts', Date.now(), 'PUT');
       saveState(true, false, true);
       if (isOwner(state.user.username) && state.activeSection === 'admin') renderAdmin();
       showToast(t('reportSentToast'));
@@ -4936,7 +4835,7 @@
 
       if (getNormalizedDatabaseURL()) {
         pullRemoteSharedState(false, true);
-        startFirebaseListeners();
+        setInterval(smartPoll, 3000);
       }
     }
 
