@@ -2248,7 +2248,6 @@
         slotDecisions: state.slotDecisions,
         dismissedQueueIds: state.dismissedQueueIds || [],
         dismissedReportIds: state.dismissedReportIds || [],
-        deletedChatIds: state.deletedChatIds || [],
         closedTicketIds: state.closedTicketIds || [],
         queue: state.queue,
         chat: (state.chat || []).filter((m) => m && !deletedChatSet.has(String(m.id))).slice(-200),
@@ -2741,7 +2740,7 @@
       isRemotePullInFlight = true;
       try {
         const cacheBust = `_t=${Date.now()}`;
-        const [vaultRes, charsRes, charsByIdRes, usersRes, queueRes, ticketsRes, reportsRes, chatRes] = await Promise.all([
+        const [vaultRes, charsRes, charsByIdRes, usersRes, queueRes, ticketsRes, reportsRes, chatRes, deletedChatRes] = await Promise.all([
           fetch(`${dbUrl}/mv3_vault.json?${cacheBust}`, {
             cache: 'no-store',
             headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
@@ -2752,7 +2751,8 @@
           fetch(`${dbUrl}/mv3_vault/queue.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
           fetch(`${dbUrl}/mv3_vault/tickets.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
           fetch(`${dbUrl}/mv3_vault/reports.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
-          fetch(`${dbUrl}/mv3_vault/chat.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null)
+          fetch(`${dbUrl}/mv3_vault/chat.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
+          fetch(`${dbUrl}/mv3_vault/deletedChatIds.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null)
         ]);
         if (!vaultRes.ok && !(charsRes && charsRes.ok)) {
           updateLiveSyncButton(false);
@@ -2800,6 +2800,16 @@
           const rData = await reportsRes.json().catch(() => null);
           if (Array.isArray(rData)) remotePayload.reports = rData;
           else if (rData && typeof rData === 'object') remotePayload.reports = Object.values(rData);
+        }
+
+        // Önce silinmiş ID'leri yükle
+        if (deletedChatRes && deletedChatRes.ok) {
+          const dData = await deletedChatRes.json().catch(() => null);
+          if (dData && typeof dData === 'object' && !Array.isArray(dData)) {
+            // object: { 'msg-123': true, ... } → key'leri al
+            const remoteDeleted = Object.keys(dData);
+            state.deletedChatIds = Array.from(new Set([...(state.deletedChatIds || []).map(String), ...remoteDeleted])).slice(-500);
+          }
         }
 
         if (chatRes && chatRes.ok) {
