@@ -3531,7 +3531,7 @@
           photo: photoData,
           submittedAt: submittedTs
         };
-        const slotEntry = { status: 'pending', photo: photoData, submittedAt: submittedTs };
+        const slotEntry = { status: 'pending', submittedAt: submittedTs };
         if (!state.userCollections[userKey]) state.userCollections[userKey] = {};
         if (!state.userCollections[userKey][charId]) state.userCollections[userKey][charId] = {};
         state.userCollections[userKey][charId][slotKey] = slotEntry;
@@ -4514,6 +4514,8 @@
       const idStr = String(reqId || '').trim();
       if (idStr) {
         state.dismissedQueueIds = Array.from(new Set([...(state.dismissedQueueIds || []).map(String), idStr])).slice(-500);
+        // Firebase'den queue item'ı sil (fotoğraf dahil)
+        pushSingleNodeToFirebase(`queue/${encodeURIComponent(idStr)}`, null, 'DELETE');
       }
       const logicalKey = reqObj ? makeSlotDecisionKey(reqObj.username, reqObj.charId, reqObj.slotKey) : '';
       state.queue = (state.queue || []).filter((item) => {
@@ -4664,7 +4666,8 @@
         }
         if (!state.userCollections[userKey]) state.userCollections[userKey] = {};
         if (!state.userCollections[userKey][req.charId]) state.userCollections[userKey][req.charId] = {};
-        const slotPayload = { status: 'approved', photo: photoSrc, approvedAt };
+        // Fotoğraf kaydedilmiyor — sadece onay durumu yazılıyor
+        const slotPayload = { status: 'approved', approvedAt };
         state.userCollections[userKey][req.charId][req.slotKey] = slotPayload;
         removeResolvedFromQueue(reqId, req);
         pushSingleNodeToFirebase(`userCollections/${encodeURIComponent(userKey)}/${encodeURIComponent(req.charId)}/${encodeURIComponent(req.slotKey)}`, slotPayload, 'PUT');
