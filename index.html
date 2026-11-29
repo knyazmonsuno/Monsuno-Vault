@@ -31,18 +31,19 @@
     }
   </script>
   <style>
+    /* Genel layout ve dokunmatik etkileşim ayarları */
     html, body {
       max-width: 100%;
       overflow-x: hidden;
       touch-action: manipulation;
     }
     body {
-      background: radial-gradient(circle at top, #0f172a 0%, #020617 65%);
+      background: radial-gradient(circle at top, #0f172a 0%, #020617 68%);
       color: #f8fafc;
       min-height: 100vh;
     }
     .glass-panel {
-      background: rgba(15, 23, 42, 0.86);
+      background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(14px);
     }
     .hex-main {
@@ -52,20 +53,20 @@
       clip-path: polygon(25% 5%, 75% 5%, 97% 50%, 75% 95%, 25% 95%, 3% 50%);
     }
     .showcase-photo-frame {
-      background: radial-gradient(circle at center, rgba(56, 189, 248, 0.14), rgba(2, 6, 23, 0.96) 72%);
+      background: radial-gradient(circle at center, rgba(56, 189, 248, 0.16), rgba(2, 6, 23, 0.96) 72%);
     }
     .showcase-photo-img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       padding: 6px;
-      filter: contrast(1.04) saturate(1.06);
+      filter: contrast(1.05) saturate(1.08);
       transition: transform 0.25s ease;
     }
     .group:hover .showcase-photo-img {
       transform: scale(1.05);
     }
-    button, a, select, input {
+    button, a, select, input, textarea {
       touch-action: manipulation;
     }
   </style>
@@ -193,9 +194,13 @@
             class="nav-btn shrink-0 px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">
             Koleksiyonum
           </button>
+          <button id="nav-market" type="button" onclick="switchSection('market')"
+            class="nav-btn shrink-0 px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">
+            <span data-i18n="navMarket">Pazar</span> (<span id="header-market-count">0</span>)
+          </button>
           <button id="nav-chat" type="button" onclick="switchSection('chat')" data-i18n="navChat"
             class="nav-btn shrink-0 px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">
-            Global Chat
+            Sohbet
           </button>
           <button id="nav-photo-chat" type="button" onclick="switchSection('photo-chat')" data-i18n="navPhotoChat"
             class="nav-btn shrink-0 px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">
@@ -204,10 +209,6 @@
           <button id="nav-leaderboard" type="button" onclick="switchSection('leaderboard')" data-i18n="navLeaderboard"
             class="nav-btn shrink-0 px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">
             Liderlik
-          </button>
-          <button id="nav-market" type="button" onclick="switchSection('market')"
-            class="nav-btn shrink-0 px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">
-            <span data-i18n="navMarket">Pazar</span> (<span id="header-market-count">0</span>)
           </button>
           <button id="nav-tickets" type="button" onclick="switchSection('tickets')"
             class="nav-btn shrink-0 px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition">
@@ -242,7 +243,7 @@
           </select>
           <button type="button" onclick="openProfileModal()"
             class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 transition">
-            <img id="header-user-avatar" src="" alt="PP" onerror="this.src='https://placehold.co/64x64/1e293b/f8fafc?text=U'"
+            <img id="header-user-avatar" src="" alt="PP"
               class="w-7 h-7 rounded-full object-cover border border-slate-600" />
             <span id="header-user-label" class="text-xs font-bold text-white flex items-center gap-1"></span>
           </button>
@@ -295,7 +296,7 @@
                 class="hidden px-3.5 py-2 rounded-xl bg-core-600/20 hover:bg-core-600/30 text-xs font-extrabold text-core-300 border border-core-500/40 transition">
                 ⬆ Yedek Yükle
               </button>
-              <button id="owner-push-cloud-btn" type="button" onclick="forcePushCharactersToCloud()"
+              <button id="owner-push-cloud-btn" type="button" onclick="forcePushCharactersToCloud(false)"
                 class="hidden px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-xs font-extrabold text-purple-300 border border-purple-500/40 transition">
                 ☁ Buluta Bas
               </button>
@@ -367,7 +368,7 @@
         <div id="ticked-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
       </section>
 
-      <!-- GLOBAL CHAT BÖLÜMÜ -->
+      <!-- SOHBET BÖLÜMÜ -->
       <section id="section-chat" class="hidden">
         <div class="glass-panel rounded-3xl border border-slate-800/90 overflow-hidden flex flex-col h-[72vh]">
           <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
@@ -388,7 +389,7 @@
         </div>
       </section>
 
-      <!-- GLOBAL FOTO CHAT BÖLÜMÜ -->
+      <!-- FOTO CHAT BÖLÜMÜ -->
       <section id="section-photo-chat" class="hidden space-y-5">
         <div class="glass-panel rounded-3xl p-4 sm:p-6 border border-slate-800/90">
           <h2 data-i18n="photoChatTitle" class="font-display font-extrabold text-lg text-white">GLOBAL FOTO CHAT</h2>
@@ -507,7 +508,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="font-display font-extrabold text-lg text-white">KAYITLI KOLEKSİYONERLER &amp; BAN YÖNETİMİ</h2>
-              <p class="text-xs text-slate-400">Oyuncunun üzerine tıklayarak koleksiyonundaki tikleri inceleyip kaldırabilir, kullanıcı adı/şifre güncelleyebilir veya banlayabilirsin.</p>
+              <p class="text-xs text-slate-400">Oyuncunun üzerine tıklayarak koleksiyonundaki tikleri inceleyip kaldırabilir veya banlayabilirsin.</p>
             </div>
             <input id="admin-user-search" type="text" oninput="renderAdminUsersList()" placeholder="Kullanıcı adı veya ad ara..."
               class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
@@ -523,7 +524,7 @@
         <div class="glass-panel rounded-3xl p-4 sm:p-6 border border-rose-500/30 space-y-4">
           <div>
             <h2 data-i18n="reportsAdminTitle" class="font-display font-extrabold text-lg text-rose-300">GELEN KULLANICI RAPORLARI</h2>
-            <p data-i18n="reportsAdminSubtitle" class="text-xs text-slate-400">Global Chat, Foto Chat ve Pazar ilanları için gönderilen raporları incele.</p>
+            <p data-i18n="reportsAdminSubtitle" class="text-xs text-slate-400">Sohbet, Foto Chat ve Pazar ilanları için gönderilen raporları incele.</p>
           </div>
           <div id="admin-reports-list" class="space-y-2.5"></div>
         </div>
@@ -613,8 +614,7 @@
       </div>
       <form onsubmit="handleSaveProfile(event)" class="space-y-4">
         <div class="flex items-center gap-4">
-          <img id="profile-preview-avatar" src="https://placehold.co/96x96/1e293b/38bdf8?text=U" alt="PP"
-            onerror="this.src='https://placehold.co/96x96/1e293b/38bdf8?text=U'"
+          <img id="profile-preview-avatar" src="" alt="PP"
             class="w-16 h-16 rounded-full object-cover border-2 border-core-400" />
           <div class="flex-1">
             <label class="block text-xs font-semibold text-slate-300 mb-1">Profil Fotoğrafı</label>
@@ -727,6 +727,9 @@
   <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900/95 border border-core-400/50 text-xs font-extrabold text-white shadow-2xl"></div>
 
   <script>
+    // =========================================================================
+    // SABİTLER & YAPILANDIRMA
+    // =========================================================================
     const OWNER_USERNAME = 'knyazmonsuno';
     const OWNER_PASSWORD = 'knyazsuno58';
     const DEFAULT_LIVE_DB_URL = 'https://monsuno-vault-default-rtdb.firebaseio.com';
@@ -734,12 +737,15 @@
     const IDB_STORE = 'vault_kv';
     const IDB_KEY_CHARACTERS = 'characters_full_list';
     const IDB_KEY_SNAPSHOT = 'full_vault_snapshot';
+
+    // 5MB localStorage sınırına takılan eski karakter anahtarları
     const LEGACY_CHAR_STORAGE_KEYS = [
       'mv3_characters_v2',
       'mv3_characters',
       'mv3_owner_characters_lock_v1',
       'mv3_char_images_map_v1'
     ];
+
     const STORAGE_KEY_MUTATION_TS = 'mv3_last_mutation_at';
     const STORAGE_KEY_QUEUE_TS = 'mv3_queue_mutation_at';
     const STORAGE_KEY_DECISIONS = 'mv3_slot_decisions_v1';
@@ -749,88 +755,139 @@
     const STORAGE_KEY_CLOSED_TICKETS = 'mv3_closed_ticket_ids_v1';
     const CURRENCY_SYMBOLS = { TL: '₺', Dolar: '$', Euro: '€', Rupi: '₹' };
 
-    let lastLocalMutationAt = Number(localStorage.getItem(STORAGE_KEY_MUTATION_TS) || 0);
-    let lastQueueMutationAt = Number(localStorage.getItem(STORAGE_KEY_QUEUE_TS) || 0);
-    let showcaseSyncLockUntil = 0;
-    let profileSyncLockUntil = 0;
-    let remotePushTimer = null;
-    let isRemotePullInFlight = false;
-    let chatUserScrolledUp = false;
-    let forceChatScrollBottomOnce = true;
-    let chatMsgSequence = 0;
-    let activeVerifyModalCharId = null;
-
-    // Sınırsız Yerel Depolama (IndexedDB 'mv3_indexed_vault' -> 'vault_kv')
-    let idbHandlePromise = null;
-    function openVaultIDB() {
-      if (idbHandlePromise) return idbHandlePromise;
-      idbHandlePromise = new Promise((resolve) => {
-        try {
-          if (typeof indexedDB === 'undefined') return resolve(null);
-          const req = indexedDB.open(IDB_NAME, 1);
-          req.onupgradeneeded = (ev) => {
-            const db = ev.target.result;
-            if (!db.objectStoreNames.contains(IDB_STORE)) {
-              db.createObjectStore(IDB_STORE);
-            }
-          };
-          req.onsuccess = (ev) => resolve(ev.target.result);
-          req.onerror = () => resolve(null);
-        } catch (e) {
-          resolve(null);
-        }
-      });
-      return idbHandlePromise;
-    }
-
-    async function idbGet(key) {
-      const db = await openVaultIDB();
-      if (!db) return null;
-      return new Promise((resolve) => {
-        try {
-          const tx = db.transaction(IDB_STORE, 'readonly');
-          const store = tx.objectStore(IDB_STORE);
-          const req = store.get(key);
-          req.onsuccess = () => resolve(req.result !== undefined ? req.result : null);
-          req.onerror = () => resolve(null);
-        } catch (e) {
-          resolve(null);
-        }
-      });
-    }
-
-    async function idbSet(key, val) {
-      const db = await openVaultIDB();
-      if (!db) return false;
-      return new Promise((resolve) => {
-        try {
-          const tx = db.transaction(IDB_STORE, 'readwrite');
-          const store = tx.objectStore(IDB_STORE);
-          const req = store.put(val, key);
-          req.onsuccess = () => resolve(true);
-          req.onerror = () => resolve(false);
-        } catch (e) {
-          resolve(false);
-        }
-      });
-    }
-
-    const instantChannel = (() => {
-      try {
-        if (typeof BroadcastChannel !== 'undefined') {
-          return new BroadcastChannel('mv3_instant_sync_channel');
-        }
-      } catch (e) {}
-      return null;
-    })();
-
     const FACTION_STYLES = {
-      'Core-Tech': { cardBg: 'bg-gradient-to-b from-blue-950/90 to-slate-950 border-blue-500/45', plateBg: 'bg-blue-600 text-white', badgeText: 'text-blue-300' },
-      'Eklipse': { cardBg: 'bg-gradient-to-b from-red-950/90 to-slate-950 border-red-500/45', plateBg: 'bg-red-600 text-white', badgeText: 'text-red-300' },
-      'S.T.O.R.M.': { cardBg: 'bg-gradient-to-b from-yellow-950/85 to-slate-950 border-yellow-500/45', plateBg: 'bg-yellow-400 text-slate-950', badgeText: 'text-yellow-300' },
-      'Forge Resistance': { cardBg: 'bg-gradient-to-b from-orange-950/85 to-slate-950 border-orange-500/45', plateBg: 'bg-orange-500 text-slate-950', badgeText: 'text-orange-300' },
-      'Shape Shifter': { cardBg: 'bg-gradient-to-b from-emerald-950/85 to-slate-950 border-emerald-500/45', plateBg: 'bg-emerald-500 text-slate-950', badgeText: 'text-emerald-300' },
-      'Shadow': { cardBg: 'bg-gradient-to-b from-neutral-600/90 via-stone-700/85 to-neutral-900 border-neutral-400/50', plateBg: 'bg-neutral-400 text-slate-950', badgeText: 'text-neutral-200' }
+      'Core-Tech': {
+        cardBg: 'bg-gradient-to-b from-blue-950/90 to-slate-950 border-blue-500/45',
+        plateBg: 'bg-blue-600 text-white',
+        badgeText: 'text-blue-300',
+        hex: '#2563eb'
+      },
+      'Eklipse': {
+        cardBg: 'bg-gradient-to-b from-red-950/90 to-slate-950 border-red-500/45',
+        plateBg: 'bg-red-600 text-white',
+        badgeText: 'text-red-300',
+        hex: '#dc2626'
+      },
+      'S.T.O.R.M.': {
+        cardBg: 'bg-gradient-to-b from-yellow-950/85 to-slate-950 border-yellow-500/45',
+        plateBg: 'bg-yellow-400 text-slate-950',
+        badgeText: 'text-yellow-300',
+        hex: '#eab308'
+      },
+      'Forge Resistance': {
+        cardBg: 'bg-gradient-to-b from-orange-950/85 to-slate-950 border-orange-500/45',
+        plateBg: 'bg-orange-500 text-slate-950',
+        badgeText: 'text-orange-300',
+        hex: '#f97316'
+      },
+      'Shape Shifter': {
+        cardBg: 'bg-gradient-to-b from-emerald-950/85 to-slate-950 border-emerald-500/45',
+        plateBg: 'bg-emerald-500 text-slate-950',
+        badgeText: 'text-emerald-300',
+        hex: '#10b981'
+      },
+      'Shadow': {
+        cardBg: 'bg-gradient-to-b from-neutral-600/90 via-stone-700/85 to-neutral-900 border-neutral-400/50',
+        plateBg: 'bg-neutral-400 text-slate-950',
+        badgeText: 'text-neutral-200',
+        hex: '#737373'
+      }
+    };
+
+    // Çevrimdışı / önizleme ortamında dış görsel bağımlılığı olmadan çalışan SVG data URI üretici
+    function buildFallbackArtwork(name, faction = 'Core-Tech') {
+      const cleanName = String(name || 'MONSUNO').trim().toUpperCase().slice(0, 14);
+      const color = (FACTION_STYLES[faction] && FACTION_STYLES[faction].hex) || '#38bdf8';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+        <defs>
+          <radialGradient id="g" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="${color}" stop-opacity="0.38"/>
+            <stop offset="100%" stop-color="#020617" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <rect width="320" height="320" fill="url(#g)"/>
+        <polygon points="160,36 268,98 268,222 160,284 52,222 52,98" fill="none" stroke="${color}" stroke-width="4" opacity="0.8"/>
+        <circle cx="160" cy="145" r="46" fill="${color}" opacity="0.22" stroke="${color}" stroke-width="2.5"/>
+        <text x="160" y="154" text-anchor="middle" fill="#ffffff" font-family="Orbitron, sans-serif" font-size="22" font-weight="900">${cleanName.slice(0, 4)}</text>
+        <text x="160" y="216" text-anchor="middle" fill="#f8fafc" font-family="Orbitron, sans-serif" font-size="18" font-weight="800">${cleanName}</text>
+        <text x="160" y="242" text-anchor="middle" fill="#94a3b8" font-family="Inter, sans-serif" font-size="11" font-weight="700">${String(faction).toUpperCase()}</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function buildDefaultAvatar(label = 'KM', bgHex = '#facc15', fgHex = '#0f172a') {
+      const cleanLabel = String(label || 'U').trim().toUpperCase().slice(0, 2);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+        <rect width="160" height="160" rx="80" fill="${bgHex}"/>
+        <text x="80" y="94" text-anchor="middle" fill="${fgHex}" font-family="Orbitron, sans-serif" font-size="52" font-weight="900">${cleanLabel}</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    const INITIAL_CHARACTERS = [
+      { id: 'char-lock', name: 'LOCK', faction: 'Core-Tech', noCapsule: false, image: buildFallbackArtwork('LOCK', 'Core-Tech'), updatedAt: 0, locked: false },
+      { id: 'char-evo', name: 'EVO', faction: 'Core-Tech', noCapsule: false, image: buildFallbackArtwork('EVO', 'Core-Tech'), updatedAt: 0, locked: false },
+      { id: 'char-driftblade', name: 'DRIFTBLADE', faction: 'Core-Tech', noCapsule: false, image: buildFallbackArtwork('DRIFTBLADE', 'Core-Tech'), updatedAt: 0, locked: false },
+      { id: 'char-blackbullet', name: 'BLACKBULLET', faction: 'Eklipse', noCapsule: false, image: buildFallbackArtwork('BLACKBULLET', 'Eklipse'), updatedAt: 0, locked: false },
+      { id: 'char-quickforce', name: 'QUICKFORCE', faction: 'S.T.O.R.M.', noCapsule: false, image: buildFallbackArtwork('QUICKFORCE', 'S.T.O.R.M.'), updatedAt: 0, locked: false },
+      { id: 'char-x100', name: 'X100', faction: 'Eklipse', noCapsule: false, image: buildFallbackArtwork('X100', 'Eklipse'), updatedAt: 0, locked: false },
+      { id: 'char-demise', name: 'DEMISE', faction: 'Shadow', noCapsule: false, image: buildFallbackArtwork('DEMISE', 'Shadow'), updatedAt: 0, locked: false },
+      { id: 'char-chargers', name: 'CHARGERS', faction: 'Core-Tech', noCapsule: false, image: buildFallbackArtwork('CHARGERS', 'Core-Tech'), updatedAt: 0, locked: false },
+      { id: 'char-eyelash', name: 'EYELASH', faction: 'Forge Resistance', noCapsule: false, image: buildFallbackArtwork('EYELASH', 'Forge Resistance'), updatedAt: 0, locked: false },
+      { id: 'char-clawjaw', name: 'CLAWJAW', faction: 'S.T.O.R.M.', noCapsule: false, image: buildFallbackArtwork('CLAWJAW', 'S.T.O.R.M.'), updatedAt: 0, locked: false },
+      { id: 'char-arachnoid', name: 'ARACHNOID', faction: 'Eklipse', noCapsule: false, image: buildFallbackArtwork('ARACHNOID', 'Eklipse'), updatedAt: 0, locked: false },
+      { id: 'char-glowblade', name: 'GLOWBLADE', faction: 'Shape Shifter', noCapsule: false, image: buildFallbackArtwork('GLOWBLADE', 'Shape Shifter'), updatedAt: 0, locked: false },
+      { id: 'char-hypno', name: 'HYPNO', faction: 'Shadow', noCapsule: false, image: buildFallbackArtwork('HYPNO', 'Shadow'), updatedAt: 0, locked: false },
+      { id: 'char-nightcrawler', name: 'NIGHTCRAWLER', faction: 'Eklipse', noCapsule: false, image: buildFallbackArtwork('NIGHTCRAWLER', 'Eklipse'), updatedAt: 0, locked: false },
+      { id: 'char-skya', name: 'SKYA', faction: 'Core-Tech', noCapsule: false, image: buildFallbackArtwork('SKYA', 'Core-Tech'), updatedAt: 0, locked: false },
+      { id: 'char-venom', name: 'VENOM', faction: 'Shape Shifter', noCapsule: false, image: buildFallbackArtwork('VENOM', 'Shape Shifter'), updatedAt: 0, locked: false },
+      { id: 'char-baymax', name: 'BAYMAX', faction: 'Forge Resistance', noCapsule: false, image: buildFallbackArtwork('BAYMAX', 'Forge Resistance'), updatedAt: 0, locked: false },
+      { id: 'char-chopchop', name: 'CHOPCHOP', faction: 'S.T.O.R.M.', noCapsule: false, image: buildFallbackArtwork('CHOPCHOP', 'S.T.O.R.M.'), updatedAt: 0, locked: false },
+      { id: 'char-daggers', name: 'DAGGERS', faction: 'Core-Tech', noCapsule: false, image: buildFallbackArtwork('DAGGERS', 'Core-Tech'), updatedAt: 0, locked: false },
+      { id: 'char-eclipse', name: 'ECLIPSE', faction: 'Eklipse', noCapsule: false, image: buildFallbackArtwork('ECLIPSE', 'Eklipse'), updatedAt: 0, locked: false },
+      { id: 'char-forge', name: 'FORGE', faction: 'Forge Resistance', noCapsule: false, image: buildFallbackArtwork('FORGE', 'Forge Resistance'), updatedAt: 0, locked: false },
+      { id: 'char-gargoyle', name: 'GARGOYLE', faction: 'Shadow', noCapsule: false, image: buildFallbackArtwork('GARGOYLE', 'Shadow'), updatedAt: 0, locked: false },
+      { id: 'char-harpy', name: 'HARPY', faction: 'Shape Shifter', noCapsule: false, image: buildFallbackArtwork('HARPY', 'Shape Shifter'), updatedAt: 0, locked: false },
+      { id: 'char-ironclad', name: 'IRONCLAD', faction: 'Core-Tech', noCapsule: false, image: buildFallbackArtwork('IRONCLAD', 'Core-Tech'), updatedAt: 0, locked: false },
+      { id: 'char-juggernaut', name: 'JUGGERNAUT', faction: 'Forge Resistance', noCapsule: false, image: buildFallbackArtwork('JUGGERNAUT', 'Forge Resistance'), updatedAt: 0, locked: false },
+      { id: 'char-kraken', name: 'KRAKEN', faction: 'S.T.O.R.M.', noCapsule: false, image: buildFallbackArtwork('KRAKEN', 'S.T.O.R.M.'), updatedAt: 0, locked: false },
+      { id: 'char-leviathan', name: 'LEVIATHAN', faction: 'Shadow', noCapsule: false, image: buildFallbackArtwork('LEVIATHAN', 'Shadow'), updatedAt: 0, locked: false },
+      { id: 'char-manticore', name: 'MANTICORE', faction: 'Eklipse', noCapsule: false, image: buildFallbackArtwork('MANTICORE', 'Eklipse'), updatedAt: 0, locked: false },
+      { id: 'char-nemesis', name: 'NEMESIS', faction: 'Shadow', noCapsule: false, image: buildFallbackArtwork('NEMESIS', 'Shadow'), updatedAt: 0, locked: false },
+      { id: 'char-obsidian', name: 'OBSIDIAN', faction: 'Eklipse', noCapsule: false, image: buildFallbackArtwork('OBSIDIAN', 'Eklipse'), updatedAt: 0, locked: false },
+      { id: 'char-phantom', name: 'PHANTOM', faction: 'Shape Shifter', noCapsule: false, image: buildFallbackArtwork('PHANTOM', 'Shape Shifter'), updatedAt: 0, locked: false },
+      { id: 'char-quill', name: 'QUILL', faction: 'S.T.O.R.M.', noCapsule: false, image: buildFallbackArtwork('QUILL', 'S.T.O.R.M.'), updatedAt: 0, locked: false },
+      { id: 'char-raptor', name: 'RAPTOR', faction: 'Core-Tech', noCapsule: false, image: buildFallbackArtwork('RAPTOR', 'Core-Tech'), updatedAt: 0, locked: false },
+      { id: 'char-striker', name: 'STRIKER', faction: 'S.T.O.R.M.', noCapsule: false, image: buildFallbackArtwork('STRIKER', 'S.T.O.R.M.'), updatedAt: 0, locked: false },
+      { id: 'char-titan', name: 'TITAN', faction: 'Forge Resistance', noCapsule: false, image: buildFallbackArtwork('TITAN', 'Forge Resistance'), updatedAt: 0, locked: false },
+      { id: 'char-umbra', name: 'UMBRA', faction: 'Shadow', noCapsule: false, image: buildFallbackArtwork('UMBRA', 'Shadow'), updatedAt: 0, locked: false },
+      { id: 'char-vortex', name: 'VORTEX', faction: 'Core-Tech', noCapsule: false, image: buildFallbackArtwork('VORTEX', 'Core-Tech'), updatedAt: 0, locked: false },
+      { id: 'char-wraith', name: 'WRAITH', faction: 'Shape Shifter', noCapsule: false, image: buildFallbackArtwork('WRAITH', 'Shape Shifter'), updatedAt: 0, locked: false },
+      { id: 'char-xenon', name: 'XENON', faction: 'Core-Tech', noCapsule: false, image: buildFallbackArtwork('XENON', 'Core-Tech'), updatedAt: 0, locked: false },
+      { id: 'char-zephyr', name: 'ZEPHYR', faction: 'S.T.O.R.M.', noCapsule: false, image: buildFallbackArtwork('ZEPHYR', 'S.T.O.R.M.'), updatedAt: 0, locked: false },
+      { id: 'char-aegis', name: 'AEGIS', faction: 'Forge Resistance', noCapsule: false, image: buildFallbackArtwork('AEGIS', 'Forge Resistance'), updatedAt: 0, locked: false },
+      { id: 'char-basilisk', name: 'BASILISK', faction: 'Shape Shifter', noCapsule: false, image: buildFallbackArtwork('BASILISK', 'Shape Shifter'), updatedAt: 0, locked: false },
+      { id: 'char-chimera', name: 'CHIMERA', faction: 'Shape Shifter', noCapsule: false, image: buildFallbackArtwork('CHIMERA', 'Shape Shifter'), updatedAt: 0, locked: false },
+      { id: 'char-drakon', name: 'DRAKON', faction: 'Eklipse', noCapsule: false, image: buildFallbackArtwork('DRAKON', 'Eklipse'), updatedAt: 0, locked: false },
+      { id: 'char-erebus', name: 'EREBUS', faction: 'Shadow', noCapsule: false, image: buildFallbackArtwork('EREBUS', 'Shadow'), updatedAt: 0, locked: false },
+      { id: 'char-fenrir', name: 'FENRIR', faction: 'Forge Resistance', noCapsule: false, image: buildFallbackArtwork('FENRIR', 'Forge Resistance'), updatedAt: 0, locked: false },
+      { id: 'char-gorgon', name: 'GORGON', faction: 'Shape Shifter', noCapsule: false, image: buildFallbackArtwork('GORGON', 'Shape Shifter'), updatedAt: 0, locked: false },
+      { id: 'char-hydra', name: 'HYDRA', faction: 'Eklipse', noCapsule: false, image: buildFallbackArtwork('HYDRA', 'Eklipse'), updatedAt: 0, locked: false },
+      { id: 'char-icarus', name: 'ICARUS', faction: 'S.T.O.R.M.', noCapsule: false, image: buildFallbackArtwork('ICARUS', 'S.T.O.R.M.'), updatedAt: 0, locked: false },
+      { id: 'char-jackal', name: 'JACKAL', faction: 'Shadow', noCapsule: false, image: buildFallbackArtwork('JACKAL', 'Shadow'), updatedAt: 0, locked: false },
+      { id: 'char-kestrel', name: 'KESTREL', faction: 'Core-Tech', noCapsule: false, image: buildFallbackArtwork('KESTREL', 'Core-Tech'), updatedAt: 0, locked: false },
+      { id: 'char-lynx', name: 'LYNX', faction: 'Shape Shifter', noCapsule: false, image: buildFallbackArtwork('LYNX', 'Shape Shifter'), updatedAt: 0, locked: false },
+      { id: 'char-minotaur', name: 'MINOTAUR', faction: 'Forge Resistance', noCapsule: false, image: buildFallbackArtwork('MINOTAUR', 'Forge Resistance'), updatedAt: 0, locked: false }
+    ];
+
+    const DEFAULT_OWNER_USER = {
+      username: OWNER_USERNAME,
+      displayName: 'Knyaz Monsuno',
+      password: OWNER_PASSWORD,
+      avatar: buildDefaultAvatar('KM', '#facc15', '#0f172a'),
+      avatarUpdatedAt: 0,
+      profileUpdatedAt: 0,
+      banned: false
     };
 
     const TRANSLATIONS = {
@@ -852,7 +909,7 @@
         headerSub: 'Koleksiyon • Chat • Pazar',
         navCollection: 'Vitrin',
         navTicked: 'Koleksiyonum',
-        navChat: 'Global Chat',
+        navChat: 'Sohbet',
         navPhotoChat: 'Foto Chat',
         navLeaderboard: 'Liderlik',
         navMarket: 'Pazar',
@@ -934,7 +991,7 @@
         reportBtn: 'Raporla',
         reportSentToast: 'Rapor site yöneticisine iletildi.',
         reportsAdminTitle: 'GELEN KULLANICI RAPORLARI',
-        reportsAdminSubtitle: 'Global Chat, Foto Chat ve Pazar ilanları için gönderilen raporları incele.',
+        reportsAdminSubtitle: 'Sohbet, Foto Chat ve Pazar ilanları için gönderilen raporları incele.',
         noReportMsg: 'Henüz bekleyen rapor bulunmuyor.',
         dismissReportBtn: 'Raporu Kapat',
         deleteReportedContentBtn: 'İçeriği Sil',
@@ -961,7 +1018,7 @@
         headerSub: 'Collection • Chat • Market',
         navCollection: 'Showcase',
         navTicked: 'My Collection',
-        navChat: 'Global Chat',
+        navChat: 'Chat',
         navPhotoChat: 'Photo Chat',
         navLeaderboard: 'Leaderboard',
         navMarket: 'Market',
@@ -1043,7 +1100,7 @@
         reportBtn: 'Report',
         reportSentToast: 'Report sent to the site administrator.',
         reportsAdminTitle: 'SUBMITTED USER REPORTS',
-        reportsAdminSubtitle: 'Review reports submitted for Global Chat, Photo Chat and Market listings.',
+        reportsAdminSubtitle: 'Review reports submitted for Chat, Photo Chat and Market listings.',
         noReportMsg: 'No reports submitted yet.',
         dismissReportBtn: 'Dismiss Report',
         deleteReportedContentBtn: 'Delete Content',
@@ -1070,7 +1127,7 @@
         headerSub: 'Sammlung • Chat • Markt',
         navCollection: 'Vitrine',
         navTicked: 'Meine Sammlung',
-        navChat: 'Globaler Chat',
+        navChat: 'Chat',
         navPhotoChat: 'Foto-Chat',
         navLeaderboard: 'Bestenliste',
         navMarket: 'Markt',
@@ -1080,12 +1137,12 @@
         editProfileBtn: 'Profil bearbeiten',
         logoutBtn: 'Abmelden',
         showcaseTitle: 'MONSUNO-VITRINE',
-        showcaseSubtitle: 'Laden Sie Fotos von Figur, Kapsel und Karten zur Admin-Prüfung hoch; genehmigte Teile erscheinen in Meine Sammlung.',
+        showcaseSubtitle: 'Laden Sie Fotos von Figur, Kapsel und Karten zur Admin-Prüfung hoch.',
         completedMonsunoLabel: 'Abgeschlossene Monsunos:',
         completionLabel: 'Fortschritt:',
         addShowcaseBtn: '+ Zur Vitrine hinzufügen',
         editShowcaseBtn: '✏️ Vitrine bearbeiten',
-        searchShowcasePlaceholder: 'In Vitrine suchen (z.B. LOCK)...',
+        searchShowcasePlaceholder: 'In Vitrine suchen...',
         filterAll: 'Alle',
         verifyOrEdit: 'Prüfen / Bearbeiten',
         slotFigure: 'Figur',
@@ -1093,42 +1150,42 @@
         slotCards: 'Karten',
         slotNone: 'KEINE',
         noCharFound: 'Keine Charaktere gefunden.',
-        tickedTitle: 'MEINE SAMMLUNG (GENEHMIGTE MONSUNOS & TEILE)',
-        tickedSubtitle: 'Hier sehen Sie Ihre abgeschlossenen Monsunos und alle teilweise genehmigten Artikel.',
+        tickedTitle: 'MEINE SAMMLUNG',
+        tickedSubtitle: 'Genehmigte Monsunos und Teile.',
         tickedFullMonsunoLabel: 'Abgeschlossene Monsunos:',
         tickedPartialMonsunoLabel: 'Monsunos in Sammlung:',
         searchTickedPlaceholder: 'Meine Sammlung durchsuchen...',
         tickedFilterAll: 'Alle',
         tickedFilterFull: 'Abgeschlossen (3/3)',
         tickedFilterPartial: 'Teilweise genehmigt',
-        noTickedFound: 'Noch keine genehmigten Monsunos oder Teile vorhanden.',
+        noTickedFound: 'Noch keine genehmigten Monsunos vorhanden.',
         tickedCompleteBadge: 'ABGESCHLOSSEN',
         tickedSingleBadge: 'GENEHMIGT',
         chatTitle: 'GLOBALER SAMMLER-CHAT',
-        chatSubtitle: 'Klicken Sie auf einen Benutzernamen, um dessen Profil und Sammlung anzusehen.',
-        chatInputPlaceholder: 'Nachricht an Sammler schreiben...',
+        chatSubtitle: 'Klicken Sie auf einen Benutzernamen, um dessen Profil anzusehen.',
+        chatInputPlaceholder: 'Nachricht schreiben...',
         sendBtn: 'Senden',
-        noChatMsg: 'Noch keine Nachrichten. Schreib die erste!',
+        noChatMsg: 'Noch keine Nachrichten.',
         deleteBtn: 'Löschen',
         translateBtn: 'Übersetzen',
         hideTranslationBtn: 'Übersetzung ausblenden',
         translatingText: 'Wird übersetzt...',
         translatedBadge: 'Übersetzung',
         photoChatTitle: 'GLOBALER FOTO-CHAT',
-        photoChatSubtitle: 'Teile Fotos deiner Figuren, Kapseln und Karten mit der Community.',
+        photoChatSubtitle: 'Teile Fotos deiner Sammlung.',
         photoChatPlaceholder: 'Fotobeschreibung...',
         sharePhotoBtn: 'Foto teilen',
         noPhotoMsg: 'Noch keine Fotos geteilt.',
         leaderboardTitle: 'SAMMLER-BESTENLISTE',
-        leaderboardSubtitle: 'Sortiert nach abgeschlossenen Monsunos und Sammlungsfortschritt.',
+        leaderboardSubtitle: 'Sortiert nach abgeschlossenen Monsunos.',
         completedSuffix: 'Abgeschlossen',
         marketTitle: 'TAUSCH- & VERKAUFSMARKT',
-        marketSubtitle: 'Teile Fotos und Kontaktlinks für doppelte oder gesuchte Teile.',
+        marketSubtitle: 'Teile Fotos und Kontaktlinks.',
         marketAll: 'Alle Angebote',
         marketWanted: 'Gesucht',
         marketMine: 'Meine Angebote',
         marketCreateBtn: '+ Angebot erstellen',
-        noMarketMsg: 'Noch keine Angebote in dieser Kategorie.',
+        noMarketMsg: 'Noch keine Angebote.',
         typeTrade: 'Tausch',
         typeSale: 'Verkauf',
         typeWanted: 'Gesucht',
@@ -1137,27 +1194,27 @@
         listingTypeLabel: 'Typ',
         listingCurrencyLabel: 'Währung',
         listingPriceLabel: 'Preis / Notiz',
-        listingLinkLabel: 'Angebots- / Kontaktlink (Optional)',
+        listingLinkLabel: 'Kontaktlink (Optional)',
         listingPhotoLabel: 'Produktfoto',
         listingDescLabel: 'Beschreibung',
         cancelBtn: 'Abbrechen',
         publishBtn: 'Veröffentlichen',
         ticketsTitle: 'KONTO- & SUPPORT-TICKETS',
-        ticketsSubtitle: 'Senden Sie Anfragen zur Änderung von Benutzername oder Passwort direkt an den Administrator.',
+        ticketsSubtitle: 'Anfragen an den Administrator senden.',
         ticketOptUsername: 'Benutzername ändern',
         ticketOptPassword: 'Passwort ändern',
         ticketOptOther: 'Sonstige Anfrage',
-        ticketDetailPlaceholder: 'Gewünschte Änderung / Beschreibung...',
+        ticketDetailPlaceholder: 'Beschreibung...',
         sendTicketBtn: 'Ticket senden',
         reportBtn: 'Melden',
-        reportSentToast: 'Meldung wurde an den Administrator gesendet.',
-        reportsAdminTitle: 'EINGEGANGENE BENUTZERMELDUNGEN',
-        reportsAdminSubtitle: 'Prüfen Sie Meldungen für Chat, Foto-Chat und Marktangebote.',
-        noReportMsg: 'Keine offenen Meldungen vorhanden.',
-        dismissReportBtn: 'Meldung schließen',
-        deleteReportedContentBtn: 'Inhalt löschen',
+        reportSentToast: 'Meldung gesendet.',
+        reportsAdminTitle: 'BENUTZERMELDUNGEN',
+        reportsAdminSubtitle: 'Meldungen prüfen.',
+        noReportMsg: 'Keine Meldungen.',
+        dismissReportBtn: 'Schließen',
+        deleteReportedContentBtn: 'Löschen',
         supportTitle: 'SUPPORT & KONTAKT',
-        supportDesc: 'Kontaktieren Sie uns über Instagram für Passwort-Resets, Verifizierung und Community-Updates.',
+        supportDesc: 'Kontakt über Instagram.',
         officialIgLabel: 'Offizieller Instagram-Account',
         openIgBtn: 'Auf Instagram öffnen (@monsunoglobal)'
       },
@@ -1173,13 +1230,13 @@
         regDisplayNameLabel: 'Отображаемое имя',
         regDisplayNamePlaceholder: 'Отображаемое имя',
         regPasswordLabel: 'Пароль',
-        registerNoteWarning: 'Пожалуйста, запишите ваши данные, позже изменить их будет невозможно.',
+        registerNoteWarning: 'Запишите ваши данные, позже изменить их нельзя.',
         registerButton: 'Зарегистрироваться',
         languageLabel: 'Язык',
         headerSub: 'Коллекция • Чат • Маркет',
         navCollection: 'Витрина',
         navTicked: 'Моя коллекция',
-        navChat: 'Общий чат',
+        navChat: 'Чат',
         navPhotoChat: 'Фото-чат',
         navLeaderboard: 'Лидеры',
         navMarket: 'Маркет',
@@ -1189,55 +1246,55 @@
         editProfileBtn: 'Профиль',
         logoutBtn: 'Выйти',
         showcaseTitle: 'ВИТРИНА MONSUNO',
-        showcaseSubtitle: 'Загрузите фото фигурки, капсулы и карт на проверку; одобренные предметы появятся в Моей коллекции.',
+        showcaseSubtitle: 'Загрузите фото фигурки, капсулы и карт.',
         completedMonsunoLabel: 'Собрано Monsuno:',
         completionLabel: 'Прогресс:',
-        addShowcaseBtn: '+ Добавить в витрину',
-        editShowcaseBtn: '✏️ Редактировать витрину',
-        searchShowcasePlaceholder: 'Поиск в витрине (напр. LOCK)...',
+        addShowcaseBtn: '+ Добавить',
+        editShowcaseBtn: '✏️ Редактировать',
+        searchShowcasePlaceholder: 'Поиск...',
         filterAll: 'Все',
-        verifyOrEdit: 'Проверить / Изменить',
+        verifyOrEdit: 'Проверить',
         slotFigure: 'Фигурка',
         slotCapsule: 'Капсула',
         slotCards: 'Карты',
         slotNone: 'НЕТ',
-        noCharFound: 'Персонажи не найдены.',
-        tickedTitle: 'МОЯ КОЛЛЕКЦИЯ (ОДОБРЕННЫЕ MONSUNO И ЧАСТИ)',
-        tickedSubtitle: 'Здесь отображаются полностью собранные Monsuno и одобренные детали.',
-        tickedFullMonsunoLabel: 'Собрано Monsuno:',
-        tickedPartialMonsunoLabel: 'Monsuno в коллекции:',
-        searchTickedPlaceholder: 'Поиск в моей коллекции...',
+        noCharFound: 'Не найдено.',
+        tickedTitle: 'МОЯ КОЛЛЕКЦИЯ',
+        tickedSubtitle: 'Одобренные Monsuno и детали.',
+        tickedFullMonsunoLabel: 'Собрано:',
+        tickedPartialMonsunoLabel: 'В коллекции:',
+        searchTickedPlaceholder: 'Поиск...',
         tickedFilterAll: 'Все',
         tickedFilterFull: 'Полные (3/3)',
-        tickedFilterPartial: 'Частично одобренные',
-        noTickedFound: 'У вас пока нет одобренных Monsuno или деталей.',
-        tickedCompleteBadge: 'СОБРАНО (3/3)',
+        tickedFilterPartial: 'Частично',
+        noTickedFound: 'Пока нет одобренных элементов.',
+        tickedCompleteBadge: 'СОБРАНО',
         tickedSingleBadge: 'ОДОБРЕНО',
-        chatTitle: 'ОБЩИЙ ЧАТ КОЛЛЕКЦИОНЕРОВ',
-        chatSubtitle: 'Нажмите на имя пользователя, чтобы посмотреть его профиль и коллекцию.',
+        chatTitle: 'ЧАТ КОЛЛЕКЦИОНЕРОВ',
+        chatSubtitle: 'Нажмите на имя для просмотра профиля.',
         chatInputPlaceholder: 'Написать сообщение...',
         sendBtn: 'Отправить',
-        noChatMsg: 'Сообщений пока нет. Напишите первым!',
+        noChatMsg: 'Сообщений пока нет.',
         deleteBtn: 'Удалить',
         translateBtn: 'Перевести',
         hideTranslationBtn: 'Скрыть перевод',
         translatingText: 'Перевод...',
         translatedBadge: 'Перевод',
-        photoChatTitle: 'ОБЩИЙ ФОТО-ЧАТ',
-        photoChatSubtitle: 'Делитесь фото фигурок, капсул и карт с сообществом.',
-        photoChatPlaceholder: 'Подпись к фото...',
-        sharePhotoBtn: 'Опубликовать фото',
-        noPhotoMsg: 'Фотографий пока нет.',
+        photoChatTitle: 'ФОТО-ЧАТ',
+        photoChatSubtitle: 'Делитесь фото коллекции.',
+        photoChatPlaceholder: 'Подпись...',
+        sharePhotoBtn: 'Опубликовать',
+        noPhotoMsg: 'Фото пока нет.',
         leaderboardTitle: 'ТАБЛИЦА ЛИДЕРОВ',
-        leaderboardSubtitle: 'Рейтинг по количеству собранных Monsuno и проценту коллекции.',
+        leaderboardSubtitle: 'Рейтинг коллекционеров.',
         completedSuffix: 'Собрано',
-        marketTitle: 'МАРКЕТ ОБМЕНА И ПРОДАЖИ',
-        marketSubtitle: 'Публикуйте фото и ссылки для обмена или продажи.',
-        marketAll: 'Все объявления',
+        marketTitle: 'МАРКЕТ',
+        marketSubtitle: 'Обмен и продажа.',
+        marketAll: 'Все',
         marketWanted: 'Ищут',
-        marketMine: 'Мои объявления',
-        marketCreateBtn: '+ Создать объявление',
-        noMarketMsg: 'В этой категории пока нет объявлений.',
+        marketMine: 'Мои',
+        marketCreateBtn: '+ Создать',
+        noMarketMsg: 'Объявлений нет.',
         typeTrade: 'Обмен',
         typeSale: 'Продажа',
         typeWanted: 'Ищу',
@@ -1245,30 +1302,30 @@
         listingTitleLabel: 'Заголовок',
         listingTypeLabel: 'Тип',
         listingCurrencyLabel: 'Валюта',
-        listingPriceLabel: 'Цена / Заметка',
-        listingLinkLabel: 'Ссылка для связи (Необязательно)',
-        listingPhotoLabel: 'Фото товара',
+        listingPriceLabel: 'Цена',
+        listingLinkLabel: 'Ссылка',
+        listingPhotoLabel: 'Фото',
         listingDescLabel: 'Описание',
         cancelBtn: 'Отмена',
         publishBtn: 'Опубликовать',
-        ticketsTitle: 'ТИКЕТЫ ПОДДЕРЖКИ',
-        ticketsSubtitle: 'Отправьте запрос на смену имени или пароля администратору.',
-        ticketOptUsername: 'Смена имени пользователя',
+        ticketsTitle: 'ТИКЕТЫ',
+        ticketsSubtitle: 'Запросы администратору.',
+        ticketOptUsername: 'Смена имени',
         ticketOptPassword: 'Смена пароля',
-        ticketOptOther: 'Другой запрос',
-        ticketDetailPlaceholder: 'Опишите ваш запрос...',
-        sendTicketBtn: 'Отправить тикет',
-        reportBtn: 'Пожаловаться',
-        reportSentToast: 'Жалоба отправлена администратору.',
-        reportsAdminTitle: 'ЖАЛОБЫ ПОЛЬЗОВАТЕЛЕЙ',
-        reportsAdminSubtitle: 'Просмотр жалоб из чата, фото-чата и маркета.',
-        noReportMsg: 'Нет активных жалоб.',
-        dismissReportBtn: 'Закрыть жалобу',
-        deleteReportedContentBtn: 'Удалить контент',
-        supportTitle: 'ПОДДЕРЖКА И КОНТАКТЫ',
-        supportDesc: 'Свяжитесь с нами в Instagram для сброса пароля и вопросов по коллекции.',
-        officialIgLabel: 'Официальный Instagram',
-        openIgBtn: 'Открыть в Instagram (@monsunoglobal)'
+        ticketOptOther: 'Другое',
+        ticketDetailPlaceholder: 'Детали...',
+        sendTicketBtn: 'Отправить',
+        reportBtn: 'Жалоба',
+        reportSentToast: 'Жалоба отправлена.',
+        reportsAdminTitle: 'ЖАЛОБЫ',
+        reportsAdminSubtitle: 'Проверка жалоб.',
+        noReportMsg: 'Жалоб нет.',
+        dismissReportBtn: 'Закрыть',
+        deleteReportedContentBtn: 'Удалить',
+        supportTitle: 'ПОДДЕРЖКА',
+        supportDesc: 'Связь через Instagram.',
+        officialIgLabel: 'Instagram',
+        openIgBtn: 'Открыть Instagram (@monsunoglobal)'
       },
       ar: {
         loginUsernameLabel: 'اسم المستخدم',
@@ -1282,102 +1339,102 @@
         regDisplayNameLabel: 'الاسم المعروض',
         regDisplayNamePlaceholder: 'الاسم المعروض',
         regPasswordLabel: 'كلمة المرور',
-        registerNoteWarning: 'يرجى تدوين بياناتك، لا يمكنك تغييرها لاحقاً.',
+        registerNoteWarning: 'يرجى تدوين بياناتك.',
         registerButton: 'تسجيل والبدء',
         languageLabel: 'اللغة',
         headerSub: 'المجموعة • الدردشة • السوق',
         navCollection: 'الواجهة',
         navTicked: 'مجموعتي',
-        navChat: 'الدردشة العامة',
+        navChat: 'الدردشة',
         navPhotoChat: 'دردشة الصور',
         navLeaderboard: 'المتصدرون',
         navMarket: 'السوق',
         navTickets: 'التذاكر',
-        navSupport: 'الدعم والتواصل',
-        navAdmin: 'لوحة الإدارة',
+        navSupport: 'الدعم',
+        navAdmin: 'الإدارة',
         editProfileBtn: 'تعديل الملف',
         logoutBtn: 'خروج',
         showcaseTitle: 'واجهة MONSUNO',
-        showcaseSubtitle: 'ارفع صور المجسم والكبسولة والبطاقات للموافقة؛ العناصر المقبولة تنتقل إلى مجموعتي.',
-        completedMonsunoLabel: 'مونسونو المكتملة:',
+        showcaseSubtitle: 'ارفع صور المجسم والكبسولة والبطاقات.',
+        completedMonsunoLabel: 'المكتملة:',
         completionLabel: 'نسبة الإكمال:',
-        addShowcaseBtn: '+ إضافة للواجهة',
-        editShowcaseBtn: '✏️ تعديل الواجهة',
-        searchShowcasePlaceholder: 'ابحث في الواجهة...',
+        addShowcaseBtn: '+ إضافة',
+        editShowcaseBtn: '✏️ تعديل',
+        searchShowcasePlaceholder: 'ابحث...',
         filterAll: 'الكل',
-        verifyOrEdit: 'تحقق / تعديل',
+        verifyOrEdit: 'تحقق',
         slotFigure: 'مجسم',
         slotCapsule: 'كبسولة',
         slotCards: 'بطاقات',
         slotNone: 'لا يوجد',
-        noCharFound: 'لم يتم العثور على شخصيات.',
-        tickedTitle: 'مجموعتي (العناصر المعتمدة)',
-        tickedSubtitle: 'شاهد شخصياتك المكتملة والقطع المعتمدة هنا.',
+        noCharFound: 'لا توجد شخصيات.',
+        tickedTitle: 'مجموعتي',
+        tickedSubtitle: 'العناصر المعتمدة.',
         tickedFullMonsunoLabel: 'المكتملة:',
         tickedPartialMonsunoLabel: 'في المجموعة:',
-        searchTickedPlaceholder: 'ابحث في مجموعتي...',
+        searchTickedPlaceholder: 'ابحث...',
         tickedFilterAll: 'الكل',
         tickedFilterFull: 'مكتمل (3/3)',
-        tickedFilterPartial: 'معتمد جزئياً',
-        noTickedFound: 'لا توجد عناصر معتمدة في مجموعتك بعد.',
+        tickedFilterPartial: 'جزئي',
+        noTickedFound: 'لا توجد عناصر معتمدة.',
         tickedCompleteBadge: 'مكتمل',
-        tickedSingleBadge: 'قطعة معتمدة',
-        chatTitle: 'دردشة الجامعين العامة',
-        chatSubtitle: 'اضغط على اسم المستخدم لعرض ملفه الشخصي ومجموعته.',
+        tickedSingleBadge: 'معتمد',
+        chatTitle: 'الدردشة العامة',
+        chatSubtitle: 'اضغط على الاسم لعرض الملف.',
         chatInputPlaceholder: 'اكتب رسالة...',
         sendBtn: 'إرسال',
-        noChatMsg: 'لا توجد رسائل بعد.',
+        noChatMsg: 'لا توجد رسائل.',
         deleteBtn: 'حذف',
         translateBtn: 'ترجمة',
-        hideTranslationBtn: 'إخفاء الترجمة',
+        hideTranslationBtn: 'إخفاء',
         translatingText: 'جاري الترجمة...',
         translatedBadge: 'ترجمة',
-        photoChatTitle: 'دردشة الصور العامة',
-        photoChatSubtitle: 'شارك صور مجموعتك مع المجتمع.',
-        photoChatPlaceholder: 'وصف الصورة...',
-        sharePhotoBtn: 'مشاركة الصورة',
-        noPhotoMsg: 'لم تتم مشاركة أي صور بعد.',
-        leaderboardTitle: 'لوحة المتصدرين',
-        leaderboardSubtitle: 'الترتيب حسب عدد مونسونو المكتملة.',
+        photoChatTitle: 'دردشة الصور',
+        photoChatSubtitle: 'شارك صور مجموعتك.',
+        photoChatPlaceholder: 'الوصف...',
+        sharePhotoBtn: 'مشاركة',
+        noPhotoMsg: 'لا توجد صور.',
+        leaderboardTitle: 'المتصدرون',
+        leaderboardSubtitle: 'ترتيب الجامعين.',
         completedSuffix: 'مكتمل',
-        marketTitle: 'سوق التبادل والبيع',
-        marketSubtitle: 'شارك الصور وروابط التواصل للتبادل أو البيع.',
-        marketAll: 'كل الإعلانات',
+        marketTitle: 'السوق',
+        marketSubtitle: 'تبادل وبيع.',
+        marketAll: 'الكل',
         marketWanted: 'مطلوب',
         marketMine: 'إعلاناتي',
-        marketCreateBtn: '+ إعلان جديد',
-        noMarketMsg: 'لا توجد إعلانات في هذا القسم.',
-        typeTrade: 'للتبادل',
-        typeSale: 'للبيع',
+        marketCreateBtn: '+ إعلان',
+        noMarketMsg: 'لا توجد إعلانات.',
+        typeTrade: 'تبادل',
+        typeSale: 'بيع',
         typeWanted: 'مطلوب',
-        createListingTitle: 'إعلان سوق جديد',
+        createListingTitle: 'إعلان جديد',
         listingTitleLabel: 'العنوان',
         listingTypeLabel: 'النوع',
         listingCurrencyLabel: 'العملة',
-        listingPriceLabel: 'السعر / ملاحظة',
-        listingLinkLabel: 'رابط التواصل (اختياري)',
-        listingPhotoLabel: 'صورة المنتج',
+        listingPriceLabel: 'السعر',
+        listingLinkLabel: 'الرابط',
+        listingPhotoLabel: 'الصورة',
         listingDescLabel: 'الوصف',
         cancelBtn: 'إلغاء',
         publishBtn: 'نشر',
-        ticketsTitle: 'تذاكر الدعم والحساب',
-        ticketsSubtitle: 'أرسل طلبات تغيير الاسم أو كلمة المرور للإدارة.',
-        ticketOptUsername: 'تغيير اسم المستخدم',
+        ticketsTitle: 'التذاكر',
+        ticketsSubtitle: 'طلبات الدعم.',
+        ticketOptUsername: 'تغيير الاسم',
         ticketOptPassword: 'تغيير كلمة المرور',
-        ticketOptOther: 'طلب آخر',
-        ticketDetailPlaceholder: 'اكتب تفاصيل طلبك...',
-        sendTicketBtn: 'إرسال التذكرة',
+        ticketOptOther: 'أخرى',
+        ticketDetailPlaceholder: 'التفاصيل...',
+        sendTicketBtn: 'إرسال',
         reportBtn: 'إبلاغ',
-        reportSentToast: 'تم إرسال البلاغ إلى الإدارة.',
-        reportsAdminTitle: 'بلاغات المستخدمين',
-        reportsAdminSubtitle: 'مراجعة البلاغات الواردة من الدردشة والسوق.',
-        noReportMsg: 'لا توجد بلاغات حالياً.',
-        dismissReportBtn: 'إغلاق البلاغ',
-        deleteReportedContentBtn: 'حذف المحتوى',
+        reportSentToast: 'تم الإرسال.',
+        reportsAdminTitle: 'البلاغات',
+        reportsAdminSubtitle: 'مراجعة البلاغات.',
+        noReportMsg: 'لا توجد بلاغات.',
+        dismissReportBtn: 'إغلاق',
+        deleteReportedContentBtn: 'حذف',
         supportTitle: 'الدعم والتواصل',
-        supportDesc: 'تواصل معنا عبر حساب إنستغرام الرسمي لاستعادة كلمة المرور والاستفسارات.',
-        officialIgLabel: 'حساب إنستغرام الرسمي',
-        openIgBtn: 'فتح في إنستغرام (@monsunoglobal)'
+        supportDesc: 'تواصل معنا عبر إنستغرام.',
+        officialIgLabel: 'إنستغرام الرسمي',
+        openIgBtn: 'فتح إنستغرام (@monsunoglobal)'
       },
       fr: {
         loginUsernameLabel: 'Nom d’utilisateur',
@@ -1391,13 +1448,13 @@
         regDisplayNameLabel: 'Nom affiché',
         regDisplayNamePlaceholder: 'Nom affiché',
         regPasswordLabel: 'Mot de passe',
-        registerNoteWarning: 'Veuillez noter vos identifiants, vous ne pourrez plus les modifier.',
+        registerNoteWarning: 'Notez vos identifiants.',
         registerButton: 'S’inscrire',
         languageLabel: 'Langue',
         headerSub: 'Collection • Chat • Marché',
         navCollection: 'Vitrine',
         navTicked: 'Ma Collection',
-        navChat: 'Chat Global',
+        navChat: 'Chat',
         navPhotoChat: 'Photo Chat',
         navLeaderboard: 'Classement',
         navMarket: 'Marché',
@@ -1407,54 +1464,54 @@
         editProfileBtn: 'Profil',
         logoutBtn: 'Déconnexion',
         showcaseTitle: 'VITRINE MONSUNO',
-        showcaseSubtitle: 'Téléchargez les photos de Figurine, Capsule et Cartes pour validation.',
-        completedMonsunoLabel: 'Monsunos complétés :',
+        showcaseSubtitle: 'Photos de figurine, capsule et cartes.',
+        completedMonsunoLabel: 'Complétés :',
         completionLabel: 'Progression :',
         addShowcaseBtn: '+ Ajouter',
-        editShowcaseBtn: '✏️ Modifier vitrine',
+        editShowcaseBtn: '✏️ Modifier',
         searchShowcasePlaceholder: 'Rechercher...',
         filterAll: 'Tous',
-        verifyOrEdit: 'Vérifier / Modifier',
+        verifyOrEdit: 'Vérifier',
         slotFigure: 'Figurine',
         slotCapsule: 'Capsule',
         slotCards: 'Cartes',
         slotNone: 'AUCUN',
-        noCharFound: 'Aucun personnage trouvé.',
-        tickedTitle: 'MA COLLECTION (VALIDÉS)',
-        tickedSubtitle: 'Consultez vos Monsunos complétés et pièces validées.',
+        noCharFound: 'Aucun résultat.',
+        tickedTitle: 'MA COLLECTION',
+        tickedSubtitle: 'Éléments validés.',
         tickedFullMonsunoLabel: 'Complétés :',
         tickedPartialMonsunoLabel: 'Dans ma collection :',
-        searchTickedPlaceholder: 'Rechercher dans ma collection...',
+        searchTickedPlaceholder: 'Rechercher...',
         tickedFilterAll: 'Tous',
         tickedFilterFull: 'Complétés (3/3)',
         tickedFilterPartial: 'Partiels',
-        noTickedFound: 'Aucun élément validé pour le moment.',
+        noTickedFound: 'Aucun élément validé.',
         tickedCompleteBadge: 'COMPLÉTÉ',
         tickedSingleBadge: 'VALIDÉ',
-        chatTitle: 'CHAT GLOBAL DES COLLECTIONNEURS',
-        chatSubtitle: 'Cliquez sur un pseudo pour voir son profil.',
-        chatInputPlaceholder: 'Écrire un message...',
+        chatTitle: 'CHAT GLOBAL',
+        chatSubtitle: 'Cliquez sur un pseudo.',
+        chatInputPlaceholder: 'Écrire...',
         sendBtn: 'Envoyer',
         noChatMsg: 'Aucun message.',
         deleteBtn: 'Supprimer',
         translateBtn: 'Traduire',
-        hideTranslationBtn: 'Masquer la traduction',
+        hideTranslationBtn: 'Masquer',
         translatingText: 'Traduction...',
         translatedBadge: 'Traduction',
-        photoChatTitle: 'PHOTO CHAT GLOBAL',
-        photoChatSubtitle: 'Partagez les photos de votre collection.',
+        photoChatTitle: 'PHOTO CHAT',
+        photoChatSubtitle: 'Partagez vos photos.',
         photoChatPlaceholder: 'Légende...',
         sharePhotoBtn: 'Partager',
-        noPhotoMsg: 'Aucune photo partagée.',
+        noPhotoMsg: 'Aucune photo.',
         leaderboardTitle: 'CLASSEMENT',
-        leaderboardSubtitle: 'Classé par Monsunos complétés.',
+        leaderboardSubtitle: 'Classement des collectionneurs.',
         completedSuffix: 'Complété',
-        marketTitle: 'MARCHÉ D’ÉCHANGE & VENTE',
-        marketSubtitle: 'Partagez vos annonces et liens de contact.',
+        marketTitle: 'MARCHÉ',
+        marketSubtitle: 'Échange et vente.',
         marketAll: 'Toutes',
         marketWanted: 'Recherchés',
         marketMine: 'Mes annonces',
-        marketCreateBtn: '+ Nouvelle annonce',
+        marketCreateBtn: '+ Annonce',
         noMarketMsg: 'Aucune annonce.',
         typeTrade: 'Échange',
         typeSale: 'Vente',
@@ -1463,30 +1520,30 @@
         listingTitleLabel: 'Titre',
         listingTypeLabel: 'Type',
         listingCurrencyLabel: 'Devise',
-        listingPriceLabel: 'Prix / Note',
-        listingLinkLabel: 'Lien de contact (Optionnel)',
+        listingPriceLabel: 'Prix',
+        listingLinkLabel: 'Lien',
         listingPhotoLabel: 'Photo',
         listingDescLabel: 'Description',
         cancelBtn: 'Annuler',
         publishBtn: 'Publier',
-        ticketsTitle: 'TICKETS SUPPORT',
-        ticketsSubtitle: 'Demandez un changement de pseudo ou mot de passe.',
-        ticketOptUsername: 'Changer de pseudo',
-        ticketOptPassword: 'Changer de mot de passe',
-        ticketOptOther: 'Autre demande',
-        ticketDetailPlaceholder: 'Détails de la demande...',
+        ticketsTitle: 'TICKETS',
+        ticketsSubtitle: 'Support.',
+        ticketOptUsername: 'Changer pseudo',
+        ticketOptPassword: 'Changer mot de passe',
+        ticketOptOther: 'Autre',
+        ticketDetailPlaceholder: 'Détails...',
         sendTicketBtn: 'Envoyer',
         reportBtn: 'Signaler',
-        reportSentToast: 'Signalement envoyé à l’administrateur.',
-        reportsAdminTitle: 'SIGNALEMENTS UTILISATEURS',
-        reportsAdminSubtitle: 'Examinez les signalements du chat et du marché.',
+        reportSentToast: 'Signalement envoyé.',
+        reportsAdminTitle: 'SIGNALEMENTS',
+        reportsAdminSubtitle: 'Signalements utilisateurs.',
         noReportMsg: 'Aucun signalement.',
         dismissReportBtn: 'Fermer',
-        deleteReportedContentBtn: 'Supprimer le contenu',
-        supportTitle: 'SUPPORT & CONTACT',
-        supportDesc: 'Contactez-nous sur Instagram pour toute assistance.',
-        officialIgLabel: 'Compte Instagram Officiel',
-        openIgBtn: 'Ouvrir sur Instagram (@monsunoglobal)'
+        deleteReportedContentBtn: 'Supprimer',
+        supportTitle: 'SUPPORT',
+        supportDesc: 'Contact Instagram.',
+        officialIgLabel: 'Instagram Officiel',
+        openIgBtn: 'Ouvrir Instagram (@monsunoglobal)'
       },
       ja: {
         loginUsernameLabel: 'ユーザー名',
@@ -1500,13 +1557,13 @@
         regDisplayNameLabel: '表示名',
         regDisplayNamePlaceholder: '表示名',
         regPasswordLabel: 'パスワード',
-        registerNoteWarning: '登録情報は後から変更できませんので必ずメモしてください。',
-        registerButton: '登録して開始',
+        registerNoteWarning: '情報を控えてください。',
+        registerButton: '登録',
         languageLabel: '言語',
         headerSub: 'コレクション • チャット • マーケット',
         navCollection: 'ショーケース',
         navTicked: 'マイコレクション',
-        navChat: '全体チャット',
+        navChat: 'チャット',
         navPhotoChat: 'フォトチャット',
         navLeaderboard: 'ランキング',
         navMarket: 'マーケット',
@@ -1516,55 +1573,55 @@
         editProfileBtn: 'プロフィール編集',
         logoutBtn: 'ログアウト',
         showcaseTitle: 'MONSUNO ショーケース',
-        showcaseSubtitle: 'フィギュア・カプセル・カードの写真をアップロードして承認を受けるとマイコレクションに追加されます。',
-        completedMonsunoLabel: 'コンプリート数:',
+        showcaseSubtitle: '写真をアップロードして承認を受けましょう。',
+        completedMonsunoLabel: 'コンプリート:',
         completionLabel: '達成率:',
         addShowcaseBtn: '+ 追加',
-        editShowcaseBtn: '✏️ ショーケース編集',
-        searchShowcasePlaceholder: '検索 (例: LOCK)...',
+        editShowcaseBtn: '✏️ 編集',
+        searchShowcasePlaceholder: '検索...',
         filterAll: 'すべて',
-        verifyOrEdit: '認証 / 編集',
+        verifyOrEdit: '認証',
         slotFigure: 'フィギュア',
         slotCapsule: 'カプセル',
         slotCards: 'カード',
         slotNone: 'なし',
-        noCharFound: '該当するキャラクターが見つかりません。',
-        tickedTitle: 'マイコレクション（承認済み）',
-        tickedSubtitle: '承認されたMonsunoとパーツの一覧です。',
+        noCharFound: '見つかりません。',
+        tickedTitle: 'マイコレクション',
+        tickedSubtitle: '承認済みアイテム。',
         tickedFullMonsunoLabel: 'コンプリート:',
-        tickedPartialMonsunoLabel: '所持Monsuno:',
-        searchTickedPlaceholder: 'マイコレクションを検索...',
+        tickedPartialMonsunoLabel: '所持:',
+        searchTickedPlaceholder: '検索...',
         tickedFilterAll: 'すべて',
         tickedFilterFull: 'コンプリート (3/3)',
-        tickedFilterPartial: '一部承認済み',
-        noTickedFound: '承認済みのアイテムはまだありません。',
-        tickedCompleteBadge: 'コンプリート',
+        tickedFilterPartial: '一部',
+        noTickedFound: 'アイテムがありません。',
+        tickedCompleteBadge: '完了',
         tickedSingleBadge: '承認済み',
-        chatTitle: 'コレクター全体チャット',
-        chatSubtitle: 'ユーザー名をクリックするとプロフィールと達成率を確認できます。',
-        chatInputPlaceholder: 'メッセージを入力...',
+        chatTitle: 'チャット',
+        chatSubtitle: 'ユーザー名をクリック。',
+        chatInputPlaceholder: 'メッセージ...',
         sendBtn: '送信',
-        noChatMsg: 'メッセージはまだありません。',
+        noChatMsg: 'メッセージなし。',
         deleteBtn: '削除',
         translateBtn: '翻訳',
-        hideTranslationBtn: '翻訳を閉じる',
+        hideTranslationBtn: '閉じる',
         translatingText: '翻訳中...',
         translatedBadge: '翻訳',
-        photoChatTitle: '全体フォトチャット',
-        photoChatSubtitle: 'コレクションの写真を共有しよう。',
-        photoChatPlaceholder: 'キャプション...',
-        sharePhotoBtn: '写真を投稿',
-        noPhotoMsg: '写真はまだありません。',
-        leaderboardTitle: 'コレクターランキング',
-        leaderboardSubtitle: 'コンプリート数と達成率の順位。',
+        photoChatTitle: 'フォトチャット',
+        photoChatSubtitle: '写真を共有。',
+        photoChatPlaceholder: '説明...',
+        sharePhotoBtn: '投稿',
+        noPhotoMsg: '写真なし。',
+        leaderboardTitle: 'ランキング',
+        leaderboardSubtitle: '順位表。',
         completedSuffix: '達成',
-        marketTitle: 'トレード＆マーケット',
-        marketSubtitle: '交換・販売・探しているアイテムの情報を共有できます。',
+        marketTitle: 'マーケット',
+        marketSubtitle: '交換・販売。',
         marketAll: 'すべて',
         marketWanted: '求む',
         marketMine: '自分の出品',
-        marketCreateBtn: '+ 出品する',
-        noMarketMsg: '出品はまだありません。',
+        marketCreateBtn: '+ 出品',
+        noMarketMsg: '出品なし。',
         typeTrade: 'トレード',
         typeSale: '販売',
         typeWanted: '求む',
@@ -1572,28 +1629,28 @@
         listingTitleLabel: 'タイトル',
         listingTypeLabel: '種類',
         listingCurrencyLabel: '通貨',
-        listingPriceLabel: '価格 / メモ',
-        listingLinkLabel: '連絡先リンク (任意)',
-        listingPhotoLabel: '商品写真',
+        listingPriceLabel: '価格',
+        listingLinkLabel: 'リンク',
+        listingPhotoLabel: '写真',
         listingDescLabel: '説明',
         cancelBtn: 'キャンセル',
         publishBtn: '公開',
-        ticketsTitle: 'サポートチケット',
-        ticketsSubtitle: 'ユーザー名やパスワード変更の申請を管理者に送信できます。',
+        ticketsTitle: 'チケット',
+        ticketsSubtitle: 'サポート申請。',
         ticketOptUsername: 'ユーザー名変更',
         ticketOptPassword: 'パスワード変更',
-        ticketOptOther: 'その他の要望',
-        ticketDetailPlaceholder: '詳細を入力...',
+        ticketOptOther: 'その他',
+        ticketDetailPlaceholder: '詳細...',
         sendTicketBtn: '送信',
         reportBtn: '通報',
-        reportSentToast: '管理者に通報しました。',
-        reportsAdminTitle: 'ユーザー通報一覧',
-        reportsAdminSubtitle: 'チャットやマーケットの通報を確認します。',
-        noReportMsg: '未処理の通報はありません。',
-        dismissReportBtn: '通報を閉じる',
-        deleteReportedContentBtn: 'コンテンツを削除',
-        supportTitle: 'サポート＆お問い合わせ',
-        supportDesc: 'パスワード再設定やお問い合わせは公式Instagramまでご連絡ください。',
+        reportSentToast: '通報しました。',
+        reportsAdminTitle: '通報一覧',
+        reportsAdminSubtitle: '通報の確認。',
+        noReportMsg: '通報なし。',
+        dismissReportBtn: '閉じる',
+        deleteReportedContentBtn: '削除',
+        supportTitle: 'サポート',
+        supportDesc: '公式Instagramへお問い合わせください。',
         officialIgLabel: '公式Instagram',
         openIgBtn: 'Instagramを開く (@monsunoglobal)'
       },
@@ -1609,13 +1666,13 @@
         regDisplayNameLabel: '显示名称',
         regDisplayNamePlaceholder: '显示名称',
         regPasswordLabel: '密码',
-        registerNoteWarning: '请妥善记录您的账号信息，注册后无法自行修改。',
+        registerNoteWarning: '请妥善记录账号信息。',
         registerButton: '注册并开始',
         languageLabel: '语言',
         headerSub: '收藏 • 聊天 • 市场',
         navCollection: '展示柜',
         navTicked: '我的收藏',
-        navChat: '全球聊天',
+        navChat: '聊天',
         navPhotoChat: '图片聊天',
         navLeaderboard: '排行榜',
         navMarket: '交易市场',
@@ -1625,55 +1682,55 @@
         editProfileBtn: '编辑资料',
         logoutBtn: '退出',
         showcaseTitle: 'MONSUNO 展示柜',
-        showcaseSubtitle: '上传手办、胶囊和卡牌照片提交审核；通过后将显示在“我的收藏”中。',
-        completedMonsunoLabel: '已完成 Monsuno：',
+        showcaseSubtitle: '上传照片提交审核。',
+        completedMonsunoLabel: '已完成：',
         completionLabel: '完成度：',
-        addShowcaseBtn: '+ 添加到展示柜',
-        editShowcaseBtn: '✏️ 编辑展示柜',
-        searchShowcasePlaceholder: '搜索展示柜 (如 LOCK)...',
+        addShowcaseBtn: '+ 添加',
+        editShowcaseBtn: '✏️ 编辑',
+        searchShowcasePlaceholder: '搜索...',
         filterAll: '全部',
-        verifyOrEdit: '认证 / 编辑',
+        verifyOrEdit: '认证',
         slotFigure: '手办',
         slotCapsule: '胶囊',
         slotCards: '卡牌',
         slotNone: '无',
-        noCharFound: '未找到匹配的角色。',
-        tickedTitle: '我的收藏（已认证）',
-        tickedSubtitle: '查看您已完成及部分认证的 Monsuno 藏品。',
+        noCharFound: '未找到角色。',
+        tickedTitle: '我的收藏',
+        tickedSubtitle: '已认证藏品。',
         tickedFullMonsunoLabel: '已完成：',
         tickedPartialMonsunoLabel: '收藏中：',
-        searchTickedPlaceholder: '搜索我的收藏...',
+        searchTickedPlaceholder: '搜索...',
         tickedFilterAll: '全部',
         tickedFilterFull: '已完成 (3/3)',
         tickedFilterPartial: '部分认证',
-        noTickedFound: '暂无已认证的藏品。',
+        noTickedFound: '暂无已认证藏品。',
         tickedCompleteBadge: '已完成',
         tickedSingleBadge: '已认证',
-        chatTitle: '全球收藏家聊天室',
-        chatSubtitle: '点击用户名可查看对方资料和收藏进度。',
+        chatTitle: '聊天室',
+        chatSubtitle: '点击用户名查看资料。',
         chatInputPlaceholder: '发送消息...',
         sendBtn: '发送',
-        noChatMsg: '暂无消息，快来发言吧！',
+        noChatMsg: '暂无消息。',
         deleteBtn: '删除',
         translateBtn: '翻译',
-        hideTranslationBtn: '收起翻译',
+        hideTranslationBtn: '收起',
         translatingText: '翻译中...',
         translatedBadge: '翻译',
-        photoChatTitle: '全球图片分享',
-        photoChatSubtitle: '与社区分享你的手办、胶囊和卡牌照片。',
-        photoChatPlaceholder: '图片描述...',
-        sharePhotoBtn: '分享图片',
-        noPhotoMsg: '暂无分享的图片。',
-        leaderboardTitle: '收藏家排行榜',
-        leaderboardSubtitle: '按已完成 Monsuno 数量和百分比排名。',
+        photoChatTitle: '图片聊天',
+        photoChatSubtitle: '分享照片。',
+        photoChatPlaceholder: '描述...',
+        sharePhotoBtn: '分享',
+        noPhotoMsg: '暂无图片。',
+        leaderboardTitle: '排行榜',
+        leaderboardSubtitle: '收藏家排名。',
         completedSuffix: '已完成',
-        marketTitle: '交换与出售市场',
-        marketSubtitle: '发布照片和联系方式进行交换或求购。',
+        marketTitle: '交易市场',
+        marketSubtitle: '交换与出售。',
         marketAll: '全部',
         marketWanted: '求购',
         marketMine: '我的发布',
-        marketCreateBtn: '+ 发布信息',
-        noMarketMsg: '该分类下暂无信息。',
+        marketCreateBtn: '+ 发布',
+        noMarketMsg: '暂无信息。',
         typeTrade: '交换',
         typeSale: '出售',
         typeWanted: '求购',
@@ -1681,46 +1738,121 @@
         listingTitleLabel: '标题',
         listingTypeLabel: '类型',
         listingCurrencyLabel: '货币',
-        listingPriceLabel: '价格 / 备注',
-        listingLinkLabel: '联系链接 (可选)',
-        listingPhotoLabel: '商品图片',
+        listingPriceLabel: '价格',
+        listingLinkLabel: '链接',
+        listingPhotoLabel: '图片',
         listingDescLabel: '描述',
         cancelBtn: '取消',
         publishBtn: '发布',
-        ticketsTitle: '账号与支持工单',
-        ticketsSubtitle: '向管理员提交修改用户名或密码的请求。',
+        ticketsTitle: '工单',
+        ticketsSubtitle: '提交支持请求。',
         ticketOptUsername: '修改用户名',
         ticketOptPassword: '修改密码',
-        ticketOptOther: '其他请求',
-        ticketDetailPlaceholder: '请填写详细说明...',
-        sendTicketBtn: '提交工单',
+        ticketOptOther: '其他',
+        ticketDetailPlaceholder: '说明...',
+        sendTicketBtn: '提交',
         reportBtn: '举报',
-        reportSentToast: '举报已发送给管理员。',
-        reportsAdminTitle: '用户举报列表',
-        reportsAdminSubtitle: '查看来自聊天室和市场的举报。',
-        noReportMsg: '暂无待处理的举报。',
-        dismissReportBtn: '关闭举报',
-        deleteReportedContentBtn: '删除内容',
+        reportSentToast: '举报已发送。',
+        reportsAdminTitle: '举报列表',
+        reportsAdminSubtitle: '查看举报。',
+        noReportMsg: '暂无举报。',
+        dismissReportBtn: '关闭',
+        deleteReportedContentBtn: '删除',
         supportTitle: '支持与联系',
-        supportDesc: '如需重置密码或咨询，请通过官方 Instagram 联系我们。',
-        officialIgLabel: '官方 Instagram 账号',
-        openIgBtn: '在 Instagram 打开 (@monsunoglobal)'
+        supportDesc: '通过官方 Instagram 联系我们。',
+        officialIgLabel: '官方 Instagram',
+        openIgBtn: '打开 Instagram (@monsunoglobal)'
       }
     };
 
-    const INITIAL_CHARACTERS = [
-      { id: 'char-lock', name: 'LOCK', faction: 'Core-Tech', noCapsule: false, image: 'https://placehold.co/320x320/0f172a/38bdf8?text=LOCK', updatedAt: 0, locked: false }
-    ];
+    // =========================================================================
+    // KİLİT & SENKRONİZASYON DURUM DEĞİŞKENLERİ
+    // =========================================================================
+    let lastLocalMutationAt = Number(localStorage.getItem(STORAGE_KEY_MUTATION_TS) || 0);
+    let lastQueueMutationAt = Number(localStorage.getItem(STORAGE_KEY_QUEUE_TS) || 0);
+    let showcaseSyncLockUntil = 0;
+    let profileSyncLockUntil = 0;
+    let remotePushTimer = null;
+    let isRemotePullInFlight = false;
+    let chatUserScrolledUp = false;
+    let forceChatScrollBottomOnce = true;
+    let chatMsgSequence = 0;
+    let activeVerifyModalCharId = null;
 
-    const DEFAULT_OWNER_USER = {
-      username: OWNER_USERNAME,
-      displayName: 'Knyaz Monsuno',
-      password: OWNER_PASSWORD,
-      avatar: 'https://placehold.co/96x96/facc15/0f172a?text=KM',
-      avatarUpdatedAt: 0,
-      profileUpdatedAt: 0,
-      banned: false
-    };
+    // =========================================================================
+    // INDEXEDDB ('mv3_indexed_vault' -> 'vault_kv') SINIRSIZ YEREL DEPO
+    // =========================================================================
+    let idbHandlePromise = null;
+    function openVaultIDB() {
+      if (idbHandlePromise) return idbHandlePromise;
+      idbHandlePromise = new Promise((resolve) => {
+        try {
+          if (typeof indexedDB === 'undefined') return resolve(null);
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = (ev) => resolve(ev.target.result);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+      return idbHandlePromise;
+    }
+
+    async function idbGet(key) {
+      const db = await openVaultIDB();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result !== undefined ? req.result : null);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function idbSet(key, val) {
+      const db = await openVaultIDB();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.put(val, key);
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => resolve(false);
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
+
+    const instantChannel = (() => {
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          return new BroadcastChannel('mv3_instant_sync_channel');
+        }
+      } catch (e) {}
+      return null;
+    })();
+
+    // =========================================================================
+    // YARDIMCI FONKSİYONLAR & VERİ NORMALİZASYONU
+    // =========================================================================
+    function purgeLegacyCharacterStorageKeys() {
+      LEGACY_CHAR_STORAGE_KEYS.forEach((key) => {
+        try { localStorage.removeItem(key); } catch (e) {}
+      });
+    }
 
     function safeStorageSet(key, valueStr) {
       if (LEGACY_CHAR_STORAGE_KEYS.includes(key)) {
@@ -1737,25 +1869,9 @@
           localStorage.setItem(key, valueStr);
           return true;
         } catch (err2) {
-          if (key === 'mv3_users' || key === 'mv3_current_user') {
-            try {
-              localStorage.removeItem('mv3_queue');
-              localStorage.removeItem('mv3_chat');
-              localStorage.setItem(key, valueStr);
-              return true;
-            } catch (err3) {
-              return false;
-            }
-          }
           return false;
         }
       }
-    }
-
-    function purgeLegacyCharacterStorageKeys() {
-      LEGACY_CHAR_STORAGE_KEYS.forEach(k => {
-        try { localStorage.removeItem(k); } catch (e) {}
-      });
     }
 
     function loadJSON(key, fallback) {
@@ -1771,7 +1887,7 @@
       if (typeof val !== 'string') return false;
       const s = val.trim();
       if (!s) return false;
-      if (s.startsWith('data:image/')) return s.length > 64;
+      if (s.startsWith('data:image/')) return s.length > 32;
       if (s.startsWith('blob:')) return s.length > 10;
       if (/^https?:\/\//i.test(s)) return true;
       return false;
@@ -1779,20 +1895,21 @@
 
     function normalizeCharactersArray(list) {
       if (!Array.isArray(list) || list.length === 0) {
-        return INITIAL_CHARACTERS.map(c => ({ ...c }));
+        return INITIAL_CHARACTERS.map((c) => ({ ...c }));
       }
       return list
-        .filter(item => item && typeof item === 'object' && item.id && item.name)
-        .map(item => {
+        .filter((item) => item && typeof item === 'object' && item.id && item.name)
+        .map((item) => {
           const idStr = String(item.id);
           const upperName = String(item.name).trim().toUpperCase();
-          const defaultPlaceholder = `https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(upperName)}`;
+          const faction = FACTION_STYLES[item.faction] ? item.faction : 'Core-Tech';
+          const fallbackArt = buildFallbackArtwork(upperName, faction);
           const rawImg = typeof item.image === 'string' ? item.image.trim() : '';
-          const resolvedImg = isValidPhotoDataOrUrl(rawImg) ? rawImg : defaultPlaceholder;
+          const resolvedImg = isValidPhotoDataOrUrl(rawImg) ? rawImg : fallbackArt;
           return {
             id: idStr,
             name: upperName,
-            faction: FACTION_STYLES[item.faction] ? item.faction : 'Core-Tech',
+            faction,
             noCapsule: Boolean(item.noCapsule),
             image: resolvedImg,
             updatedAt: Number(item.updatedAt || 0),
@@ -1815,122 +1932,9 @@
       state.characters = normalizeCharactersArray(nextList);
       updateShowcaseWatermark(state.characters);
       purgeLegacyCharacterStorageKeys();
-      // Karakterler yalnızca sınırsız IndexedDB deposunda tutulur (5MB localStorage sınırına asla takılmaz)
+      // Karakterler yalnızca IndexedDB'de tutulur (localStorage'a yazılmaz)
       idbSet(IDB_KEY_CHARACTERS, state.characters);
       idbSet(IDB_KEY_SNAPSHOT, buildSnapshotPayload(lastLocalMutationAt || Date.now(), lastQueueMutationAt || Date.now()));
-    }
-        try {
-          localStorage.removeItem('mv3_photo_chat');
-          localStorage.removeItem('mv3_market');
-          localStorage.removeItem('mv3_dismissed_queue_ids');
-          localStorage.setItem(key, valueStr);
-          return true;
-        } catch (err2) {
-          if (key === 'mv3_users' || key === 'mv3_current_user') {
-            try {
-              localStorage.removeItem('mv3_queue');
-              localStorage.removeItem('mv3_chat');
-              localStorage.setItem(key, valueStr);
-              return true;
-            } catch (err3) {
-              return false;
-            }
-          }
-          return false;
-        }
-      }
-    }
-
-    function loadJSON(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
-    }
-
-    function isValidPhotoDataOrUrl(val) {
-      if (typeof val !== 'string') return false;
-      const s = val.trim();
-      if (!s) return false;
-      if (s.startsWith('data:image/')) return s.length > 64;
-      if (s.startsWith('blob:')) return s.length > 10;
-      if (/^https?:\/\//i.test(s)) return true;
-      return false;
-    }
-
-    function normalizeCharactersArray(list) {
-      if (!Array.isArray(list) || list.length === 0) {
-        return INITIAL_CHARACTERS.map(c => ({ ...c }));
-      }
-      const savedImgMap = loadJSON(STORAGE_KEY_CHAR_IMAGES, {});
-      return list
-        .filter(item => item && typeof item === 'object' && item.id && item.name)
-        .map(item => {
-          const idStr = String(item.id);
-          const upperName = String(item.name).trim().toUpperCase();
-          const defaultPlaceholder = `https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(upperName)}`;
-          const rawImg = typeof item.image === 'string' ? item.image.trim() : '';
-          const mappedImg =
-            (savedImgMap && typeof savedImgMap[idStr] === 'string' && savedImgMap[idStr].trim()) ||
-            (savedImgMap && typeof savedImgMap[`name:${upperName}`] === 'string' && savedImgMap[`name:${upperName}`].trim()) ||
-            '';
-          let resolvedImg = rawImg;
-          if (!isValidPhotoDataOrUrl(resolvedImg) || (resolvedImg.includes('placehold.co') && isValidPhotoDataOrUrl(mappedImg))) {
-            resolvedImg = (isValidPhotoDataOrUrl(mappedImg) ? mappedImg : '') || (isValidPhotoDataOrUrl(rawImg) ? rawImg : '') || defaultPlaceholder;
-          }
-          return {
-            id: idStr,
-            name: upperName,
-            faction: FACTION_STYLES[item.faction] ? item.faction : 'Core-Tech',
-            noCapsule: Boolean(item.noCapsule),
-            image: resolvedImg,
-            updatedAt: Number(item.updatedAt || 0),
-            locked: Boolean(item.locked)
-          };
-        });
-    }
-
-    function syncCharImagesMap(chars) {
-      try {
-        const map = loadJSON(STORAGE_KEY_CHAR_IMAGES, {});
-        const nextMap = (map && typeof map === 'object') ? { ...map } : {};
-        (Array.isArray(chars) ? chars : []).forEach(c => {
-          if (!c || !c.id || !c.name) return;
-          const img = typeof c.image === 'string' ? c.image.trim() : '';
-          const upperName = String(c.name).trim().toUpperCase();
-          if (isValidPhotoDataOrUrl(img) && !img.includes('placehold.co')) {
-            nextMap[String(c.id)] = img;
-            nextMap[`name:${upperName}`] = img;
-          }
-        });
-        safeStorageSet(STORAGE_KEY_CHAR_IMAGES, JSON.stringify(nextMap));
-      } catch (e) {}
-    }
-
-    function updateShowcaseWatermark(charList) {
-      try {
-        const count = Array.isArray(charList) ? charList.length : 0;
-        const prev = Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0);
-        if (count > prev) {
-          safeStorageSet(STORAGE_KEY_MAX_CHAR_WATERMARK, String(count));
-        }
-      } catch (e) {}
-    }
-
-    function persistCharactersNow(nextList) {
-      state.characters = normalizeCharactersArray(nextList);
-      syncCharImagesMap(state.characters);
-      updateShowcaseWatermark(state.characters);
-      // Sınırsız IndexedDB deposuna tam listeyi anında yaz (5MB localStorage sınırını aşar)
-      idbSet(IDB_KEY_CHARACTERS, state.characters);
-      // Yedek amaçlı localStorage yazımı (dolsa bile IndexedDB ve bellek korunur)
-      safeStorageSet(STORAGE_KEY_CHARACTERS, JSON.stringify(state.characters));
-      safeStorageSet('mv3_characters', JSON.stringify(state.characters));
-      if (isOwner(state.user?.username) || state.characters.length > 1) {
-        safeStorageSet(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, JSON.stringify(state.characters));
-      }
     }
 
     function getNormalizedDatabaseURL() {
@@ -2017,362 +2021,6 @@
       });
     }
 
-    function resolveQueuePhotoSrc(req) {
-      if (!req || typeof req !== 'object') return '';
-      if (isValidPhotoDataOrUrl(req.photo)) return req.photo;
-      const uKey = String(req.username || '').trim().toLowerCase();
-      const colSlot = state.userCollections?.[uKey]?.[req.charId]?.[req.slotKey];
-      if (colSlot && isValidPhotoDataOrUrl(colSlot.photo)) return colSlot.photo;
-      return `https://placehold.co/480x360/0f172a/38bdf8?text=${encodeURIComponent(req.charName || 'MONSUNO')}`;
-    }
-
-    function removeResolvedFromQueue(reqId, reqObj = null) {
-      const idStr = String(reqId || '').trim();
-      if (idStr) {
-        state.dismissedQueueIds = Array.from(new Set([...(state.dismissedQueueIds || []).map(String), idStr])).slice(-500);
-      }
-      const logicalKey = reqObj ? makeSlotDecisionKey(reqObj.username, reqObj.charId, reqObj.slotKey) : '';
-      state.queue = (state.queue || []).filter(item => {
-        if (!item) return false;
-        if (idStr && String(item.id) === idStr) return false;
-        if (logicalKey && logicalKey !== '::::' && makeSlotDecisionKey(item.username, item.charId, item.slotKey) === logicalKey) {
-          return false;
-        }
-        return true;
-      });
-    }
-
-    function openPhotoLightbox(reqId) {
-      const req = (state.queue || []).find(r => String(r.id) === String(reqId));
-      if (!req) return;
-      const modal = document.getElementById('photo-lightbox-modal');
-      const img = document.getElementById('lightbox-image');
-      const title = document.getElementById('lightbox-title');
-      const sub = document.getElementById('lightbox-subtitle');
-      if (!modal || !img) return;
-      img.style.transform = 'scale(1)';
-      img.dataset.zoomed = '0';
-      img.src = resolveQueuePhotoSrc(req);
-      if (title) title.textContent = `${req.charName || 'MONSUNO'} — ${req.slotLabel || ''}`;
-      if (sub) sub.textContent = `${req.displayName || ''} (@${req.username || ''})`;
-      modal.classList.remove('hidden');
-    }
-
-    function closePhotoLightbox() {
-      const modal = document.getElementById('photo-lightbox-modal');
-      const img = document.getElementById('lightbox-image');
-      if (img) {
-        img.style.transform = 'scale(1)';
-        img.dataset.zoomed = '0';
-      }
-      modal?.classList.add('hidden');
-    }
-
-    function toggleLightboxZoom() {
-      const img = document.getElementById('lightbox-image');
-      const btn = document.getElementById('lightbox-zoom-toggle');
-      if (!img) return;
-      const isZoomed = img.dataset.zoomed === '1';
-      img.dataset.zoomed = isZoomed ? '0' : '1';
-      img.style.transform = isZoomed ? 'scale(1)' : 'scale(1.5)';
-      if (btn) btn.textContent = isZoomed ? '🔍 1.5x Yakınlaştır' : '🔍 1x Normal Boyut';
-    }
-
-    function handleVerifyFileDraftChange(charId, slotKey, inputEl) {
-      if (!inputEl?.files?.[0]) return;
-      showToast('Fotoğraf seçildi, göndermek için Fotoğraf Gönder butonuna bas.');
-    }
-
-    function mergeCharactersLists(localList, remoteList, preferLocal = false) {
-      const normLocal = normalizeCharactersArray(localList);
-      const normRemote = normalizeCharactersArray(remoteList);
-      const idMap = new Map();
-      const nameMap = new Map();
-      const isWithinProtectionWindow = Date.now() < showcaseSyncLockUntil || (Date.now() - lastLocalMutationAt) < 8000;
-
-      const pickBetterImage = (aImg, bImg, fallbackName = 'MONSUNO') => {
-        const aIsReal = isValidPhotoDataOrUrl(aImg) && !String(aImg).includes('placehold.co');
-        const bIsReal = isValidPhotoDataOrUrl(bImg) && !String(bImg).includes('placehold.co');
-        if (aIsReal && !bIsReal) return String(aImg).trim();
-        if (bIsReal && !aIsReal) return String(bImg).trim();
-        if (aIsReal && bIsReal) return (preferLocal || isWithinProtectionWindow) ? String(aImg).trim() : String(bImg).trim();
-        return (isValidPhotoDataOrUrl(aImg) ? String(aImg).trim() : '') ||
-          (isValidPhotoDataOrUrl(bImg) ? String(bImg).trim() : '') ||
-          `https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(fallbackName)}`;
-      };
-
-      const addItem = (item, sourceIsLocal = false) => {
-        if (!item || !item.id || !item.name) return;
-        const keyByName = String(item.name).trim().toUpperCase();
-        const existing = idMap.get(item.id) || nameMap.get(keyByName);
-        if (!existing) {
-          const fresh = { ...item, _fromLocal: sourceIsLocal };
-          idMap.set(fresh.id, fresh);
-          if (keyByName) nameMap.set(keyByName, fresh);
-          return;
-        }
-        const bestImg = pickBetterImage(existing.image, item.image, existing.name || item.name);
-        const existingTs = Number(existing.updatedAt || 0);
-        const incomingTs = Number(item.updatedAt || 0);
-
-        let keepExisting = true;
-        if (existing._fromLocal && !sourceIsLocal) {
-          if (preferLocal || isWithinProtectionWindow) {
-            keepExisting = true;
-          } else if (existing.locked && !item.locked && existingTs >= incomingTs) {
-            keepExisting = true;
-          } else if (existingTs > incomingTs) {
-            keepExisting = true;
-          } else if (incomingTs > existingTs) {
-            keepExisting = false;
-          } else {
-            keepExisting = true;
-          }
-        } else if (incomingTs > existingTs) {
-          keepExisting = false;
-        } else if (existingTs > incomingTs) {
-          keepExisting = true;
-        } else {
-          keepExisting = Boolean(preferLocal || isWithinProtectionWindow || existing._fromLocal || existing.locked);
-        }
-
-        const winner = keepExisting ? existing : item;
-        const mergedItem = {
-          ...existing,
-          ...item,
-          id: existing.id,
-          name: winner.name,
-          faction: winner.faction,
-          noCapsule: winner.noCapsule,
-          locked: Boolean(existing.locked || item.locked),
-          updatedAt: Math.max(existingTs, incomingTs),
-          image: bestImg,
-          _fromLocal: existing._fromLocal || sourceIsLocal
-        };
-        idMap.set(existing.id, mergedItem);
-        if (item.id !== existing.id) idMap.set(item.id, mergedItem);
-        if (keyByName) nameMap.set(keyByName, mergedItem);
-      };
-
-      normLocal.forEach(item => addItem(item, true));
-      if (!isWithinProtectionWindow) {
-        normRemote.forEach(item => addItem(item, false));
-      }
-
-      const uniqueChars = [];
-      const seenObjs = new Set();
-      idMap.forEach((val) => {
-        if (val && val.id && !seenObjs.has(val)) {
-          seenObjs.add(val);
-          const { _fromLocal, ...cleanChar } = val;
-          uniqueChars.push(cleanChar);
-        }
-      });
-
-      return uniqueChars.length > 0 ? uniqueChars : INITIAL_CHARACTERS.map(c => ({ ...c }));
-    }
-
-    async function readCharactersFromIndexedDB() {
-      const idbChars = await idbGet(IDB_KEY_CHARACTERS);
-      const idbSnap = await idbGet(IDB_KEY_SNAPSHOT);
-      const candidates = [idbChars, idbSnap?.characters]
-        .filter(arr => Array.isArray(arr) && arr.length > 0)
-        .map(arr => normalizeCharactersArray(arr));
-      if (!candidates.length) return [];
-      candidates.sort((a, b) => b.length - a.length);
-      let base = candidates[0];
-      for (let i = 1; i < candidates.length; i++) {
-        base = mergeCharactersLists(base, candidates[i], true);
-      }
-      updateShowcaseWatermark(base);
-      return base;
-    }
-
-    async function fetchCharactersDirectlyFromFirebase() {
-      const dbUrl = getNormalizedDatabaseURL();
-      if (!dbUrl) return [];
-      try {
-        const cacheBust = `_t=${Date.now()}`;
-        const [charsRes, byIdRes] = await Promise.all([
-          fetch(`${dbUrl}/mv3_vault/characters.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
-          fetch(`${dbUrl}/mv3_vault/charactersById.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null)
-        ]);
-        let directArr = [];
-        if (charsRes && charsRes.ok) {
-          const cData = await charsRes.json().catch(() => null);
-          if (Array.isArray(cData)) directArr = cData.filter(Boolean);
-          else if (cData && typeof cData === 'object') directArr = Object.values(cData).filter(Boolean);
-        }
-        let byIdArr = [];
-        if (byIdRes && byIdRes.ok) {
-          const bData = await byIdRes.json().catch(() => null);
-          if (bData && typeof bData === 'object') byIdArr = Object.values(bData).filter(Boolean);
-        }
-        if (byIdArr.length > 0 && directArr.length > 0) {
-          return mergeCharactersLists(byIdArr, directArr, false);
-        }
-        if (byIdArr.length > 0) return normalizeCharactersArray(byIdArr);
-        if (directArr.length > 0) return normalizeCharactersArray(directArr);
-      } catch (e) {}
-      return [];
-    }
-        const bestImg = pickBetterImage(existing.image, item.image, existing.name || item.name);
-        const existingTs = Number(existing.updatedAt || 0);
-        const incomingTs = Number(item.updatedAt || 0);
-
-        // Yerel karakter kilitli veya daha yeni ise uzak verinin Core-Tech üzerine yazmasını engelle
-        let keepExisting = true;
-        if (existing._fromLocal && !sourceIsLocal) {
-          if (preferLocal || isWithinProtectionWindow) {
-            keepExisting = true;
-          } else if (existing.locked && !item.locked && existingTs >= incomingTs) {
-            keepExisting = true;
-          } else if (existingTs > incomingTs) {
-            keepExisting = true;
-          } else if (incomingTs > existingTs) {
-            keepExisting = false;
-          } else {
-            keepExisting = true;
-          }
-        } else if (incomingTs > existingTs) {
-          keepExisting = false;
-        } else if (existingTs > incomingTs) {
-          keepExisting = true;
-        } else {
-          keepExisting = Boolean(preferLocal || isWithinProtectionWindow || existing._fromLocal || existing.locked);
-        }
-
-        const winner = keepExisting ? existing : item;
-        const mergedItem = {
-          ...existing,
-          ...item,
-          id: existing.id,
-          name: winner.name,
-          faction: winner.faction,
-          noCapsule: winner.noCapsule,
-          locked: Boolean(existing.locked || item.locked),
-          updatedAt: Math.max(existingTs, incomingTs),
-          image: bestImg,
-          _fromLocal: existing._fromLocal || sourceIsLocal
-        };
-        idMap.set(existing.id, mergedItem);
-        if (item.id !== existing.id) idMap.set(item.id, mergedItem);
-        if (keyByName) nameMap.set(keyByName, mergedItem);
-      };
-
-      normLocal.forEach(item => addItem(item, true));
-      if (lockedOwnerChars.length > normLocal.length) lockedOwnerChars.forEach(item => addItem(item, true));
-      if (!isWithinProtectionWindow) {
-        normRemote.forEach(item => addItem(item, false));
-      }
-
-      const uniqueChars = [];
-      const seenObjs = new Set();
-      idMap.forEach((val) => {
-        if (val && val.id && !seenObjs.has(val)) {
-          seenObjs.add(val);
-          const { _fromLocal, ...cleanChar } = val;
-          uniqueChars.push(cleanChar);
-        }
-      });
-
-      return uniqueChars.length > 0 ? uniqueChars : INITIAL_CHARACTERS.map(c => ({ ...c }));
-    }
-
-    function loadInitialCharacters() {
-      const v2 = loadJSON(STORAGE_KEY_CHARACTERS, null);
-      const v1 = loadJSON('mv3_characters', null);
-      const locked = loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, null);
-      const candidates = [v2, v1, locked]
-        .filter(arr => Array.isArray(arr) && arr.length > 0)
-        .map(arr => normalizeCharactersArray(arr));
-      if (!candidates.length) return INITIAL_CHARACTERS.map(c => ({ ...c }));
-      candidates.sort((a, b) => b.length - a.length);
-      let base = candidates[0];
-      for (let i = 1; i < candidates.length; i++) {
-        base = mergeCharactersLists(base, candidates[i], true);
-      }
-      updateShowcaseWatermark(base);
-      return base;
-    }
-
-    function normalizeUsersArray(rawUsers) {
-      const list = Array.isArray(rawUsers)
-        ? rawUsers.filter(u => u && typeof u === 'object' && typeof u.username === 'string' && u.username.trim())
-        : [];
-      const ownerIdx = list.findIndex(u => u.username.trim().toLowerCase() === OWNER_USERNAME.toLowerCase());
-      if (ownerIdx >= 0) {
-        const existingOwner = list[ownerIdx];
-        list[ownerIdx] = {
-          ...DEFAULT_OWNER_USER,
-          ...existingOwner,
-          username: OWNER_USERNAME,
-          displayName: existingOwner.displayName || DEFAULT_OWNER_USER.displayName,
-          password: OWNER_PASSWORD,
-          avatar: isValidPhotoDataOrUrl(existingOwner.avatar) ? existingOwner.avatar : DEFAULT_OWNER_USER.avatar,
-          avatarUpdatedAt: Number(existingOwner.avatarUpdatedAt || 0),
-          profileUpdatedAt: Number(existingOwner.profileUpdatedAt || 0),
-          banned: false
-        };
-        return list;
-      }
-      return [{ ...DEFAULT_OWNER_USER }, ...list];
-    }
-
-    function mergeUsersByAvatarTimestamp(localUsers, remoteUsers) {
-      const normLocal = normalizeUsersArray(localUsers);
-      const normRemote = normalizeUsersArray(remoteUsers);
-      const isProfileLocked = Date.now() < profileSyncLockUntil;
-      const activeUsername = (state.user?.username || '').trim().toLowerCase();
-      const userMap = new Map();
-
-      normLocal.forEach(u => {
-        userMap.set(u.username.trim().toLowerCase(), { ...u });
-      });
-
-      normRemote.forEach(remU => {
-        const key = remU.username.trim().toLowerCase();
-        const locU = userMap.get(key);
-        if (!locU) {
-          userMap.set(key, { ...remU });
-          return;
-        }
-        if (isProfileLocked && key === activeUsername) {
-          userMap.set(key, { ...locU });
-          return;
-        }
-        const locAvTs = Number(locU.avatarUpdatedAt || locU.profileUpdatedAt || 0);
-        const remAvTs = Number(remU.avatarUpdatedAt || remU.profileUpdatedAt || 0);
-        const locProfTs = Number(locU.profileUpdatedAt || locAvTs);
-        const remProfTs = Number(remU.profileUpdatedAt || remAvTs);
-
-        const chosenAvatar = remAvTs > locAvTs && isValidPhotoDataOrUrl(remU.avatar)
-          ? remU.avatar
-          : (isValidPhotoDataOrUrl(locU.avatar) ? locU.avatar : remU.avatar);
-        const chosenDisplayName = remProfTs > locProfTs && remU.displayName
-          ? remU.displayName
-          : (locU.displayName || remU.displayName);
-
-        userMap.set(key, {
-          ...locU,
-          ...remU,
-          username: isOwner(key) ? OWNER_USERNAME : (locU.username || remU.username),
-          password: isOwner(key) ? OWNER_PASSWORD : (remProfTs > locProfTs ? (remU.password || locU.password) : (locU.password || remU.password)),
-          displayName: chosenDisplayName,
-          avatar: chosenAvatar,
-          avatarUpdatedAt: Math.max(locAvTs, remAvTs),
-          profileUpdatedAt: Math.max(locProfTs, remProfTs),
-          banned: isOwner(key) ? false : Boolean(remProfTs >= locProfTs ? remU.banned : locU.banned)
-        });
-      });
-
-      return normalizeUsersArray(Array.from(userMap.values()));
-    }
-
-    const initialDismissedQueueIds = loadJSON('mv3_dismissed_queue_ids', []);
-    const initialDecisionsMap = loadJSON(STORAGE_KEY_DECISIONS, {});
-    const storedUsers = normalizeUsersArray(loadJSON('mv3_users', []));
-
     function makeSlotDecisionKey(username, charId, slotKey) {
       return [
         String(username || '').trim().toLowerCase(),
@@ -2424,7 +2072,7 @@
       });
     }
 
-    function deduplicateQueueItems(items, dismissedIds = initialDismissedQueueIds, decisionsMap = initialDecisionsMap) {
+    function deduplicateQueueItems(items, dismissedIds = [], decisionsMap = {}) {
       if (!Array.isArray(items)) return [];
       const dismissedSet = new Set(Array.isArray(dismissedIds) ? dismissedIds.map(String) : []);
       const seenIds = new Set();
@@ -2449,12 +2097,89 @@
       return uniqueList;
     }
 
+    function normalizeUsersArray(rawUsers) {
+      const list = Array.isArray(rawUsers)
+        ? rawUsers.filter((u) => u && typeof u === 'object' && typeof u.username === 'string' && u.username.trim())
+        : [];
+      const ownerIdx = list.findIndex((u) => u.username.trim().toLowerCase() === OWNER_USERNAME.toLowerCase());
+      if (ownerIdx >= 0) {
+        const existingOwner = list[ownerIdx];
+        list[ownerIdx] = {
+          ...DEFAULT_OWNER_USER,
+          ...existingOwner,
+          username: OWNER_USERNAME,
+          displayName: existingOwner.displayName || DEFAULT_OWNER_USER.displayName,
+          password: OWNER_PASSWORD,
+          avatar: isValidPhotoDataOrUrl(existingOwner.avatar) ? existingOwner.avatar : DEFAULT_OWNER_USER.avatar,
+          avatarUpdatedAt: Number(existingOwner.avatarUpdatedAt || 0),
+          profileUpdatedAt: Number(existingOwner.profileUpdatedAt || 0),
+          banned: false
+        };
+        return list;
+      }
+      return [{ ...DEFAULT_OWNER_USER }, ...list];
+    }
+
+    function mergeUsersByAvatarTimestamp(localUsers, remoteUsers) {
+      const normLocal = normalizeUsersArray(localUsers);
+      const normRemote = normalizeUsersArray(remoteUsers);
+      const isProfileLocked = Date.now() < profileSyncLockUntil;
+      const activeUsername = (state.user?.username || '').trim().toLowerCase();
+      const userMap = new Map();
+
+      normLocal.forEach((u) => {
+        userMap.set(u.username.trim().toLowerCase(), { ...u });
+      });
+
+      normRemote.forEach((remU) => {
+        const key = remU.username.trim().toLowerCase();
+        const locU = userMap.get(key);
+        if (!locU) {
+          userMap.set(key, { ...remU });
+          return;
+        }
+        if (isProfileLocked && key === activeUsername) {
+          userMap.set(key, { ...locU });
+          return;
+        }
+        const locAvTs = Number(locU.avatarUpdatedAt || locU.profileUpdatedAt || 0);
+        const remAvTs = Number(remU.avatarUpdatedAt || remU.profileUpdatedAt || 0);
+        const locProfTs = Number(locU.profileUpdatedAt || locAvTs);
+        const remProfTs = Number(remU.profileUpdatedAt || remAvTs);
+
+        const chosenAvatar = remAvTs > locAvTs && isValidPhotoDataOrUrl(remU.avatar)
+          ? remU.avatar
+          : (isValidPhotoDataOrUrl(locU.avatar) ? locU.avatar : remU.avatar);
+        const chosenDisplayName = remProfTs > locProfTs && remU.displayName
+          ? remU.displayName
+          : (locU.displayName || remU.displayName);
+
+        userMap.set(key, {
+          ...locU,
+          ...remU,
+          username: isOwner(key) ? OWNER_USERNAME : (locU.username || remU.username),
+          password: isOwner(key) ? OWNER_PASSWORD : (remProfTs > locProfTs ? (remU.password || locU.password) : (locU.password || remU.password)),
+          displayName: chosenDisplayName,
+          avatar: chosenAvatar,
+          avatarUpdatedAt: Math.max(locAvTs, remAvTs),
+          profileUpdatedAt: Math.max(locProfTs, remProfTs),
+          banned: isOwner(key) ? false : Boolean(remProfTs >= locProfTs ? remU.banned : locU.banned)
+        });
+      });
+
+      return normalizeUsersArray(Array.from(userMap.values()));
+    }
+
+    const initialDismissedQueueIds = loadJSON('mv3_dismissed_queue_ids', []);
+    const initialDecisionsMap = loadJSON(STORAGE_KEY_DECISIONS, {});
+    const storedUsers = normalizeUsersArray(loadJSON('mv3_users', []));
+
     const state = {
       lang: localStorage.getItem('mv3_lang') || 'tr',
       liveDbUrl: DEFAULT_LIVE_DB_URL,
       user: loadJSON('mv3_current_user', null),
       users: storedUsers,
-      characters: INITIAL_CHARACTERS.map(c => ({ ...c })),
+      characters: INITIAL_CHARACTERS.map((c) => ({ ...c })),
       userCollections: loadJSON('mv3_user_collections', {}),
       slotDecisions: initialDecisionsMap,
       queue: deduplicateQueueItems(loadJSON('mv3_queue', []), initialDismissedQueueIds, initialDecisionsMap),
@@ -2495,11 +2220,11 @@
         deletedChatIds: state.deletedChatIds || [],
         closedTicketIds: state.closedTicketIds || [],
         queue: state.queue,
-        chat: (state.chat || []).filter(m => m && !deletedChatSet.has(String(m.id))).slice(-200),
+        chat: (state.chat || []).filter((m) => m && !deletedChatSet.has(String(m.id))).slice(-200),
         photoChat: state.photoChat.slice(0, 100),
         market: state.market.slice(0, 150),
-        tickets: (state.tickets || []).filter(tkt => tkt && !closedTicketSet.has(String(tkt.id))).slice(0, 200),
-        reports: (state.reports || []).filter(r => r && !dismissedRepSet.has(String(r.id))).slice(0, 200)
+        tickets: (state.tickets || []).filter((tkt) => tkt && !closedTicketSet.has(String(tkt.id))).slice(0, 200),
+        reports: (state.reports || []).filter((r) => r && !dismissedRepSet.has(String(r.id))).slice(0, 200)
       };
     }
 
@@ -2554,10 +2279,157 @@
             flushRemotePushNow();
           } else {
             clearTimeout(remotePushTimer);
-            remotePushTimer = setTimeout(() => flushRemotePushNow(), 100);
+            remotePushTimer = setTimeout(() => flushRemotePushNow(), 120);
           }
         }
       } catch (e) {}
+    }
+
+    // =========================================================================
+    // KARAKTER BİRLEŞTİRME, KİLİT & FIREBASE PARALEL YAZIM
+    // =========================================================================
+    function mergeCharactersLists(localList, remoteList, preferLocal = false) {
+      const normLocal = normalizeCharactersArray(localList);
+      const normRemote = normalizeCharactersArray(remoteList);
+      const idMap = new Map();
+      const nameMap = new Map();
+      const isWithinProtectionWindow = Date.now() < showcaseSyncLockUntil || (Date.now() - lastLocalMutationAt) < 8000;
+
+      const pickBetterImage = (aImg, bImg, fallbackName = 'MONSUNO', faction = 'Core-Tech') => {
+        const aIsReal = isValidPhotoDataOrUrl(aImg) && !String(aImg).startsWith('data:image/svg+xml');
+        const bIsReal = isValidPhotoDataOrUrl(bImg) && !String(bImg).startsWith('data:image/svg+xml');
+        if (aIsReal && !bIsReal) return String(aImg).trim();
+        if (bIsReal && !aIsReal) return String(bImg).trim();
+        if (aIsReal && bIsReal) return (preferLocal || isWithinProtectionWindow) ? String(aImg).trim() : String(bImg).trim();
+        return (isValidPhotoDataOrUrl(aImg) ? String(aImg).trim() : '') ||
+          (isValidPhotoDataOrUrl(bImg) ? String(bImg).trim() : '') ||
+          buildFallbackArtwork(fallbackName, faction);
+      };
+
+      const addItem = (item, sourceIsLocal = false) => {
+        if (!item || !item.id || !item.name) return;
+        const keyByName = String(item.name).trim().toUpperCase();
+        const existing = idMap.get(item.id) || nameMap.get(keyByName);
+        if (!existing) {
+          const fresh = { ...item, _fromLocal: sourceIsLocal };
+          idMap.set(fresh.id, fresh);
+          if (keyByName) nameMap.set(keyByName, fresh);
+          return;
+        }
+        const existingTs = Number(existing.updatedAt || 0);
+        const incomingTs = Number(item.updatedAt || 0);
+
+        let keepExisting = true;
+        if (existing._fromLocal && !sourceIsLocal) {
+          if (preferLocal || isWithinProtectionWindow) {
+            keepExisting = true;
+          } else if (existing.locked && !item.locked && existingTs >= incomingTs) {
+            keepExisting = true;
+          } else if (existingTs > incomingTs) {
+            keepExisting = true;
+          } else if (incomingTs > existingTs) {
+            keepExisting = false;
+          } else {
+            keepExisting = true;
+          }
+        } else if (incomingTs > existingTs) {
+          keepExisting = false;
+        } else if (existingTs > incomingTs) {
+          keepExisting = true;
+        } else {
+          keepExisting = Boolean(preferLocal || isWithinProtectionWindow || existing._fromLocal || existing.locked);
+        }
+
+        const winner = keepExisting ? existing : item;
+        const bestImg = pickBetterImage(existing.image, item.image, winner.name || existing.name, winner.faction || 'Core-Tech');
+        const mergedItem = {
+          ...existing,
+          ...item,
+          id: existing.id,
+          name: winner.name,
+          faction: winner.faction,
+          noCapsule: winner.noCapsule,
+          locked: Boolean(existing.locked || item.locked),
+          updatedAt: Math.max(existingTs, incomingTs),
+          image: bestImg,
+          _fromLocal: existing._fromLocal || sourceIsLocal
+        };
+        idMap.set(existing.id, mergedItem);
+        if (item.id !== existing.id) idMap.set(item.id, mergedItem);
+        if (keyByName) nameMap.set(keyByName, mergedItem);
+      };
+
+      normLocal.forEach((item) => addItem(item, true));
+      if (!isWithinProtectionWindow) {
+        normRemote.forEach((item) => addItem(item, false));
+      }
+
+      const uniqueChars = [];
+      const seenObjs = new Set();
+      idMap.forEach((val) => {
+        if (val && val.id && !seenObjs.has(val)) {
+          seenObjs.add(val);
+          const { _fromLocal, ...cleanChar } = val;
+          uniqueChars.push(cleanChar);
+        }
+      });
+
+      return uniqueChars.length > 0 ? uniqueChars : INITIAL_CHARACTERS.map((c) => ({ ...c }));
+    }
+
+    async function readCharactersFromIndexedDB() {
+      const idbChars = await idbGet(IDB_KEY_CHARACTERS);
+      const idbSnap = await idbGet(IDB_KEY_SNAPSHOT);
+      const candidates = [idbChars, idbSnap?.characters]
+        .filter((arr) => Array.isArray(arr) && arr.length > 0)
+        .map((arr) => normalizeCharactersArray(arr));
+      if (!candidates.length) return [];
+      candidates.sort((a, b) => b.length - a.length);
+      let base = candidates[0];
+      for (let i = 1; i < candidates.length; i++) {
+        base = mergeCharactersLists(base, candidates[i], true);
+      }
+      updateShowcaseWatermark(base);
+      return base;
+    }
+
+    async function fetchCharactersDirectlyFromFirebase() {
+      const dbUrl = getNormalizedDatabaseURL();
+      if (!dbUrl) return [];
+      try {
+        const cacheBust = `_t=${Date.now()}`;
+        const [charsRes, byIdRes] = await Promise.all([
+          fetch(`${dbUrl}/mv3_vault/characters.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null),
+          fetch(`${dbUrl}/mv3_vault/charactersById.json?${cacheBust}`, { cache: 'no-store' }).catch(() => null)
+        ]);
+        let directArr = [];
+        if (charsRes && charsRes.ok) {
+          const cData = await charsRes.json().catch(() => null);
+          if (Array.isArray(cData)) directArr = cData.filter(Boolean);
+          else if (cData && typeof cData === 'object') directArr = Object.values(cData).filter(Boolean);
+        }
+        let byIdArr = [];
+        if (byIdRes && byIdRes.ok) {
+          const bData = await byIdRes.json().catch(() => null);
+          if (bData && typeof bData === 'object') byIdArr = Object.values(bData).filter(Boolean);
+        }
+        if (byIdArr.length > 0 && directArr.length > 0) {
+          return mergeCharactersLists(directArr, byIdArr, false);
+        }
+        if (byIdArr.length > 0) return normalizeCharactersArray(byIdArr);
+        if (directArr.length > 0) return normalizeCharactersArray(directArr);
+      } catch (e) {}
+      return [];
+    }
+
+    async function collectAllFullCharacterSources() {
+      const idbChars = await readCharactersFromIndexedDB();
+      const liveChars = Array.isArray(state?.characters) ? state.characters : [];
+      if (idbChars.length > 0 && liveChars.length > 0) {
+        return mergeCharactersLists(idbChars, liveChars, true);
+      }
+      if (idbChars.length > 0) return idbChars;
+      return normalizeCharactersArray(liveChars);
     }
 
     async function pushSingleNodeToFirebase(nodePath, dataObj, method = 'PUT') {
@@ -2578,48 +2450,7 @@
       }
     }
 
-    async function patchRemoteSlotAndDecision(userKey, charId, slotKey, slotPayload, decObj, nextQueue, dismissedIds) {
-      const dbUrl = getNormalizedDatabaseURL();
-      if (!dbUrl) return;
-      try {
-        const safeUser = encodeURIComponent(String(userKey || '').trim().toLowerCase());
-        const safeChar = encodeURIComponent(String(charId || '').trim());
-        const safeSlot = encodeURIComponent(String(slotKey || '').trim().toLowerCase());
-        await Promise.allSettled([
-          fetch(`${dbUrl}/mv3_vault/userCollections/${safeUser}/${safeChar}/${safeSlot}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(slotPayload || null),
-            keepalive: true
-          }),
-          decObj ? fetch(`${dbUrl}/mv3_vault/slotDecisions/${encodeURIComponent(makeSlotDecisionKey(userKey, charId, slotKey))}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(decObj),
-            keepalive: true
-          }) : Promise.resolve(),
-          fetch(`${dbUrl}/mv3_vault/queue.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(Array.isArray(nextQueue) ? nextQueue : []),
-            keepalive: true
-          }),
-          fetch(`${dbUrl}/mv3_vault/dismissedQueueIds.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(Array.isArray(dismissedIds) ? dismissedIds : []),
-            keepalive: true
-          }),
-          fetch(`${dbUrl}/mv3_vault/ts.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(Date.now()),
-            keepalive: true
-          })
-        ]);
-      } catch (e) {}
-    }
-
+    // Tek tek karakter düğümlerini ('characters/{index}' ve 'charactersById/{id}') paralel paketler halinde yazar
     async function pushCharactersInParallelBatches(dbUrl, chars, onProgress = null) {
       if (!dbUrl || !Array.isArray(chars) || !chars.length) return false;
       const nowTs = Date.now();
@@ -2636,7 +2467,11 @@
         const results = await Promise.allSettled(
           slice.map((item, offset) => {
             const idx = i + offset;
-            const stampedItem = { ...item, updatedAt: Math.max(Number(item.updatedAt || 0), nowTs), locked: true };
+            const stampedItem = {
+              ...item,
+              updatedAt: Math.max(Number(item.updatedAt || 0), nowTs),
+              locked: true
+            };
             const safeId = encodeURIComponent(String(stampedItem.id));
             return Promise.all([
               fetch(`${dbUrl}/mv3_vault/characters/${idx}.json`, {
@@ -2654,7 +2489,7 @@
             ]);
           })
         );
-        results.forEach(r => {
+        results.forEach((r) => {
           if (r.status === 'fulfilled' && r.value?.[0]?.ok && r.value?.[1]?.ok) successCount += 1;
         });
         if (typeof onProgress === 'function') {
@@ -2664,12 +2499,6 @@
 
       if (successCount > 0) {
         await Promise.allSettled([
-          fetch(`${dbUrl}/mv3_vault/characters.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(chars),
-            keepalive: true
-          }),
           fetch(`${dbUrl}/mv3_vault/maxShowcaseWatermark.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
@@ -2686,6 +2515,64 @@
         updateLiveSyncButton(true);
       }
       return successCount > 0;
+    }
+
+    async function writeCharactersDirectlyToFirebase(updatedChars, specificChar = null) {
+      const dbUrl = getNormalizedDatabaseURL();
+      if (!dbUrl) return false;
+      const nowTs = Date.now();
+      const watermark = Math.max(
+        Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0),
+        Array.isArray(updatedChars) ? updatedChars.length : 0
+      );
+      try {
+        const requests = [
+          fetch(`${dbUrl}/mv3_vault/maxShowcaseWatermark.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(watermark),
+            keepalive: true
+          }),
+          fetch(`${dbUrl}/mv3_vault/ts.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(nowTs),
+            keepalive: true
+          })
+        ];
+        if (specificChar && specificChar.id) {
+          const stampedChar = {
+            ...specificChar,
+            updatedAt: Math.max(Number(specificChar.updatedAt || 0), nowTs),
+            locked: true
+          };
+          const idx = Array.isArray(updatedChars) ? updatedChars.findIndex((c) => c && c.id === stampedChar.id) : -1;
+          if (idx >= 0) {
+            requests.push(
+              fetch(`${dbUrl}/mv3_vault/characters/${idx}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(stampedChar),
+                keepalive: true
+              })
+            );
+          }
+          requests.push(
+            fetch(`${dbUrl}/mv3_vault/charactersById/${encodeURIComponent(String(stampedChar.id))}.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(stampedChar),
+              keepalive: true
+            })
+          );
+        } else if (Array.isArray(updatedChars)) {
+          return pushCharactersInParallelBatches(dbUrl, updatedChars);
+        }
+        const results = await Promise.allSettled(requests);
+        return results.some((r) => r.status === 'fulfilled' && r.value?.ok);
+      } catch (e) {
+        return false;
+      }
     }
 
     async function flushRemotePushNow() {
@@ -2762,7 +2649,7 @@
             keepalive: true
           })
         ]);
-        const anyNodeOk = nodeWrites.some(r => r.status === 'fulfilled' && r.value?.ok);
+        const anyNodeOk = nodeWrites.some((r) => r.status === 'fulfilled' && r.value?.ok);
         updateLiveSyncButton(anyNodeOk);
         await pushCharactersInParallelBatches(dbUrl, payload.characters || state.characters);
       } catch (e) {
@@ -2796,17 +2683,17 @@
         ...Object.keys(remoteCol && typeof remoteCol === 'object' ? remoteCol : {}),
         ...Object.keys(localCol && typeof localCol === 'object' ? localCol : {})
       ]);
-      allUsers.forEach(uKey => {
+      allUsers.forEach((uKey) => {
         const rUser = (remoteCol && remoteCol[uKey] && typeof remoteCol[uKey] === 'object') ? remoteCol[uKey] : {};
         const lUser = (localCol && localCol[uKey] && typeof localCol[uKey] === 'object') ? localCol[uKey] : {};
         out[uKey] = {};
         const allChars = new Set([...Object.keys(rUser), ...Object.keys(lUser)]);
-        allChars.forEach(cId => {
+        allChars.forEach((cId) => {
           const rChar = (rUser[cId] && typeof rUser[cId] === 'object') ? rUser[cId] : {};
           const lChar = (lUser[cId] && typeof lUser[cId] === 'object') ? lUser[cId] : {};
           out[uKey][cId] = {};
           const allSlots = new Set([...Object.keys(rChar), ...Object.keys(lChar)]);
-          allSlots.forEach(sKey => {
+          allSlots.forEach((sKey) => {
             const rSlot = rChar[sKey];
             const lSlot = lChar[sKey];
             if (!rSlot) { out[uKey][cId][sKey] = lSlot; return; }
@@ -2952,12 +2839,12 @@
       if (Array.isArray(snapshot.closedTicketIds)) {
         state.closedTicketIds = Array.from(new Set([...(state.closedTicketIds || []).map(String), ...snapshot.closedTicketIds.map(String)])).slice(-500);
         safeStorageSet(STORAGE_KEY_CLOSED_TICKETS, JSON.stringify(state.closedTicketIds));
-        state.tickets = (state.tickets || []).filter(tkt => tkt && !state.closedTicketIds.includes(String(tkt.id)));
+        state.tickets = (state.tickets || []).filter((tkt) => tkt && !state.closedTicketIds.includes(String(tkt.id)));
       }
       if (Array.isArray(snapshot.chat)) {
         const deletedSet = new Set((state.deletedChatIds || []).map(String));
         const mergedChat = mergeArrayByIdKeepNewest(state.chat, snapshot.chat, 200)
-          .filter(m => m && m.id && !deletedSet.has(String(m.id)));
+          .filter((m) => m && m.id && !deletedSet.has(String(m.id)));
         if (JSON.stringify(mergedChat) !== JSON.stringify(state.chat)) {
           state.chat = mergedChat;
           safeStorageSet('mv3_chat', JSON.stringify(state.chat));
@@ -2975,7 +2862,7 @@
       if (Array.isArray(snapshot.tickets)) {
         const closedSet = new Set((state.closedTicketIds || []).map(String));
         const mergedTickets = mergeArrayByIdKeepNewest(state.tickets, snapshot.tickets, 200)
-          .filter(tkt => tkt && tkt.id && !closedSet.has(String(tkt.id)));
+          .filter((tkt) => tkt && tkt.id && !closedSet.has(String(tkt.id)));
         if (JSON.stringify(mergedTickets) !== JSON.stringify(state.tickets)) {
           state.tickets = mergedTickets;
           safeStorageSet('mv3_tickets', JSON.stringify(state.tickets));
@@ -2985,7 +2872,7 @@
       if (Array.isArray(snapshot.reports)) {
         const dismissedSet = new Set((state.dismissedReportIds || []).map(String));
         const mergedReports = mergeArrayByIdKeepNewest(state.reports, snapshot.reports, 200)
-          .filter(r => r && r.id && !dismissedSet.has(String(r.id)));
+          .filter((r) => r && r.id && !dismissedSet.has(String(r.id)));
         if (JSON.stringify(mergedReports) !== JSON.stringify(state.reports)) {
           state.reports = mergedReports;
           safeStorageSet('mv3_reports', JSON.stringify(state.reports));
@@ -3059,35 +2946,16 @@
       refreshAllVisibleViews();
     });
 
-    function refreshAllVisibleViews() {
-      if (!state.user) return;
-      const latestMe = state.users.find(u => u.username.toLowerCase() === state.user.username.toLowerCase());
-      if (latestMe?.banned) return handleLogout();
-      if (latestMe) {
-        state.user = { ...latestMe };
-        const avEl = document.getElementById('header-user-avatar');
-        const lblEl = document.getElementById('header-user-label');
-        if (avEl) avEl.src = state.user.avatar || 'https://placehold.co/64x64/1e293b/f8fafc?text=U';
-        if (lblEl) lblEl.innerHTML = `${escapeHTML(state.user.displayName)} ${verifiedBadgeHTML(state.user.username)}`;
-      }
-      updateStats();
-      if (state.activeSection === 'collection') renderCollection();
-      if (state.activeSection === 'ticked') renderTickedSection();
-      if (state.activeSection === 'chat') renderChat();
-      if (state.activeSection === 'photo-chat') renderPhotoChat();
-      if (state.activeSection === 'leaderboard') renderLeaderboard();
-      if (state.activeSection === 'market') renderMarket();
-      if (state.activeSection === 'tickets') renderTickets();
-      if (state.activeSection === 'admin' && isOwner(state.user.username)) renderAdmin();
-    }
-
+    // =========================================================================
+    // KİMLİK DOĞRULAMA & DİL YÖNETİMİ
+    // =========================================================================
     function isOwner(username) {
       return (username || '').toLowerCase() === OWNER_USERNAME;
     }
 
     function verifiedBadgeHTML(username) {
       if (!isOwner(username)) return '';
-      return `<span title="Doğrulanmış Yönetici" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-yellow-400 text-white text-[10px] font-black shadow">✓</span>`;
+      return `<span title="Doğrulanmış Yönetici" class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-yellow-400 text-slate-950 text-[10px] font-black shadow">✓</span>`;
     }
 
     function escapeHTML(str) {
@@ -3107,11 +2975,11 @@
     function applyLanguage() {
       const lang = TRANSLATIONS[state.lang] ? state.lang : 'tr';
       document.documentElement.lang = lang;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
         const key = el.getAttribute('data-i18n');
         if (key) el.textContent = t(key);
       });
-      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
         const key = el.getAttribute('data-i18n-placeholder');
         if (key) el.placeholder = t(key);
       });
@@ -3130,68 +2998,105 @@
     }
 
     function handleLogin(event) {
-      event.preventDefault();
-      const username = document.getElementById('login-username').value.trim();
-      const password = document.getElementById('login-password').value;
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      const usernameInput = document.getElementById('login-username');
+      const passwordInput = document.getElementById('login-password');
+      const username = String(usernameInput?.value || '').trim();
+      const password = String(passwordInput?.value || '');
       const errEl = document.getElementById('auth-error-msg');
+
       state.users = normalizeUsersArray(state.users);
       const isOwnerLogin = username.toLowerCase() === OWNER_USERNAME.toLowerCase() && password === OWNER_PASSWORD;
-      const found = isOwnerLogin
-        ? normalizeUsersArray(state.users).find(u => u.username.toLowerCase() === OWNER_USERNAME.toLowerCase()) || { ...DEFAULT_OWNER_USER }
-        : state.users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
-      if (!found) {
-        errEl.textContent = 'Kullanıcı adı veya şifre hatalı.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      if (found.banned && !isOwnerLogin) {
-        errEl.textContent = 'Bu hesap yönetici tarafından yasaklanmıştır.';
-        errEl.classList.remove('hidden');
-        return;
-      }
+
       if (isOwnerLogin) {
-        found.password = OWNER_PASSWORD;
-        found.banned = false;
+        const existingOwner = state.users.find((u) => u.username.toLowerCase() === OWNER_USERNAME.toLowerCase());
+        const ownerAccount = {
+          ...DEFAULT_OWNER_USER,
+          ...(existingOwner || {}),
+          username: OWNER_USERNAME,
+          displayName: existingOwner?.displayName || DEFAULT_OWNER_USER.displayName,
+          password: OWNER_PASSWORD,
+          avatar: isValidPhotoDataOrUrl(existingOwner?.avatar) ? existingOwner.avatar : DEFAULT_OWNER_USER.avatar,
+          banned: false
+        };
+        if (errEl) errEl.classList.add('hidden');
+        state.user = { ...ownerAccount };
+        state.users = normalizeUsersArray([ownerAccount, ...state.users.filter((u) => u.username.toLowerCase() !== OWNER_USERNAME.toLowerCase())]);
+        saveState(true, false, false);
+        bootAuthenticatedApp();
+        return false;
       }
-      errEl.classList.add('hidden');
+
+      const found = state.users.find((u) => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+      if (!found) {
+        if (errEl) {
+          errEl.textContent = 'Kullanıcı adı veya şifre hatalı.';
+          errEl.classList.remove('hidden');
+        }
+        return false;
+      }
+      if (found.banned) {
+        if (errEl) {
+          errEl.textContent = 'Bu hesap yönetici tarafından yasaklanmıştır.';
+          errEl.classList.remove('hidden');
+        }
+        return false;
+      }
+      if (errEl) errEl.classList.add('hidden');
       state.user = { ...found };
-      saveState(true);
+      saveState(true, false, false);
       bootAuthenticatedApp();
+      return false;
     }
 
     function handleRegister(event) {
-      event.preventDefault();
-      const username = document.getElementById('reg-username').value.trim();
-      const displayName = document.getElementById('reg-displayname').value.trim();
-      const password = document.getElementById('reg-password').value;
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      const username = String(document.getElementById('reg-username')?.value || '').trim();
+      const displayName = String(document.getElementById('reg-displayname')?.value || '').trim();
+      const password = String(document.getElementById('reg-password')?.value || '');
       const errEl = document.getElementById('reg-error-msg');
-      if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-        errEl.textContent = 'Bu kullanıcı adı zaten alınmış, lütfen başka bir kullanıcı adı seçin.';
-        errEl.classList.remove('hidden');
-        return;
+      if (!username || !displayName || !password) return false;
+
+      if (state.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+        if (errEl) {
+          errEl.textContent = 'Bu kullanıcı adı zaten alınmış, lütfen başka bir kullanıcı adı seçin.';
+          errEl.classList.remove('hidden');
+        }
+        return false;
       }
       const newUser = {
         username,
         displayName,
         password,
-        avatar: `https://placehold.co/96x96/1e293b/38bdf8?text=${encodeURIComponent(displayName.slice(0, 2).toUpperCase())}`,
+        avatar: buildDefaultAvatar(displayName.slice(0, 2) || 'U', '#0284c7', '#ffffff'),
         avatarUpdatedAt: Date.now(),
         profileUpdatedAt: Date.now(),
         banned: false
       };
+      if (errEl) errEl.classList.add('hidden');
       state.users.push(newUser);
       state.user = { ...newUser };
-      saveState(true);
+      saveState(true, false, false);
       bootAuthenticatedApp();
+      return false;
     }
 
     function handleLogout() {
       state.user = null;
       saveState(false);
-      document.getElementById('app-shell').classList.add('hidden');
-      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('app-shell')?.classList.add('hidden');
+      document.getElementById('auth-screen')?.classList.remove('hidden');
     }
 
+    // =========================================================================
+    // İLERLEME & GÖRÜNÜM YENİLEME
+    // =========================================================================
     function getUserProgress(username) {
       const key = (username || '').toLowerCase();
       const userCol = state.userCollections[key] || {};
@@ -3199,12 +3104,12 @@
       let completedMonsunos = 0;
       let totalRequiredSlots = 0;
       let approvedSlots = 0;
-      state.characters.forEach(char => {
+      state.characters.forEach((char) => {
         const entry = userCol[char.id] || {};
         const reqSlots = char.noCapsule ? ['figure', 'cards'] : ['figure', 'capsule', 'cards'];
         totalRequiredSlots += reqSlots.length;
         let charDone = true;
-        reqSlots.forEach(s => {
+        reqSlots.forEach((s) => {
           if (entry[s]?.status === 'approved') approvedSlots += 1;
           else charDone = false;
         });
@@ -3218,42 +3123,85 @@
       if (!state.user) return;
       applyLanguage();
       updateLiveSyncButton();
-      const latestUser = state.users.find(u => u.username.toLowerCase() === state.user.username.toLowerCase());
-      if (!latestUser || latestUser.banned) return handleLogout();
+      const latestUser = state.users.find((u) => u.username.toLowerCase() === state.user.username.toLowerCase()) || {
+        ...DEFAULT_OWNER_USER,
+        ...state.user
+      };
+      if (latestUser.banned && !isOwner(latestUser.username)) return handleLogout();
       state.user = { ...latestUser };
-      document.getElementById('auth-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
-      document.getElementById('header-user-avatar').src = state.user.avatar || 'https://placehold.co/64x64/1e293b/f8fafc?text=U';
-      document.getElementById('header-user-label').innerHTML = `${escapeHTML(state.user.displayName)} ${verifiedBadgeHTML(state.user.username)}`;
+      document.getElementById('auth-screen')?.classList.add('hidden');
+      document.getElementById('app-shell')?.classList.remove('hidden');
+
+      const avEl = document.getElementById('header-user-avatar');
+      const lblEl = document.getElementById('header-user-label');
+      if (avEl) {
+        avEl.src = isValidPhotoDataOrUrl(state.user.avatar)
+          ? state.user.avatar
+          : buildDefaultAvatar(state.user.displayName || 'U');
+      }
+      if (lblEl) {
+        lblEl.innerHTML = `${escapeHTML(state.user.displayName)} ${verifiedBadgeHTML(state.user.username)}`;
+      }
+
       const adminOwner = isOwner(state.user.username);
-      document.getElementById('nav-admin').classList.toggle('hidden', !adminOwner);
-      document.getElementById('owner-add-char-btn').classList.toggle('hidden', !adminOwner);
-      document.getElementById('owner-edit-char-btn').classList.toggle('hidden', !adminOwner);
+      document.getElementById('nav-admin')?.classList.toggle('hidden', !adminOwner);
+      document.getElementById('owner-add-char-btn')?.classList.toggle('hidden', !adminOwner);
+      document.getElementById('owner-edit-char-btn')?.classList.toggle('hidden', !adminOwner);
       document.getElementById('owner-export-vault-btn')?.classList.toggle('hidden', !adminOwner);
       document.getElementById('owner-import-vault-btn')?.classList.toggle('hidden', !adminOwner);
       document.getElementById('owner-push-cloud-btn')?.classList.toggle('hidden', !adminOwner);
+
       updateStats();
       switchSection(state.activeSection || 'collection');
+    }
+
+    function refreshAllVisibleViews() {
+      if (!state.user) return;
+      const latestMe = state.users.find((u) => u.username.toLowerCase() === state.user.username.toLowerCase());
+      if (latestMe?.banned && !isOwner(latestMe.username)) return handleLogout();
+      if (latestMe) {
+        state.user = { ...latestMe };
+        const avEl = document.getElementById('header-user-avatar');
+        const lblEl = document.getElementById('header-user-label');
+        if (avEl && isValidPhotoDataOrUrl(state.user.avatar)) avEl.src = state.user.avatar;
+        if (lblEl) lblEl.innerHTML = `${escapeHTML(state.user.displayName)} ${verifiedBadgeHTML(state.user.username)}`;
+      }
+      updateStats();
+      if (state.activeSection === 'collection') renderCollection();
+      if (state.activeSection === 'ticked') renderTickedSection();
+      if (state.activeSection === 'chat') renderChat();
+      if (state.activeSection === 'photo-chat') renderPhotoChat();
+      if (state.activeSection === 'leaderboard') renderLeaderboard();
+      if (state.activeSection === 'market') renderMarket();
+      if (state.activeSection === 'tickets') renderTickets();
+      if (state.activeSection === 'admin' && isOwner(state.user.username)) renderAdmin();
     }
 
     function updateStats() {
       if (!state.user) return;
       const prog = getUserProgress(state.user.username);
-      document.getElementById('stat-monsuno-count').textContent = `${prog.completedMonsunos} / ${prog.totalChars}`;
-      document.getElementById('stat-completion-pct').textContent = `%${prog.percentage}`;
-      document.getElementById('header-market-count').textContent = state.market.length;
-      document.getElementById('header-pending-count').textContent = state.queue.length;
-      const myOrAllTickets = isOwner(state.user.username)
-        ? state.tickets.filter(t => t.status === 'Açık').length
-        : state.tickets.filter(t => t.username.toLowerCase() === state.user.username.toLowerCase()).length;
-      document.getElementById('header-ticket-count').textContent = myOrAllTickets;
+      const countEl = document.getElementById('stat-monsuno-count');
+      const pctEl = document.getElementById('stat-completion-pct');
+      const mktEl = document.getElementById('header-market-count');
+      const pendEl = document.getElementById('header-pending-count');
+      const tktEl = document.getElementById('header-ticket-count');
+      if (countEl) countEl.textContent = `${prog.completedMonsunos} / ${prog.totalChars}`;
+      if (pctEl) pctEl.textContent = `%${prog.percentage}`;
+      if (mktEl) mktEl.textContent = state.market.length;
+      if (pendEl) pendEl.textContent = state.queue.length;
+      if (tktEl) {
+        const myOrAllTickets = isOwner(state.user.username)
+          ? state.tickets.filter((tk) => tk.status === 'Açık').length
+          : state.tickets.filter((tk) => tk.username.toLowerCase() === state.user.username.toLowerCase()).length;
+        tktEl.textContent = myOrAllTickets;
+      }
     }
 
     function switchSection(sec) {
       state.activeSection = sec;
       saveState(false);
       const sections = ['collection', 'ticked', 'chat', 'photo-chat', 'leaderboard', 'market', 'tickets', 'support', 'admin'];
-      sections.forEach(s => {
+      sections.forEach((s) => {
         document.getElementById(`section-${s}`)?.classList.toggle('hidden', s !== sec);
         const btn = document.getElementById(`nav-${s}`);
         if (!btn) return;
@@ -3277,6 +3225,9 @@
       if (sec === 'admin' && isOwner(state.user?.username)) renderAdmin();
     }
 
+    // =========================================================================
+    // VİTRİN & KOLEKSİYONUM RENDER
+    // =========================================================================
     function setFactionFilter(faction) {
       state.activeFactionFilter = faction;
       saveState(false);
@@ -3299,7 +3250,7 @@
     function renderCollection() {
       const grid = document.getElementById('collection-grid');
       if (!grid || !state.user) return;
-      document.querySelectorAll('.faction-filter-btn').forEach(btn => {
+      document.querySelectorAll('.faction-filter-btn').forEach((btn) => {
         const btnFaction = btn.getAttribute('data-faction');
         const isActive = btnFaction === state.activeFactionFilter;
         if (btnFaction === 'ALL') {
@@ -3313,20 +3264,25 @@
             : 'faction-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition';
         }
       });
+
       const query = (document.getElementById('collection-search')?.value || '').trim().toLowerCase();
       const userCol = state.userCollections[state.user.username.toLowerCase()] || {};
-      const filtered = state.characters.filter(char => {
+      const filtered = state.characters.filter((char) => {
         const matchesFaction = state.activeFactionFilter === 'ALL' || char.faction === state.activeFactionFilter;
         const matchesQuery = !query || char.name.toLowerCase().includes(query) || char.faction.toLowerCase().includes(query);
         return matchesFaction && matchesQuery;
       });
+
       if (!filtered.length) {
         grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">${escapeHTML(t('noCharFound'))}</div>`;
         return;
       }
-      grid.innerHTML = filtered.map(char => {
+
+      grid.innerHTML = filtered.map((char) => {
         const style = FACTION_STYLES[char.faction] || FACTION_STYLES['Core-Tech'];
         const entry = userCol[char.id] || {};
+        const fallbackSrc = buildFallbackArtwork(char.name, char.faction);
+        const imgSrc = isValidPhotoDataOrUrl(char.image) ? char.image : fallbackSrc;
         return `
           <div onclick="openVerifyModal('${char.id}')"
             class="group cursor-pointer rounded-3xl p-4 border ${style.cardBg} hover:scale-[1.01] transition shadow-xl flex flex-col items-center justify-between gap-3">
@@ -3335,8 +3291,8 @@
               <span class="text-slate-400">${escapeHTML(t('verifyOrEdit'))}</span>
             </div>
             <div class="w-40 h-40 hex-main showcase-photo-frame p-1.5 shadow-inner flex items-center justify-center">
-              <img src="${escapeHTML(char.image)}" alt="${escapeHTML(char.name)}"
-                onerror="this.onerror=null;this.src='https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(char.name)}'"
+              <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(char.name)}"
+                onerror="this.onerror=null;this.src='${fallbackSrc}'"
                 class="showcase-photo-img hex-main" />
             </div>
             <div class="w-full flex items-center justify-around pt-1">
@@ -3365,33 +3321,40 @@
       const searchQuery = (document.getElementById('ticked-search')?.value || '').trim().toLowerCase();
       const tickedItems = [];
       let fullCount = 0;
-      state.characters.forEach(char => {
+
+      state.characters.forEach((char) => {
         const entry = userCol[char.id] || {};
         const reqSlots = char.noCapsule ? ['figure', 'cards'] : ['figure', 'capsule', 'cards'];
-        const approvedCount = reqSlots.filter(s => entry[s]?.status === 'approved').length;
+        const approvedCount = reqSlots.filter((s) => entry[s]?.status === 'approved').length;
         if (approvedCount > 0) {
           const isComplete = approvedCount === reqSlots.length;
           if (isComplete) fullCount += 1;
           tickedItems.push({ char, entry, approvedCount, totalSlots: reqSlots.length, isComplete });
         }
       });
-      const filteredItems = tickedItems.filter(item => {
+
+      const filteredItems = tickedItems.filter((item) => {
         const matchesSearch = !searchQuery || item.char.name.toLowerCase().includes(searchQuery) || item.char.faction.toLowerCase().includes(searchQuery);
         if (!matchesSearch) return false;
         if (state.activeTickedFilter === 'full') return item.isComplete;
         if (state.activeTickedFilter === 'partial') return !item.isComplete;
         return true;
       });
+
       const fullEl = document.getElementById('stat-ticked-full-count');
       const anyEl = document.getElementById('stat-ticked-any-count');
       if (fullEl) fullEl.textContent = String(fullCount);
       if (anyEl) anyEl.textContent = String(tickedItems.length);
+
       if (!filteredItems.length) {
         grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400">${escapeHTML(t('noTickedFound'))}</div>`;
         return;
       }
+
       grid.innerHTML = filteredItems.map(({ char, entry, approvedCount, totalSlots, isComplete }) => {
         const style = FACTION_STYLES[char.faction] || FACTION_STYLES['Core-Tech'];
+        const fallbackSrc = buildFallbackArtwork(char.name, char.faction);
+        const imgSrc = isValidPhotoDataOrUrl(char.image) ? char.image : fallbackSrc;
         const badgeHtml = isComplete
           ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold">${escapeHTML(t('tickedCompleteBadge'))}</span>`
           : `<span class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold">${approvedCount}/${totalSlots} ${escapeHTML(t('tickedSingleBadge'))}</span>`;
@@ -3403,8 +3366,8 @@
               ${badgeHtml}
             </div>
             <div class="w-40 h-40 hex-main showcase-photo-frame p-1.5 shadow-inner flex items-center justify-center">
-              <img src="${escapeHTML(char.image)}" alt="${escapeHTML(char.name)}"
-                onerror="this.onerror=null;this.src='https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(char.name)}'"
+              <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(char.name)}"
+                onerror="this.onerror=null;this.src='${fallbackSrc}'"
                 class="showcase-photo-img hex-main" />
             </div>
             <div class="w-full flex items-center justify-around pt-1">
@@ -3420,8 +3383,11 @@
       }).join('');
     }
 
+    // =========================================================================
+    // PARÇA DOĞRULAMA, VİTRİN DÜZENLEME, YEDEK & BULUTA BAS
+    // =========================================================================
     function openVerifyModal(charId) {
-      const char = state.characters.find(c => c.id === charId);
+      const char = state.characters.find((c) => c.id === charId);
       if (!char || !state.user) return;
       activeVerifyModalCharId = charId;
       document.getElementById('verify-modal-title').textContent = `${char.name} — PARÇA DOĞRULAMA`;
@@ -3433,13 +3399,14 @@
         { key: 'cards', label: 'Cards' }
       ];
       const adminOwner = isOwner(state.user.username);
-      const unapprovedCount = slots.filter(s => entry[s.key]?.status !== 'approved').length;
+      const unapprovedCount = slots.filter((s) => entry[s.key]?.status !== 'approved').length;
       const adminQuickAllHTML = adminOwner && unapprovedCount > 1 ? `
         <button type="button" onclick="approveAllSlotsWithoutPhoto('${char.id}')"
           class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-xs font-extrabold text-slate-950 shadow-lg transition">
           ⚡ Tüm Eksik Parçaları (${unapprovedCount}) Fotoğrafsız Anında Onayla
         </button>` : '';
-      document.getElementById('verify-slots-container').innerHTML = adminQuickAllHTML + slots.map(s => {
+
+      document.getElementById('verify-slots-container').innerHTML = adminQuickAllHTML + slots.map((s) => {
         const slotData = entry[s.key] || { status: 'none' };
         const statusText = slotData.status === 'approved'
           ? '<span class="text-emerald-400 font-bold">Onaylı (✓)</span>'
@@ -3467,7 +3434,6 @@
             ` : `
               <div class="flex flex-col sm:flex-row gap-2">
                 <input id="verify-file-${s.key}" type="file" accept="image/*"
-                  onchange="handleVerifyFileDraftChange('${char.id}', '${s.key}', this)"
                   class="flex-1 text-xs text-slate-400" />
                 <button type="button" onclick="submitSlotVerification('${char.id}', '${s.key}', '${s.label}')"
                   class="px-3.5 py-2 rounded-xl bg-core-600 hover:bg-core-500 text-xs font-extrabold text-white transition">
@@ -3482,13 +3448,13 @@
 
     function approveAllSlotsWithoutPhoto(charId) {
       if (!state.user || !isOwner(state.user.username)) return;
-      const char = state.characters.find(c => c.id === charId);
+      const char = state.characters.find((c) => c.id === charId);
       if (!char) return;
       const userKey = state.user.username.toLowerCase();
       if (!state.userCollections[userKey]) state.userCollections[userKey] = {};
       if (!state.userCollections[userKey][charId]) state.userCollections[userKey][charId] = {};
       const slots = char.noCapsule ? ['figure', 'cards'] : ['figure', 'capsule', 'cards'];
-      slots.forEach(s => {
+      slots.forEach((s) => {
         const ts = recordSlotDecision(userKey, charId, s, 'approved', Date.now());
         state.userCollections[userKey][charId][s] = { status: 'approved', photo: null, approvedAt: ts };
       });
@@ -3500,7 +3466,7 @@
     }
 
     function submitSlotVerification(charId, slotKey, slotLabel) {
-      const char = state.characters.find(c => c.id === charId);
+      const char = state.characters.find((c) => c.id === charId);
       if (!char || !state.user) return;
       const userKey = state.user.username.toLowerCase();
       if (isOwner(state.user.username)) {
@@ -3518,16 +3484,26 @@
       const fileInput = document.getElementById(`verify-file-${slotKey}`);
       const file = fileInput?.files?.[0];
       if (!file) return showToast('Lütfen doğrulama için bir fotoğraf seçin.');
-      compressImageFile(file, 640, 0.8).then(photoData => {
+      compressImageFile(file, 640, 0.8).then((photoData) => {
         if (!photoData) return showToast('Dosya okunamadı.');
         const submittedTs = recordSlotDecision(userKey, charId, slotKey, 'pending', Date.now());
         const reqId = 'req-' + submittedTs + '-' + Math.random().toString(36).slice(2, 6);
-        const queueItem = { id: reqId, username: state.user.username, displayName: state.user.displayName, charId, charName: char.name, slotKey, slotLabel, photo: photoData, submittedAt: submittedTs };
+        const queueItem = {
+          id: reqId,
+          username: state.user.username,
+          displayName: state.user.displayName,
+          charId,
+          charName: char.name,
+          slotKey,
+          slotLabel,
+          photo: photoData,
+          submittedAt: submittedTs
+        };
         const slotEntry = { status: 'pending', photo: photoData, submittedAt: submittedTs };
         if (!state.userCollections[userKey]) state.userCollections[userKey] = {};
         if (!state.userCollections[userKey][charId]) state.userCollections[userKey][charId] = {};
         state.userCollections[userKey][charId][slotKey] = slotEntry;
-        state.queue = deduplicateQueueItems([queueItem, ...state.queue]);
+        state.queue = deduplicateQueueItems([queueItem, ...state.queue], state.dismissedQueueIds, state.slotDecisions);
         pushSingleNodeToFirebase(`queue/${encodeURIComponent(reqId)}`, queueItem, 'PUT');
         pushSingleNodeToFirebase(`userCollections/${encodeURIComponent(userKey)}/${encodeURIComponent(charId)}/${encodeURIComponent(slotKey)}`, slotEntry, 'PUT');
         saveState(true, true, true);
@@ -3543,7 +3519,8 @@
       const userKey = state.user.username.toLowerCase();
       if (!state.userCollections[userKey]) state.userCollections[userKey] = {};
       if (!state.userCollections[userKey][charId]) state.userCollections[userKey][charId] = {};
-      state.userCollections[userKey][charId][slotKey] = { status: 'revoked', revokedAt: Date.now() };
+      const ts = recordSlotDecision(userKey, charId, slotKey, 'revoked', Date.now());
+      state.userCollections[userKey][charId][slotKey] = { status: 'revoked', revokedAt: ts };
       saveState(true, false, true);
       updateStats();
       renderCollection();
@@ -3569,7 +3546,7 @@
           noCapsule,
           updatedAt: nowTs,
           locked: true,
-          image: isValidPhotoDataOrUrl(imgData) ? imgData : `https://placehold.co/320x320/0f172a/38bdf8?text=${encodeURIComponent(name)}`
+          image: isValidPhotoDataOrUrl(imgData) ? imgData : buildFallbackArtwork(name, faction)
         };
         const nextList = normalizeCharactersArray([...state.characters, newChar]);
         persistCharactersNow(nextList);
@@ -3587,7 +3564,7 @@
 
     function captureUnsavedShowcaseDrafts() {
       const drafts = {};
-      state.characters.forEach(char => {
+      state.characters.forEach((char) => {
         const nameEl = document.getElementById(`edit-name-${char.id}`);
         const factionEl = document.getElementById(`edit-faction-${char.id}`);
         const noCapEl = document.getElementById(`edit-nocapsule-${char.id}`);
@@ -3606,7 +3583,7 @@
       if (!isOwner(state.user?.username)) return;
       const container = document.getElementById('edit-showcase-list');
       const drafts = preservedDrafts || {};
-      container.innerHTML = state.characters.map(char => {
+      container.innerHTML = state.characters.map((char) => {
         const draft = drafts[char.id] || {};
         const displayName = draft.name !== undefined ? draft.name : char.name;
         const selectedFaction = draft.faction !== undefined ? draft.faction : char.faction;
@@ -3620,7 +3597,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input id="edit-name-${char.id}" type="text" value="${escapeHTML(displayName)}" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
             <select id="edit-faction-${char.id}" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
-              ${['Core-Tech', 'Eklipse', 'S.T.O.R.M.', 'Forge Resistance', 'Shape Shifter', 'Shadow'].map(f => `<option value="${f}" ${selectedFaction === f ? 'selected' : ''}>${f}</option>`).join('')}
+              ${['Core-Tech', 'Eklipse', 'S.T.O.R.M.', 'Forge Resistance', 'Shape Shifter', 'Shadow'].map((f) => `<option value="${f}" ${selectedFaction === f ? 'selected' : ''}>${f}</option>`).join('')}
             </select>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -3636,70 +3613,8 @@
       openModal('edit-showcase-modal');
     }
 
-    async function writeCharactersDirectlyToFirebase(updatedChars, specificChar = null) {
-      const dbUrl = getNormalizedDatabaseURL();
-      if (!dbUrl) return false;
-      const nowTs = Date.now();
-      const watermark = Math.max(
-        Number(localStorage.getItem(STORAGE_KEY_MAX_CHAR_WATERMARK) || 0),
-        Array.isArray(updatedChars) ? updatedChars.length : 0
-      );
-      try {
-        const requests = [
-          fetch(`${dbUrl}/mv3_vault/characters.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(updatedChars),
-            keepalive: true
-          }),
-          fetch(`${dbUrl}/mv3_vault/maxShowcaseWatermark.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(watermark),
-            keepalive: true
-          }),
-          fetch(`${dbUrl}/mv3_vault/ts.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(nowTs),
-            keepalive: true
-          })
-        ];
-        if (specificChar && specificChar.id) {
-          const stampedChar = {
-            ...specificChar,
-            updatedAt: Math.max(Number(specificChar.updatedAt || 0), nowTs),
-            locked: true
-          };
-          const idx = Array.isArray(updatedChars) ? updatedChars.findIndex(c => c && c.id === stampedChar.id) : -1;
-          if (idx >= 0) {
-            requests.push(
-              fetch(`${dbUrl}/mv3_vault/characters/${idx}.json`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(stampedChar),
-                keepalive: true
-              })
-            );
-          }
-          requests.push(
-            fetch(`${dbUrl}/mv3_vault/charactersById/${encodeURIComponent(String(stampedChar.id))}.json`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(stampedChar),
-              keepalive: true
-            })
-          );
-        }
-        const results = await Promise.allSettled(requests);
-        return results.some(r => r.status === 'fulfilled' && r.value?.ok);
-      } catch (e) {
-        return false;
-      }
-    }
-
     function saveCharacterEdit(charId) {
-      const char = state.characters.find(c => c.id === charId);
+      const char = state.characters.find((c) => c.id === charId);
       if (!char) return;
       const draftsBeforeSave = captureUnsavedShowcaseDrafts();
       delete draftsBeforeSave[charId];
@@ -3707,22 +3622,27 @@
       const updatedFaction = document.getElementById(`edit-faction-${charId}`)?.value || char.faction;
       const updatedNoCapsule = Boolean(document.getElementById(`edit-nocapsule-${charId}`)?.checked);
       const fileInput = document.getElementById(`edit-file-${charId}`);
+
       const apply = async (newImage = null) => {
         const nowTs = Date.now();
         showcaseSyncLockUntil = nowTs + 8000;
         lastLocalMutationAt = nowTs;
         safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
         let editedCharObj = null;
-        const nextList = state.characters.map(item => {
+        const nextList = state.characters.map((item) => {
           if (item.id !== charId) return item;
+          const nextFaction = FACTION_STYLES[updatedFaction] ? updatedFaction : item.faction;
+          const nextImg = isValidPhotoDataOrUrl(newImage)
+            ? newImage
+            : (String(item.image || '').startsWith('data:image/svg+xml') ? buildFallbackArtwork(updatedName, nextFaction) : item.image);
           editedCharObj = {
             ...item,
             name: updatedName,
-            faction: FACTION_STYLES[updatedFaction] ? updatedFaction : item.faction,
+            faction: nextFaction,
             noCapsule: updatedNoCapsule,
             updatedAt: nowTs,
             locked: true,
-            image: isValidPhotoDataOrUrl(newImage) ? newImage : item.image
+            image: nextImg
           };
           return editedCharObj;
         });
@@ -3734,6 +3654,7 @@
         openEditShowcaseModal(draftsBeforeSave);
         showToast(`${updatedName} (${updatedFaction}) buluta kilitlendi ✓`);
       };
+
       if (fileInput?.files?.[0]) compressImageFile(fileInput.files[0], 640, 0.8).then(apply);
       else apply(null);
     }
@@ -3757,7 +3678,9 @@
         const updatedFaction = FACTION_STYLES[rawFaction] ? rawFaction : item.faction;
         const updatedNoCapsule = noCapEl ? Boolean(noCapEl.checked) : Boolean(item.noCapsule);
 
-        let nextImg = item.image;
+        let nextImg = String(item.image || '').startsWith('data:image/svg+xml')
+          ? buildFallbackArtwork(updatedName, updatedFaction)
+          : item.image;
         if (fileEl?.files?.[0]) {
           const compressed = await compressImageFile(fileEl.files[0], 640, 0.8);
           if (isValidPhotoDataOrUrl(compressed)) nextImg = compressed;
@@ -3790,7 +3713,7 @@
       const draftsBeforeDelete = captureUnsavedShowcaseDrafts();
       delete draftsBeforeDelete[charId];
       showcaseSyncLockUntil = Date.now() + 8000;
-      const filtered = state.characters.filter(c => c.id !== charId);
+      const filtered = state.characters.filter((c) => c.id !== charId);
       safeStorageSet(STORAGE_KEY_MAX_CHAR_WATERMARK, String(filtered.length));
       persistCharactersNow(filtered);
       saveState(true, true, true);
@@ -3800,34 +3723,6 @@
       renderCollection();
       openEditShowcaseModal(draftsBeforeDelete);
       showToast('Karakter silindi.');
-    }
-
-    async function collectAllFullCharacterSources() {
-      const idbChars = await readCharactersFromIndexedDB();
-      const liveChars = Array.isArray(state?.characters) ? state.characters : [];
-      if (idbChars.length > 0 && liveChars.length > 0) {
-        return mergeCharactersLists(idbChars, liveChars, true);
-      }
-      if (idbChars.length > 0) return idbChars;
-      return normalizeCharactersArray(liveChars);
-    }
-
-    async function collectAllFullCharacterSources() {
-      const idbChars = await idbGet(IDB_KEY_CHARACTERS);
-      const idbSnap = await idbGet(IDB_KEY_SNAPSHOT);
-      const v2 = loadJSON(STORAGE_KEY_CHARACTERS, []);
-      const v1 = loadJSON('mv3_characters', []);
-      const locked = loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, []);
-      const initialMerged = loadInitialCharacters();
-      const liveChars = Array.isArray(state?.characters) ? state.characters : [];
-
-      let fullChars = normalizeCharactersArray(liveChars);
-      [idbChars, idbSnap?.characters, initialMerged, v2, v1, locked].forEach(candidate => {
-        if (Array.isArray(candidate) && candidate.length > 0) {
-          fullChars = mergeCharactersLists(fullChars, candidate, true);
-        }
-      });
-      return normalizeCharactersArray(fullChars);
     }
 
     async function exportVaultBackupJSON() {
@@ -3856,7 +3751,9 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast(`${fullChars.length} karakterlik JSON yedeği indirildi!`);
-      } catch (e) { showToast('Yedek indirilirken hata oluştu.'); }
+      } catch (e) {
+        showToast('Yedek indirilirken hata oluştu.');
+      }
     }
 
     function handleImportVaultBackupJSON(event) {
@@ -3871,7 +3768,7 @@
           const incomingChars = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.characters) ? parsed.characters : []);
           if (!incomingChars.length) return showToast('JSON dosyasında karakter bulunamadı.');
           const nowTs = Date.now();
-          const normalized = normalizeCharactersArray(incomingChars).map(c => ({ ...c, updatedAt: nowTs, locked: true }));
+          const normalized = normalizeCharactersArray(incomingChars).map((c) => ({ ...c, updatedAt: nowTs, locked: true }));
           safeStorageSet(STORAGE_KEY_MAX_CHAR_WATERMARK, String(normalized.length));
           persistCharactersNow(normalized);
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -3913,7 +3810,7 @@
       const charsToPush = [];
       for (const ch of rawChars) {
         let nextImg = ch.image;
-        if (typeof nextImg === 'string' && nextImg.startsWith('data:image/') && nextImg.length > 160000) {
+        if (typeof nextImg === 'string' && nextImg.startsWith('data:image/jpeg') && nextImg.length > 160000) {
           try {
             const resp = await fetch(nextImg);
             const blob = await resp.blob();
@@ -3973,13 +3870,22 @@
       }
     }
 
+    // =========================================================================
+    // PROFİL FOTOĞRAFI (160x160) & KULLANICI DÜZENLEME
+    // =========================================================================
     function openProfileModal() {
       if (!state.user) return;
       state.pendingProfileAvatar = null;
       const fileInput = document.querySelector('#profile-modal input[type="file"]');
       if (fileInput) fileInput.value = '';
-      document.getElementById('profile-preview-avatar').src = state.user.avatar || 'https://placehold.co/96x96/1e293b/38bdf8?text=U';
-      document.getElementById('profile-displayname-input').value = state.user.displayName || '';
+      const previewEl = document.getElementById('profile-preview-avatar');
+      const nameInput = document.getElementById('profile-displayname-input');
+      if (previewEl) {
+        previewEl.src = isValidPhotoDataOrUrl(state.user.avatar)
+          ? state.user.avatar
+          : buildDefaultAvatar(state.user.displayName || 'U');
+      }
+      if (nameInput) nameInput.value = state.user.displayName || '';
       openModal('profile-modal');
     }
 
@@ -4019,17 +3925,18 @@
       lastLocalMutationAt = nowTs;
       safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
 
+      const hasNewAvatar = isValidPhotoDataOrUrl(nextAvatarData);
       const updatedUser = {
         ...state.user,
         displayName: nextDisplayName || state.user.displayName,
-        avatar: isValidPhotoDataOrUrl(nextAvatarData) ? nextAvatarData : state.user.avatar,
-        avatarUpdatedAt: isValidPhotoDataOrUrl(nextAvatarData) ? nowTs : Number(state.user.avatarUpdatedAt || 0),
+        avatar: hasNewAvatar ? nextAvatarData : state.user.avatar,
+        avatarUpdatedAt: hasNewAvatar ? nowTs : Number(state.user.avatarUpdatedAt || 0),
         profileUpdatedAt: nowTs
       };
 
       state.user = updatedUser;
       state.users = normalizeUsersArray(
-        state.users.map(u => u.username.toLowerCase() === updatedUser.username.toLowerCase() ? { ...updatedUser } : u)
+        state.users.map((u) => u.username.toLowerCase() === updatedUser.username.toLowerCase() ? { ...updatedUser } : u)
       );
 
       safeStorageSet('mv3_current_user', JSON.stringify(state.user));
@@ -4087,6 +3994,9 @@
       showToast('Profil ve fotoğraf buluta kilitlendi ✓');
     }
 
+    // =========================================================================
+    // SOHBET, FOTO CHAT, LİDERLİK, PAZAR, TICKET & RAPORLAMA
+    // =========================================================================
     function renderChat() {
       const box = document.getElementById('chat-messages');
       if (!box) return;
@@ -4175,14 +4085,12 @@
       const box = document.getElementById('chat-messages');
       chatUserScrolledUp = false;
       forceChatScrollBottomOnce = false;
-      if (box) {
-        box.scrollTop = box.scrollHeight;
-      }
+      if (box) box.scrollTop = box.scrollHeight;
       updateChatJumpToBottomButton();
     }
 
     async function toggleChatTranslation(msgId) {
-      const msg = state.chat.find(m => String(m.id) === String(msgId));
+      const msg = state.chat.find((m) => String(m.id) === String(msgId));
       if (!msg || !msg.text) return;
       const targetLang = TRANSLATIONS[state.lang] ? state.lang : 'tr';
       const cacheKey = `${msg.id}::${targetLang}`;
@@ -4197,7 +4105,7 @@
       try {
         const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(msg.text)}`);
         const data = await res.json();
-        const translated = Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('') : '';
+        const translated = Array.isArray(data?.[0]) ? data[0].map((part) => part?.[0] || '').join('') : '';
         state.translationsCache[cacheKey] = { loading: false, open: true, text: translated || msg.text };
       } catch (e) {
         state.translationsCache[cacheKey] = { loading: false, open: true, text: msg.text };
@@ -4231,7 +4139,7 @@
       const targetId = String(id || '');
       if (!targetId) return;
       state.deletedChatIds = Array.from(new Set([...(state.deletedChatIds || []).map(String), targetId])).slice(-500);
-      state.chat = state.chat.filter(m => String(m.id) !== targetId);
+      state.chat = state.chat.filter((m) => String(m.id) !== targetId);
       saveState(true, false, true);
       renderChat();
     }
@@ -4243,7 +4151,7 @@
         grid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-8">${escapeHTML(t('noPhotoMsg'))}</div>`;
         return;
       }
-      grid.innerHTML = state.photoChat.map(item => {
+      grid.innerHTML = state.photoChat.map((item) => {
         const isMine = item.username?.toLowerCase() === state.user?.username?.toLowerCase();
         return `
         <div class="glass-panel rounded-3xl p-4 border border-slate-800 space-y-2.5">
@@ -4272,7 +4180,7 @@
       const file = fileInput?.files?.[0];
       if (!file) return showToast('Lütfen bir fotoğraf seçin.');
       const caption = (captionInput?.value || '').trim();
-      compressImageFile(file, 720, 0.8).then(photoData => {
+      compressImageFile(file, 720, 0.8).then((photoData) => {
         if (!photoData) return showToast('Fotoğraf okunamadı.');
         state.photoChat.unshift({
           id: 'pchat-' + Date.now(),
@@ -4291,7 +4199,7 @@
     }
 
     function deletePhotoChat(id) {
-      state.photoChat = state.photoChat.filter(p => String(p.id) !== String(id));
+      state.photoChat = state.photoChat.filter((p) => String(p.id) !== String(id));
       saveState(true, false, true);
       renderPhotoChat();
     }
@@ -4300,19 +4208,21 @@
       const listEl = document.getElementById('leaderboard-list');
       if (!listEl) return;
       const ranked = [...state.users]
-        .filter(u => !u.banned)
-        .map(u => ({ user: u, prog: getUserProgress(u.username) }))
+        .filter((u) => !u.banned)
+        .map((u) => ({ user: u, prog: getUserProgress(u.username) }))
         .sort((a, b) => (b.prog.completedMonsunos - a.prog.completedMonsunos) || (b.prog.percentage - a.prog.percentage));
       if (!ranked.length) {
         listEl.innerHTML = `<div class="text-xs text-slate-500 py-6 text-center">Henüz koleksiyoner bulunmuyor.</div>`;
         return;
       }
-      listEl.innerHTML = ranked.map((entry, idx) => `
+      listEl.innerHTML = ranked.map((entry, idx) => {
+        const av = isValidPhotoDataOrUrl(entry.user.avatar) ? entry.user.avatar : buildDefaultAvatar(entry.user.displayName || 'U');
+        return `
         <div onclick="openUserInspectModal('${escapeHTML(entry.user.username)}')"
           class="cursor-pointer p-3.5 rounded-2xl bg-slate-950/90 hover:bg-slate-900 border border-slate-800 flex items-center justify-between gap-3 transition">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-7 h-7 rounded-xl bg-slate-800 text-xs font-black text-amber-300 flex items-center justify-center shrink-0">#${idx + 1}</div>
-            <img src="${escapeHTML(entry.user.avatar)}" alt="PP" class="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0" />
+            <img src="${escapeHTML(av)}" alt="PP" class="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0" />
             <div class="min-w-0">
               <div class="text-xs font-extrabold text-white flex items-center gap-1 truncate">${escapeHTML(entry.user.displayName)} ${verifiedBadgeHTML(entry.user.username)}</div>
               <div class="text-[11px] text-slate-400 truncate">@${escapeHTML(entry.user.username)}</div>
@@ -4322,7 +4232,8 @@
             <div class="text-xs font-extrabold text-emerald-400">${entry.prog.completedMonsunos} / ${entry.prog.totalChars} ${escapeHTML(t('completedSuffix'))}</div>
             <div class="text-[11px] text-core-400 font-bold">%${entry.prog.percentage}</div>
           </div>
-        </div>`).join('');
+        </div>`;
+      }).join('');
     }
 
     function setMarketFilter(filter) {
@@ -4334,7 +4245,7 @@
     function renderMarket() {
       const grid = document.getElementById('market-grid');
       if (!grid || !state.user) return;
-      ['all', 'wanted', 'mine'].forEach(key => {
+      ['all', 'wanted', 'mine'].forEach((key) => {
         const btn = document.getElementById(`market-tab-${key}`);
         if (!btn) return;
         btn.className = state.activeMarketFilter === key
@@ -4342,7 +4253,7 @@
           : 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition';
       });
       const me = state.user.username.toLowerCase();
-      const filtered = state.market.filter(item => {
+      const filtered = state.market.filter((item) => {
         if (state.activeMarketFilter === 'wanted') return item.type === 'Aranıyor';
         if (state.activeMarketFilter === 'mine') return (item.ownerUsername || '').toLowerCase() === me;
         return true;
@@ -4351,7 +4262,7 @@
         grid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-8">${escapeHTML(t('noMarketMsg'))}</div>`;
         return;
       }
-      grid.innerHTML = filtered.map(item => {
+      grid.innerHTML = filtered.map((item) => {
         const sym = CURRENCY_SYMBOLS[item.currency] || '';
         const typeLabel = item.type === 'Takaslık' ? t('typeTrade') : (item.type === 'Satılık' ? t('typeSale') : t('typeWanted'));
         const isMine = (item.ownerUsername || '').toLowerCase() === me;
@@ -4418,7 +4329,7 @@
     }
 
     function deleteListing(id) {
-      state.market = state.market.filter(m => String(m.id) !== String(id));
+      state.market = state.market.filter((m) => String(m.id) !== String(id));
       saveState(true, false, true);
       updateStats();
       renderMarket();
@@ -4453,18 +4364,18 @@
     function renderTickets() {
       const listEl = document.getElementById('tickets-list');
       if (!listEl || !state.user) return;
-      const mine = state.tickets.filter(tkt => tkt.username?.toLowerCase() === state.user.username.toLowerCase());
+      const mine = state.tickets.filter((tk) => tk.username?.toLowerCase() === state.user.username.toLowerCase());
       if (!mine.length) {
         listEl.innerHTML = `<div class="text-xs text-slate-500">Henüz gönderilmiş ticket bulunmuyor.</div>`;
         return;
       }
-      listEl.innerHTML = mine.map(tkt => `
+      listEl.innerHTML = mine.map((tk) => `
         <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
           <div>
-            <div class="text-xs font-extrabold text-white">${escapeHTML(tkt.type)} <span class="text-[11px] font-normal text-slate-500">• ${escapeHTML(tkt.createdAt || '')}</span></div>
-            <div class="text-xs text-slate-300 mt-0.5">${escapeHTML(tkt.detail)}</div>
+            <div class="text-xs font-extrabold text-white">${escapeHTML(tk.type)} <span class="text-[11px] font-normal text-slate-500">• ${escapeHTML(tk.createdAt || '')}</span></div>
+            <div class="text-xs text-slate-300 mt-0.5">${escapeHTML(tk.detail)}</div>
           </div>
-          <span class="px-2.5 py-1 rounded-xl text-xs font-bold ${tkt.status === 'Çözüldü' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${escapeHTML(tkt.status)}</span>
+          <span class="px-2.5 py-1 rounded-xl text-xs font-bold ${tk.status === 'Çözüldü' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${escapeHTML(tk.status)}</span>
         </div>`).join('');
     }
 
@@ -4473,7 +4384,7 @@
       const targetId = String(id || '');
       if (!targetId) return;
       state.closedTicketIds = Array.from(new Set([...(state.closedTicketIds || []).map(String), targetId])).slice(-500);
-      state.tickets = (state.tickets || []).filter(t => String(t.id) !== targetId);
+      state.tickets = (state.tickets || []).filter((t) => String(t.id) !== targetId);
       pushSingleNodeToFirebase(`tickets/${encodeURIComponent(targetId)}`, null, 'DELETE');
       pushSingleNodeToFirebase('closedTicketIds', state.closedTicketIds, 'PUT');
       saveState(true, false, true);
@@ -4485,7 +4396,7 @@
 
     function reportContent(targetType, targetId, targetOwner, snippet) {
       if (!state.user) return;
-      const alreadyReported = (state.reports || []).some(r =>
+      const alreadyReported = (state.reports || []).some((r) =>
         r.targetType === targetType &&
         String(r.targetId) === String(targetId) &&
         String(r.reporterUsername || '').toLowerCase() === state.user.username.toLowerCase()
@@ -4516,7 +4427,7 @@
       const targetId = String(reportId || '');
       if (!targetId) return;
       state.dismissedReportIds = Array.from(new Set([...(state.dismissedReportIds || []).map(String), targetId])).slice(-500);
-      state.reports = state.reports.filter(r => String(r.id) !== targetId);
+      state.reports = state.reports.filter((r) => String(r.id) !== targetId);
       saveState(true, false, true);
       renderAdmin();
       showToast('Rapor kapatıldı.');
@@ -4525,39 +4436,104 @@
     function deleteReportedContent(reportId) {
       if (!isOwner(state.user?.username)) return;
       const targetId = String(reportId || '');
-      const rep = state.reports.find(r => String(r.id) === targetId);
+      const rep = state.reports.find((r) => String(r.id) === targetId);
       if (rep) {
         if (rep.targetType === 'chat') {
           state.deletedChatIds = Array.from(new Set([...(state.deletedChatIds || []).map(String), String(rep.targetId)])).slice(-500);
-          state.chat = state.chat.filter(m => String(m.id) !== String(rep.targetId));
+          state.chat = state.chat.filter((m) => String(m.id) !== String(rep.targetId));
         } else if (rep.targetType === 'photo-chat') {
-          state.photoChat = state.photoChat.filter(p => String(p.id) !== String(rep.targetId));
+          state.photoChat = state.photoChat.filter((p) => String(p.id) !== String(rep.targetId));
         } else if (rep.targetType === 'market') {
-          state.market = state.market.filter(l => String(l.id) !== String(rep.targetId));
+          state.market = state.market.filter((l) => String(l.id) !== String(rep.targetId));
         }
       }
       if (targetId) {
         state.dismissedReportIds = Array.from(new Set([...(state.dismissedReportIds || []).map(String), targetId])).slice(-500);
       }
-      state.reports = state.reports.filter(r => String(r.id) !== targetId);
+      state.reports = state.reports.filter((r) => String(r.id) !== targetId);
       saveState(true, false, true);
       updateStats();
       renderAdmin();
       showToast('Raporlanan içerik silindi.');
     }
 
+    // =========================================================================
+    // ADMIN PANELİ & KULLANICI İNCELEME
+    // =========================================================================
+    function resolveQueuePhotoSrc(req) {
+      if (!req || typeof req !== 'object') return '';
+      if (isValidPhotoDataOrUrl(req.photo)) return req.photo;
+      const uKey = String(req.username || '').trim().toLowerCase();
+      const colSlot = state.userCollections?.[uKey]?.[req.charId]?.[req.slotKey];
+      if (colSlot && isValidPhotoDataOrUrl(colSlot.photo)) return colSlot.photo;
+      return buildFallbackArtwork(req.charName || 'MONSUNO', 'Core-Tech');
+    }
+
+    function removeResolvedFromQueue(reqId, reqObj = null) {
+      const idStr = String(reqId || '').trim();
+      if (idStr) {
+        state.dismissedQueueIds = Array.from(new Set([...(state.dismissedQueueIds || []).map(String), idStr])).slice(-500);
+      }
+      const logicalKey = reqObj ? makeSlotDecisionKey(reqObj.username, reqObj.charId, reqObj.slotKey) : '';
+      state.queue = (state.queue || []).filter((item) => {
+        if (!item) return false;
+        if (idStr && String(item.id) === idStr) return false;
+        if (logicalKey && logicalKey !== '::::' && makeSlotDecisionKey(item.username, item.charId, item.slotKey) === logicalKey) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function openPhotoLightbox(reqId) {
+      const req = (state.queue || []).find((r) => String(r.id) === String(reqId));
+      if (!req) return;
+      const modal = document.getElementById('photo-lightbox-modal');
+      const img = document.getElementById('lightbox-image');
+      const title = document.getElementById('lightbox-title');
+      const sub = document.getElementById('lightbox-subtitle');
+      if (!modal || !img) return;
+      img.style.transform = 'scale(1)';
+      img.dataset.zoomed = '0';
+      img.src = resolveQueuePhotoSrc(req);
+      if (title) title.textContent = `${req.charName || 'MONSUNO'} — ${req.slotLabel || ''}`;
+      if (sub) sub.textContent = `${req.displayName || ''} (@${req.username || ''})`;
+      modal.classList.remove('hidden');
+    }
+
+    function closePhotoLightbox() {
+      const modal = document.getElementById('photo-lightbox-modal');
+      const img = document.getElementById('lightbox-image');
+      if (img) {
+        img.style.transform = 'scale(1)';
+        img.dataset.zoomed = '0';
+      }
+      modal?.classList.add('hidden');
+    }
+
+    function toggleLightboxZoom() {
+      const img = document.getElementById('lightbox-image');
+      const btn = document.getElementById('lightbox-zoom-toggle');
+      if (!img) return;
+      const isZoomed = img.dataset.zoomed === '1';
+      img.dataset.zoomed = isZoomed ? '0' : '1';
+      img.style.transform = isZoomed ? 'scale(1)' : 'scale(1.5)';
+      if (btn) btn.textContent = isZoomed ? '🔍 1.5x Yakınlaştır' : '🔍 1x Normal Boyut';
+    }
+
     function renderAdminUsersList() {
       const usersList = document.getElementById('admin-users-list');
       if (!usersList) return;
       const query = (document.getElementById('admin-user-search')?.value || '').trim().toLowerCase();
-      const filteredUsers = state.users.filter(u => !query || (u.username || '').toLowerCase().includes(query) || (u.displayName || '').toLowerCase().includes(query));
-      usersList.innerHTML = filteredUsers.map(u => {
+      const filteredUsers = state.users.filter((u) => !query || (u.username || '').toLowerCase().includes(query) || (u.displayName || '').toLowerCase().includes(query));
+      usersList.innerHTML = filteredUsers.map((u) => {
         const prog = getUserProgress(u.username);
         const ownerAcc = isOwner(u.username);
+        const av = isValidPhotoDataOrUrl(u.avatar) ? u.avatar : buildDefaultAvatar(u.displayName || 'U');
         return `
           <div class="p-3.5 rounded-2xl bg-slate-950 border ${u.banned ? 'border-rose-500/40' : 'border-slate-800'} flex items-center justify-between gap-3">
             <div onclick="openUserInspectModal('${escapeHTML(u.username)}')" class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
-              <img src="${escapeHTML(u.avatar)}" alt="PP" class="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0" />
+              <img src="${escapeHTML(av)}" alt="PP" class="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0" />
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-white flex items-center gap-1 truncate">${escapeHTML(u.displayName)} ${verifiedBadgeHTML(u.username)}</div>
                 <div class="text-[11px] text-slate-400 truncate">@${escapeHTML(u.username)} • ${prog.completedMonsunos} Monsuno (%${prog.percentage})</div>
@@ -4575,12 +4551,12 @@
 
     function renderAdmin() {
       if (!isOwner(state.user?.username)) return;
-      state.queue = deduplicateQueueItems(state.queue);
+      state.queue = deduplicateQueueItems(state.queue, state.dismissedQueueIds, state.slotDecisions);
       const queueGrid = document.getElementById('admin-queue-grid');
       if (queueGrid) {
         queueGrid.innerHTML = !state.queue.length
           ? `<div class="col-span-full text-xs text-slate-500 py-4">Bekleyen fotoğraf onayı yok.</div>`
-          : state.queue.map(req => `
+          : state.queue.map((req) => `
             <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
               <div onclick="openPhotoLightbox('${escapeHTML(req.id)}')" class="w-full h-52 rounded-xl bg-slate-900 flex items-center justify-center overflow-hidden cursor-zoom-in">
                 <img src="${escapeHTML(resolveQueuePhotoSrc(req))}" alt="${escapeHTML(req.charName)}" class="w-full h-full object-contain" />
@@ -4601,7 +4577,7 @@
       if (adminTicketsEl) {
         adminTicketsEl.innerHTML = !state.tickets.length
           ? `<div class="text-xs text-slate-500">Gelen ticket bulunmuyor.</div>`
-          : state.tickets.map(tkt => `
+          : state.tickets.map((tkt) => `
             <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3">
               <div>
                 <div class="text-xs font-extrabold text-white">${escapeHTML(tkt.type)} <span class="text-slate-400 font-normal">(@${escapeHTML(tkt.username)})</span></div>
@@ -4615,7 +4591,7 @@
       if (reportsEl) {
         reportsEl.innerHTML = !state.reports.length
           ? `<div class="text-xs text-slate-500">${escapeHTML(t('noReportMsg'))}</div>`
-          : state.reports.map(rep => `
+          : state.reports.map((rep) => `
             <div class="p-3.5 rounded-2xl bg-slate-950 border border-rose-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="space-y-1">
                 <div class="text-xs font-extrabold text-rose-300">
@@ -4637,7 +4613,7 @@
     }
 
     function approveQueueItem(reqId) {
-      const req = state.queue.find(r => String(r.id) === String(reqId));
+      const req = state.queue.find((r) => String(r.id) === String(reqId));
       if (req) {
         const userKey = String(req.username || '').trim().toLowerCase();
         const photoSrc = resolveQueuePhotoSrc(req) || null;
@@ -4650,15 +4626,7 @@
         const slotPayload = { status: 'approved', photo: photoSrc, approvedAt };
         state.userCollections[userKey][req.charId][req.slotKey] = slotPayload;
         removeResolvedFromQueue(reqId, req);
-        patchRemoteSlotAndDecision(
-          userKey,
-          req.charId,
-          req.slotKey,
-          slotPayload,
-          { status: 'approved', ts: approvedAt, photo: photoSrc },
-          state.queue,
-          state.dismissedQueueIds
-        );
+        pushSingleNodeToFirebase(`userCollections/${encodeURIComponent(userKey)}/${encodeURIComponent(req.charId)}/${encodeURIComponent(req.slotKey)}`, slotPayload, 'PUT');
       } else {
         removeResolvedFromQueue(reqId, null);
       }
@@ -4669,7 +4637,7 @@
     }
 
     function rejectQueueItem(reqId) {
-      const req = state.queue.find(r => String(r.id) === String(reqId));
+      const req = state.queue.find((r) => String(r.id) === String(reqId));
       if (req) {
         const userKey = String(req.username || '').trim().toLowerCase();
         const rejectedAt = recordSlotDecision(userKey, req.charId, req.slotKey, 'rejected', Date.now());
@@ -4686,7 +4654,7 @@
 
     function toggleUserBan(username) {
       if (!isOwner(state.user?.username)) return;
-      const target = state.users.find(u => u.username.toLowerCase() === username.toLowerCase());
+      const target = state.users.find((u) => u.username.toLowerCase() === username.toLowerCase());
       if (!target || isOwner(target.username)) return;
       target.banned = !target.banned;
       saveState(true, false, true);
@@ -4698,11 +4666,11 @@
       if (!isOwner(state.user?.username)) return;
       const cleanUser = String(username || '').trim().toLowerCase();
       if (!cleanUser || isOwner(cleanUser)) return;
-      state.users = state.users.filter(u => u.username.toLowerCase() !== cleanUser);
+      state.users = state.users.filter((u) => u.username.toLowerCase() !== cleanUser);
       delete state.userCollections[cleanUser];
-      state.queue = state.queue.filter(q => String(q.username || '').toLowerCase() !== cleanUser);
-      state.market = state.market.filter(m => String(m.ownerUsername || '').toLowerCase() !== cleanUser);
-      state.tickets = state.tickets.filter(tkt => String(tkt.username || '').toLowerCase() !== cleanUser);
+      state.queue = state.queue.filter((q) => String(q.username || '').toLowerCase() !== cleanUser);
+      state.market = state.market.filter((m) => String(m.ownerUsername || '').toLowerCase() !== cleanUser);
+      state.tickets = state.tickets.filter((tk) => String(tk.username || '').toLowerCase() !== cleanUser);
       saveState(true, true, true);
       updateStats();
       renderAdmin();
@@ -4723,25 +4691,26 @@
     }
 
     function openUserInspectModal(username) {
-      const target = state.users.find(u => u.username.toLowerCase() === username.toLowerCase());
+      const target = state.users.find((u) => u.username.toLowerCase() === username.toLowerCase());
       if (!target) return;
       const prog = getUserProgress(target.username);
       const userCol = state.userCollections[target.username.toLowerCase()] || {};
       const adminViewing = isOwner(state.user?.username);
+      const av = isValidPhotoDataOrUrl(target.avatar) ? target.avatar : buildDefaultAvatar(target.displayName || 'U');
       document.getElementById('inspect-modal-header').innerHTML = `
-        <img src="${escapeHTML(target.avatar)}" alt="PP" class="w-11 h-11 rounded-full object-cover border border-slate-700" />
+        <img src="${escapeHTML(av)}" alt="PP" class="w-11 h-11 rounded-full object-cover border border-slate-700" />
         <div>
           <div class="text-sm font-extrabold text-white flex items-center gap-1">${escapeHTML(target.displayName)} ${verifiedBadgeHTML(target.username)}</div>
           <div class="text-xs text-slate-400">@${escapeHTML(target.username)} • <strong class="text-emerald-400">${prog.completedMonsunos} Monsuno</strong> (%${prog.percentage})</div>
         </div>`;
-      document.getElementById('inspect-modal-body').innerHTML = state.characters.map(char => {
+      document.getElementById('inspect-modal-body').innerHTML = state.characters.map((char) => {
         const entry = userCol[char.id] || {};
         const slots = [{ key: 'figure', label: 'Figür' }, ...(char.noCapsule ? [] : [{ key: 'capsule', label: 'Capsule' }]), { key: 'cards', label: 'Cards' }];
         return `
           <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-extrabold text-white">${escapeHTML(char.name)}</div>
             <div class="flex flex-wrap items-center gap-2">
-              ${slots.map(s => {
+              ${slots.map((s) => {
                 const isApproved = entry[s.key]?.status === 'approved';
                 return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl ${isApproved ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-900 text-slate-500'} text-xs font-bold">
                   ${s.label}: ${isApproved ? '✓' : '—'}
@@ -4754,28 +4723,19 @@
       openModal('user-inspect-modal');
     }
 
-    async function hydrateFromIndexedDBOnBoot() {
-      try {
-        const fullChars = await collectAllFullCharacterSources();
-        if (fullChars.length > state.characters.length) {
-          persistCharactersNow(fullChars);
-          refreshAllVisibleViews();
-        }
-      } catch (e) {}
-    }
-
+    // =========================================================================
+    // BAŞLATMA (INDEXEDDB -> FIREBASE SENKRON)
+    // =========================================================================
     async function initApp() {
-      // 5MB sınırına takılıp 11 karakterlik kesik liste tutan eski localStorage anahtarlarını temizle
       purgeLegacyCharacterStorageKeys();
       applyRecordedDecisionsToCollections();
       state.queue = deduplicateQueueItems(state.queue, state.dismissedQueueIds, state.slotDecisions);
 
-      // Vitrin veya sayaçlar çizilmeden önce sınırsız IndexedDB deposunu tam olarak bekle
       let bootChars = await readCharactersFromIndexedDB();
       if (!bootChars.length && getNormalizedDatabaseURL()) {
         bootChars = await fetchCharactersDirectlyFromFirebase();
       }
-      state.characters = bootChars.length > 0 ? bootChars : INITIAL_CHARACTERS.map(c => ({ ...c }));
+      state.characters = bootChars.length > 0 ? bootChars : INITIAL_CHARACTERS.map((c) => ({ ...c }));
       persistCharactersNow(state.characters);
 
       applyLanguage();
