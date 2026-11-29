@@ -1984,6 +1984,37 @@
       document.getElementById('register-form')?.classList.toggle('hidden', isLogin);
     }
 
+    // ── CLOUDINARY UPLOAD ──────────────────────────────────────────────
+    const CLOUDINARY_CLOUD = 'aoawst8c';
+    const CLOUDINARY_PRESET = 'monsuno_vault';
+
+    // Dosyayı Cloudinary'e yükler, kalıcı HTTPS URL döner.
+    // Hata olursa null döner; çağıran yer base64 fallback kullanır.
+    async function uploadToCloudinary(file) {
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('upload_preset', CLOUDINARY_PRESET);
+        const res = await fetch(
+          `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/image/upload`,
+          { method: 'POST', body: fd }
+        );
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data.secure_url || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Dosyayı önce Cloudinary'e yükler (URL), başarısız olursa base64 döner.
+    async function uploadOrCompress(file, maxSize = 640, quality = 0.8) {
+      const url = await uploadToCloudinary(file);
+      if (url) return url;
+      return compressImageFile(file, maxSize, quality);
+    }
+    // ──────────────────────────────────────────────────────────────────
+
     function compressImageFile(file, maxSize = 640, quality = 0.8) {
       return new Promise((resolve) => {
         if (!file || !(file instanceof Blob)) return resolve('');
@@ -3484,7 +3515,8 @@
       const fileInput = document.getElementById(`verify-file-${slotKey}`);
       const file = fileInput?.files?.[0];
       if (!file) return showToast('Lütfen doğrulama için bir fotoğraf seçin.');
-      compressImageFile(file, 640, 0.8).then((photoData) => {
+      showToast('Fotoğraf yükleniyor...');
+      uploadOrCompress(file, 640, 0.8).then((photoData) => {
         if (!photoData) return showToast('Dosya okunamadı.');
         const submittedTs = recordSlotDecision(userKey, charId, slotKey, 'pending', Date.now());
         const reqId = 'req-' + submittedTs + '-' + Math.random().toString(36).slice(2, 6);
@@ -3558,7 +3590,7 @@
         event.target.reset();
         showToast(`${name} vitrine eklendi (${state.characters.length} karakter).`);
       };
-      if (fileInput?.files?.[0]) compressImageFile(fileInput.files[0], 640, 0.8).then(finish);
+      if (fileInput?.files?.[0]) { showToast('Fotoğraf yükleniyor...'); uploadOrCompress(fileInput.files[0], 640, 0.8).then(finish); }
       else finish(null);
     }
 
@@ -3655,7 +3687,7 @@
         showToast(`${updatedName} (${updatedFaction}) buluta kilitlendi ✓`);
       };
 
-      if (fileInput?.files?.[0]) compressImageFile(fileInput.files[0], 640, 0.8).then(apply);
+      if (fileInput?.files?.[0]) { showToast('Fotoğraf yükleniyor...'); uploadOrCompress(fileInput.files[0], 640, 0.8).then(apply); }
       else apply(null);
     }
 
@@ -3682,7 +3714,7 @@
           ? buildFallbackArtwork(updatedName, updatedFaction)
           : item.image;
         if (fileEl?.files?.[0]) {
-          const compressed = await compressImageFile(fileEl.files[0], 640, 0.8);
+          const compressed = await uploadOrCompress(fileEl.files[0], 640, 0.8);
           if (isValidPhotoDataOrUrl(compressed)) nextImg = compressed;
         }
 
@@ -3810,13 +3842,20 @@
       const charsToPush = [];
       for (const ch of rawChars) {
         let nextImg = ch.image;
-        if (typeof nextImg === 'string' && nextImg.startsWith('data:image/jpeg') && nextImg.length > 160000) {
+        if (typeof nextImg === 'string' && nextImg.startsWith('data:image/')) {
+          // Eski base64 → Cloudinary'e yükle, URL al
           try {
             const resp = await fetch(nextImg);
             const blob = await resp.blob();
             const fileObj = new File([blob], `${ch.id}.jpg`, { type: blob.type || 'image/jpeg' });
-            const smaller = await compressImageFile(fileObj, 480, 0.72);
-            if (isValidPhotoDataOrUrl(smaller) && smaller.length < nextImg.length) nextImg = smaller;
+            const cloudUrl = await uploadToCloudinary(fileObj);
+            if (cloudUrl) {
+              nextImg = cloudUrl;
+            } else {
+              // Cloudinary başarısız → küçült
+              const smaller = await compressImageFile(fileObj, 480, 0.72);
+              if (isValidPhotoDataOrUrl(smaller) && smaller.length < nextImg.length) nextImg = smaller;
+            }
           } catch (e) {}
         }
         charsToPush.push({ ...ch, image: nextImg, updatedAt: nowTs, locked: true });
@@ -3956,7 +3995,8 @@
     function handleProfilePhotoChange(event) {
       const file = event?.target?.files?.[0];
       if (!file || !state.user) return;
-      compressImageFile(file, 160, 0.78).then(async (img) => {
+      showToast('Profil fotoğrafı yükleniyor...');
+      uploadOrCompress(file, 160, 0.78).then(async (img) => {
         if (!img || !isValidPhotoDataOrUrl(img)) {
           showToast('Profil fotoğrafı okunamadı.');
           return;
@@ -3979,7 +4019,7 @@
       let avatarToSave = state.pendingProfileAvatar || state.user.avatar;
 
       if (!state.pendingProfileAvatar && fileInput?.files?.[0]) {
-        const compressed = await compressImageFile(fileInput.files[0], 160, 0.78);
+        const compressed = await uploadOrCompress(fileInput.files[0], 160, 0.78);
         if (isValidPhotoDataOrUrl(compressed)) {
           avatarToSave = compressed;
         }
@@ -4180,7 +4220,8 @@
       const file = fileInput?.files?.[0];
       if (!file) return showToast('Lütfen bir fotoğraf seçin.');
       const caption = (captionInput?.value || '').trim();
-      compressImageFile(file, 720, 0.8).then((photoData) => {
+      showToast('Fotoğraf yükleniyor...');
+      uploadOrCompress(file, 720, 0.8).then((photoData) => {
         if (!photoData) return showToast('Fotoğraf okunamadı.');
         state.photoChat.unshift({
           id: 'pchat-' + Date.now(),
@@ -4324,7 +4365,7 @@
         event.target.reset();
         showToast('İlan yayınlandı!');
       };
-      if (fileInput?.files?.[0]) compressImageFile(fileInput.files[0], 640, 0.8).then(finish);
+      if (fileInput?.files?.[0]) { showToast('Fotoğraf yükleniyor...'); uploadOrCompress(fileInput.files[0], 640, 0.8).then(finish); }
       else finish('');
     }
 
