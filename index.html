@@ -1661,12 +1661,23 @@
     };
 
     function safeStorageSet(key, valueStr) {
+      const protectedCharacterKeys = new Set([
+        STORAGE_KEY_CHARACTERS,
+        'mv3_characters',
+        STORAGE_KEY_OWNER_CHAR_SNAPSHOT,
+        STORAGE_KEY_CHAR_IMAGES,
+        STORAGE_KEY_MAX_CHAR_WATERMARK
+      ]);
       try {
         localStorage.setItem(key, valueStr);
         return true;
       } catch (err) {
+        if (protectedCharacterKeys.has(key) && Array.isArray(state?.characters) && state.characters.length > 0) {
+          // Karakter listelerini asla silmeden bellektekileri güncel tut
+          return false;
+        }
         try {
-          localStorage.removeItem(STORAGE_KEY_CHAR_IMAGES);
+          // Önce karakter listelerine veya görsellerine dokunmadan ikincil önbellekleri temizle
           localStorage.removeItem('mv3_photo_chat');
           localStorage.removeItem('mv3_market');
           localStorage.removeItem('mv3_dismissed_queue_ids');
@@ -3534,11 +3545,30 @@
 
     function exportVaultBackupJSON() {
       try {
-        const currentChars = loadInitialCharacters();
+        // Canlı state.characters, loadInitialCharacters ve tüm yerel kilitli anlık görüntüleri birleştir
+        const v2 = loadJSON(STORAGE_KEY_CHARACTERS, []);
+        const v1 = loadJSON('mv3_characters', []);
+        const locked = loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, []);
+        const initialMerged = loadInitialCharacters();
+        const liveChars = Array.isArray(state?.characters) ? state.characters : [];
+
+        let fullChars = normalizeCharactersArray(liveChars);
+        [initialMerged, v2, v1, locked].forEach(candidate => {
+          if (Array.isArray(candidate) && candidate.length > 0) {
+            fullChars = mergeCharactersLists(fullChars, candidate, true);
+          }
+        });
+        fullChars = normalizeCharactersArray(fullChars);
+
+        if (fullChars.length > (state?.characters?.length || 0)) {
+          state.characters = fullChars;
+          persistCharactersNow(fullChars);
+        }
+
         const payload = {
           exportedAt: new Date().toISOString(),
-          characterCount: currentChars.length,
-          characters: currentChars,
+          characterCount: fullChars.length,
+          characters: fullChars,
           users: state.users,
           userCollections: state.userCollections,
           slotDecisions: state.slotDecisions
@@ -3547,12 +3577,12 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `monsuno-vault-${currentChars.length}-karakter.json`;
+        a.download = `monsuno-vault-${fullChars.length}-karakter.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`${currentChars.length} karakterlik JSON yedeği indirildi!`);
+        showToast(`${fullChars.length} karakterlik JSON yedeği indirildi!`);
       } catch (e) { showToast('Yedek indirilirken hata oluştu.'); }
     }
 
@@ -3598,7 +3628,22 @@
       lastLocalMutationAt = nowTs;
       safeStorageSet(STORAGE_KEY_MUTATION_TS, String(lastLocalMutationAt));
 
-      const rawChars = state.characters && state.characters.length > 0 ? normalizeCharactersArray(state.characters) : loadInitialCharacters();
+      // Tüm kaynaklardaki karakterleri eksiksiz birleştirerek hiçbir karakterin düşmemesini sağla
+      let combinedChars = normalizeCharactersArray(state.characters || []);
+      const fallbackSources = [
+        loadInitialCharacters(),
+        loadJSON(STORAGE_KEY_OWNER_CHAR_SNAPSHOT, []),
+        loadJSON(STORAGE_KEY_CHARACTERS, []),
+        loadJSON('mv3_characters', [])
+      ];
+      fallbackSources.forEach(src => {
+        if (Array.isArray(src) && src.length > 0) {
+          combinedChars = mergeCharactersLists(combinedChars, src, true);
+        }
+      });
+      const rawChars = normalizeCharactersArray(combinedChars);
+      state.characters = rawChars;
+
       if (pushBtn) {
         pushBtn.disabled = true;
         pushBtn.textContent = `⏳ Kilitleniyor (0/${rawChars.length})...`;
@@ -3620,7 +3665,9 @@
         charsToPush.push({ ...ch, image: nextImg, updatedAt: nowTs });
       }
 
-      persistCharactersNow(charsToPush);
+      // Kısmi veya başarısız yazımlarda bile bellek ve depolamadaki tam listeyi koru
+      const safeFullList = charsToPush.length >= rawChars.length ? charsToPush : rawChars;
+      persistCharactersNow(safeFullList);
 
       if (!dbUrl) {
         if (pushBtn) {
@@ -3628,19 +3675,20 @@
           pushBtn.textContent = '☁ Buluta Bas';
         }
         updateLiveSyncButton(false);
-        if (!silent) showToast(`${charsToPush.length} karakter yerel belleğe kilitlendi.`);
+        if (!silent) showToast(`${safeFullList.length} karakter yerel belleğe kilitlendi.`);
         return;
       }
 
       try {
-        const batchOk = await pushCharactersInParallelBatches(dbUrl, charsToPush, (done, total) => {
+        const batchOk = await pushCharactersInParallelBatches(dbUrl, safeFullList, (done, total) => {
           if (pushBtn) pushBtn.textContent = `⏳ Kilitleniyor (${done}/${total})...`;
         });
         await flushRemotePushNow();
+        persistCharactersNow(safeFullList);
 
         if (pushBtn) {
           pushBtn.disabled = false;
-          pushBtn.textContent = batchOk ? `🔒 Kilitlendi (${charsToPush.length})` : '☁ Buluta Bas';
+          pushBtn.textContent = batchOk ? `🔒 Kilitlendi (${safeFullList.length})` : '☁ Buluta Bas';
           setTimeout(() => {
             if (pushBtn) pushBtn.textContent = '☁ Buluta Bas';
           }, 3500);
@@ -3651,11 +3699,12 @@
         if (!silent) {
           showToast(
             batchOk
-              ? `🔒 ${charsToPush.length} karakter anında buluta kilitlendi! F5 atılsa bile asla düşmez.`
+              ? `🔒 ${safeFullList.length} karakter anında buluta kilitlendi! F5 atılsa bile asla düşmez.`
               : 'Bulut yazma yanıtı alınamadı, tekrar deneyin.'
           );
         }
       } catch (e) {
+        persistCharactersNow(safeFullList);
         if (pushBtn) {
           pushBtn.disabled = false;
           pushBtn.textContent = '☁ Buluta Bas';
